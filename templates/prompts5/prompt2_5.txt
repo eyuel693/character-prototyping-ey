@@ -1,0 +1,15 @@
+Given the character's state:
+{character_state}
+
+the character's immediate goals at this time:
+{immediate_goals}
+
+the character's long-term goals:
+{long_goals}
+
+and the recent dialogue history.
+
+Respond with the pure character response without explanation, and a separate rationale of it.
+
+{format_instructions}
+

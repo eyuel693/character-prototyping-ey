@@ -1,0 +1,25 @@
+Given the character's state:
+{character_state}
+using the sliding scale:
+{sliding_scale}
+
+related to the psychological theory:
+{psych_theory}
+
+the character's description:
+{character_description}
+
+the character's immediate goals at this time:
+{immediate_goals}
+
+the character's long-term goals:
+{long_goals}
+
+and the recent dialogue history.
+
+Respond to the following message with the pure character response without explanation, and a separate rationale of it:
+
+{user_message}
+
+{format_instructions}
+

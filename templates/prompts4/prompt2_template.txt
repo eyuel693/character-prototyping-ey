@@ -1,0 +1,7 @@
+Suppose the character is having a conversation with a person.
+
+Given the character's state and goals at this time (as described in earlier responses) and the recent dialogue history.
+
+How should the character respond to the last user input?
+
+Respond with the pure character response without explanation, and a separate rationale of it.
