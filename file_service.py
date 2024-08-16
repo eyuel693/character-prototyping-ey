@@ -1,6 +1,5 @@
 import os, sys, time
 import logging
-from datetime import datetime
 from utils import graceful_shutdown
 
 class FileManager:
