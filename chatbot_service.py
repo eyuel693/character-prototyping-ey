@@ -1,4 +1,5 @@
 import os
+import logging
 from langchain_openai import ChatOpenAI
 from langchain_anthropic import ChatAnthropic
 from langchain_mistralai.chat_models import ChatMistralAI
@@ -23,22 +24,35 @@ class ChatbotLLM:
     self.prompts = prompts
     self.character_state = None
     self.store = {}
+    
+    self.prompt1_chain = None
+    self.prompt2_summarization = None
+    self.prompt3_chain = None
+    self.prompt6_chain = None
+    
+    self.prompt1_template = None
+    self.prompt2_template = None
+    self.prompt3_template = None
+    self.prompt6_template = None
+    
+    self.prompt1_parser = None
+    self.prompt2_parser = None
+    self.prompt3_parser = None
+    self.prompt6_parser = None
 
   def initialize_llm_chains(self):
     """Initialize LLM chains"""
-
-    # Update templates
     self.initialize_llm_templates()
-
+    
     # Define chains
     self.prompt1_chain = self.prompt1_template | self.llm | self.prompt1_parser
-    prompt2_chain = self.prompt2_template | self.llm | self.prompt2_parser
+    self.prompt2_chain = self.prompt2_template | self.llm | self.prompt2_parser
     self.prompt3_chain = self.prompt3_template | self.llm | self.prompt3_parser
     self.prompt6_chain = self.prompt6_template | self.llm | self.prompt6_parser
 
     # Define memory pipeline
     prompt2_memory = RunnableWithMessageHistory(
-        prompt2_chain,
+        self.prompt2_chain,
         self.get_by_session_id,
         input_messages_key="user_message",
         output_messages_key="response",
@@ -47,6 +61,25 @@ class ChatbotLLM:
 
     # Define summarization pipeline
     self.prompt2_summarization = RunnablePassthrough.assign(messages_summarized=self.manage_history) | prompt2_memory
+    print(f"[INFO] LLM chains Initialized.")
+  
+  def check_initialization(self):
+    """Check if all prompts and chains are initialized."""
+    attributes = [
+        'prompt1_template', 'prompt2_template', 'prompt3_template', 'prompt6_template',
+        'prompt1_parser', 'prompt2_parser', 'prompt3_parser', 'prompt6_parser',
+        'prompt1_chain', 'prompt2_chain', 'prompt3_chain', 'prompt6_chain',
+        'prompt2_summarization'
+    ]
+
+    not_initialized = [attr for attr in attributes if getattr(self, attr) is None]
+
+    if not_initialized:
+        self.logger.error(f"These attributes are not initialized: {not_initialized}")
+        return False
+    else:
+        self.logger.info("All prompts and chains are properly initialized.")
+        return True
 
   def get_by_session_id(self, session_id: str) -> BaseChatMessageHistory:
     """Get message history by session id"""
@@ -230,27 +263,34 @@ class ChatbotLLM:
 
   def generate_response(self, user_message):
     """Generate various response modes: textual, facial, arm movement"""
-
+    prompt2_answer = None
+    animations = None
+    
     # Generate character response using prompt 2
     try:
-      prompt2_answer = self.prompt2_summarization.invoke(
-          {"user_message": user_message},
-          {"configurable": {"session_id": self.session_id}}
-      )
-      self.logger.debug(f"Generated response: {prompt2_answer}")
+        prompt2_answer = self.prompt2_summarization.invoke(
+            {"user_message": user_message},
+            {"configurable": {"session_id": self.session_id}}
+        )
+        self.logger.debug(f"Generated response: {prompt2_answer}")
     except Exception as e:
-      self.logger.error(f"Failed to generate response: {str(e)}", exc_info=True)
+        self.logger.error(f"Failed to generate response: {str(e)}", exc_info=True)
 
     # Generate animations using prompt 3
     try:
-      animations = self.prompt3_chain.invoke(
-        {"chat_log": self.get_by_session_id(self.session_id).messages}
-      )
-      self.logger.debug(f"Generated animations: {animations}")
+        animations = self.prompt3_chain.invoke(
+            {"chat_log": self.get_by_session_id(self.session_id).messages}
+        )
+        self.logger.debug(f"Generated animations: {animations}")
     except Exception as e:
-      self.logger.error(f"Failed to generate animations: {str(e)}", exc_info=True)
+        self.logger.error(f"Failed to generate animations: {str(e)}", exc_info=True)
 
-    return prompt2_answer["response"], prompt2_answer["rationale"], animations
+    # Check if prompt2_answer and animations were generated successfully
+    if prompt2_answer and animations:
+        return prompt2_answer["response"], prompt2_answer["rationale"], animations
+    else:
+        raise ValueError("Failed to generate response or animations.")
+
 
 
   def update_character_state(self, character_params):
