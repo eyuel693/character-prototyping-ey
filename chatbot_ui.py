@@ -1,7 +1,9 @@
-from chatbot_service import ChatbotLLM
-from file_service import FileManager
-from utils import setup_logging
 import streamlit as st
+import logging
+from chatbot_service import ChatbotLLM  # Assuming this is defined elsewhere
+from file_service import FileManager  # Assuming this is defined elsewhere
+from utils import setup_logging  # Assuming this is defined elsewhere
+from datetime import datetime
 
 class ChatbotUI:
     def __init__(self):
@@ -17,24 +19,24 @@ class ChatbotUI:
         # Initialize File Manager and load prompts
         self.file_manager = FileManager()
         setup_logging()
-        prompts = self.file_manager.load_prompts()
+        self.prompts = self.file_manager.load_prompts()
 
-        # Initialize Chatbot and Logger
-        self.chatbot = ChatbotLLM(prompts=prompts)
         self.logger = logging.getLogger(__name__)
 
-        # Streamlit UI components
+        # Initialize session state for UI components and Chatbot instance
+        if 'chatbot' not in st.session_state:
+            self.reset_session_state()
+
+        # Configure Widgets
         self.configure_widgets()
-        self.bind_events()
 
-    def configure_widgets(self):
-        """Setup LLM selector, parameter sliders, buttons, and text areas."""
-        
-        # Streamlit UI components
-        self.llm_selector = st.selectbox('Select LLM:', self.llm_options)
-
-        # Sliders for character parameters
-        self.slider_params = {
+    def reset_session_state(self):
+        """Reset all session states to their initial values."""
+        st.session_state['chatbot'] = None
+        st.session_state['chat_log'] = ''
+        st.session_state['rationale'] = ''
+        st.session_state['expressions'] = ''
+        st.session_state['slider_params'] = {
             "Emotional valence": 4,
             "Arousal level": 4,
             "Selection threshold": 4,
@@ -42,73 +44,104 @@ class ChatbotUI:
             "Goal directedness": 4,
             "Securing rate": 4
         }
-        
-        for key, val in self.slider_params.items():
-            st.slider(key, 1, 7, val)
+        st.session_state['logs_filename'] = datetime.now().strftime("%d_%m_%Y_%H_%M")
+        st.session_state['initialized'] = False
+        st.session_state['user_input'] = ''
+        st.session_state['llm_selector'] = self.llm_options[0]
 
-        # Buttons
-        self.initialize_button = st.button("Initialize chat")
-        self.restart_button = st.button("Restart interface", disabled=True)
-        self.send_button = st.button("Send Message", disabled=True)
-        self.evaluate_character_button = st.button("Evaluate character state", disabled=True)
-        self.logs_button = st.button("Save logs", disabled=True)
-        self.logs_filename = st.text_input(
-            'Logs filename:', value=datetime.now().strftime("%d_%m_%Y_%H_%M")
-        )
+    def configure_widgets(self):
+        """Setup LLM selector, parameter sliders, buttons, and text areas."""
+        st.title("Desi Research")
+
+        # Layout configuration
+        col1, col2 = st.columns([4, 1])
+        with col1:
+            st.selectbox('Select LLM', self.llm_options, key='llm_selector', disabled=st.session_state['initialized'])
+        st.button("Initialize chat", on_click=self.handle_initialize_button_click, disabled=st.session_state['initialized'])
+
+        # Sliders configuration in a grid layout
+        with st.container():
+            cols = st.columns(3)
+            for idx, (key, value) in enumerate(st.session_state['slider_params'].items()):
+                with cols[idx % 3]:
+                    st.session_state['slider_params'][key] = st.slider(key, 1, 7, value)
+
+        # Buttons in a row
+        st.markdown("<hr>", unsafe_allow_html=True)  # Separator line
+        col1, col2, col3 = st.columns(3)
+        
+        # Use inline CSS for consistent button width
+        button_style = """
+            <style>
+                div.stButton > button {
+                    width: 100%;
+                    font-size: 16px;
+                    padding: 10px;
+                }
+            </style>
+        """
+        st.markdown(button_style, unsafe_allow_html=True)
+
+        with col1:
+            st.button("Restart interface", on_click=self.handle_restart_button_click, disabled=st.session_state['chatbot'] is None)
+        with col2:
+            st.button("Evaluate Character State", on_click=self.handle_evaluate_character_button_click, disabled=st.session_state['chatbot'] is None)
+        with col3:
+            st.button("Force Parameters", disabled=True)
 
         # Text areas for chat log, rationale, and expressions
-       
-        self.user_input = st.text_area("Your Message:", placeholder='Type your message here...', height=100, disabled=True)
-        self.rationale_area = st.text_area("Rationale:", value='', height=100)
-        self.facial_expressions = st.text_area("Expression:", value='', height=100)
-        self.chat_log = st.text_area("Chat Log:", value='', height=300)
+        st.markdown("<hr>", unsafe_allow_html=True)  # Separator line
+        st.text_area("Your Message:", placeholder='Type your message here...', height=100, key='user_input', disabled=st.session_state['chatbot'] is None)
+        st.button("Send Message", on_click=self.handle_send_button_click, disabled=st.session_state['chatbot'] is None)
 
-    def handle_logs_button_click(self):
-        """Save logs to a file."""
+        col1, col2 = st.columns([2, 1])
+
+        with col1:
+            st.text_area("Chat Log:", value=st.session_state['chat_log'], height=340, key='chat_log', disabled=True)
+
+        with col2:
+            st.text_area("Expression:", value=st.session_state['expressions'], height=75, key='facial_expressions', disabled=True)
+            st.text_area("Rationale:", value=st.session_state['rationale'], height=200, key='rationale_area', disabled=True)
+
+        st.text_input('Logs filename:', value=st.session_state['logs_filename'], key='logs_filename')
+        st.button("Save Logs", on_click=self.handle_logs_button_click, disabled=st.session_state['chatbot'] is None)
+
+    def handle_initialize_button_click(self):
+        """Handle the Initialize button click event."""
         try:
-            self.file_manager.save_logs(self.chat_log, self.logs_filename)
-            st.success("Logs saved!")
+            llm_model = st.session_state['llm_selector']
+
+            # Reinitialize the ChatbotLLM with the selected model
+            st.session_state['chatbot'] = ChatbotLLM(prompts=self.prompts)
+            st.session_state['chatbot'].initialize_llm(*llm_model.split())
+            st.session_state['chatbot'].initialize_llm_chains()
+
+            if not st.session_state['chatbot'].check_initialization():
+                raise RuntimeError("Some prompts or chains are not properly initialized.")
+
+            slider_params = {param.lower().replace(" ", "_"): value for param, value in st.session_state['slider_params'].items()}
+            st.session_state['chatbot'].update_character_state(slider_params)
+            self.print_character_state()
+
+            st.session_state['initialized'] = True
+            st.success("Initialization successful!")
+
         except Exception as e:
-            self.logger.error(f"Failed to save logs: {e}")
-            st.error("Failed to save logs!")
-
-    def handle_restart_button_click(self):
-        """Restart the entire interface."""
-        try:
-            # Reset chatbot and logger
-            self.chatbot = ChatbotLLM(prompts=self.drive_manager.load_prompts())
-            self.logger = logging.getLogger(__name__)
-
-            # Reset UI components
-            self.reset_ui()
-            st.success("Interface restarted successfully!")
-
-        except Exception as e:
-            self.logger.error(f"Restart failed: {e}")
-            st.error("Failed to restart interface!")
-
-    def reset_ui(self):
-        """Reset all UI components to their initial states."""
-        self.user_input = ''
-        self.chat_log = ''
-        self.rationale_area = ''
-        self.facial_expressions = ''
-                
-        for param in self.slider_params:
-            self.slider_params[param] = 4  # Reset slider values to 4
+            self.logger.error(f"Initialization failed: {e}")
+            st.error("Failed to initialize!")
 
     def handle_send_button_click(self):
         """Handle the Send button click event."""
         try:
-            user_input = self.user_input
+            user_input = st.session_state['user_input']
 
             # Update chat log with user input
-            self.chat_log += f'User: {user_input}\n'
-            self.facial_expressions = "Updating..."
+            st.session_state['chat_log'] += f'User: {user_input}\n'
+            st.session_state['expressions'] = "Updating..."
             self.logger.debug(f"Received user input: {user_input}")
 
             # Get a response from the LLM
-            response, rationale, expressions = self.chatbot.generate_response(user_input)
+            response, rationale, expressions = st.session_state['chatbot'].generate_response(user_input)
             self.logger.debug(f"Generated responses: {expressions}\n{response}\n{rationale}")
 
             # Update UI after response
@@ -119,50 +152,23 @@ class ChatbotUI:
             self.logger.error(f"Failed to send message: {e}")
             st.error("Failed to send message!")
 
-    def update_ui_after_response(self, response, rationale, expressions):
-        """Update the UI after receiving a response from the LLM."""
-        self.chat_log += f'Character: {response}\n\n'
-        self.rationale_area = rationale
-        self.facial_expressions = '\n'.join(f"{field}: {expression}" for field, expression in expressions.items())
-        self.user_input = ''
-
-    def print_character_state(self):
-        """Print character state excluding rationale."""
-        char_state = {k: v for k, v in self.chatbot.character_state.items() if k != "rationale"}
-        self.chat_log += f"\n========================\nUPDATED CHARACTER PARAMS\n========================\n{char_state}\n========================\n"
-
-    def handle_initialize_button_click(self):
-        """Handle the Initialize button click event."""
+    def handle_restart_button_click(self):
+        """Restart the entire interface."""
         try:
-            if self.chatbot.llm is None:
-                llm_model = self.llm_selector
-                self.chatbot.initialize_llm(*llm_model.split())
-                self.chatbot.initialize_llm_chains()
-
-            slider_params = {param.lower().replace(" ", "_"): value for param, value in self.slider_params.items()}
-            self.chatbot.update_character_state(slider_params)
-            self.print_character_state()
-            self.initialize_button = st.button()
-
-            
-            # Buttons
-            self.initialize_button = st.button("Initialize chat", disabled=True)
-            self.restart_button = st.button("Restart interface")
-            self.send_button = st.button("Send Message")
-            self.evaluate_character_button = st.button("Evaluate character state")
-            self.logs_button = st.button("Save logs")
+            self.reset_session_state()
+            st.success("Interface restarted successfully!")
 
         except Exception as e:
-            self.logger.error(f"Initialization failed: {e}")
-            st.error("Failed to initialize!")
+            self.logger.error(f"Restart failed: {e}")
+            st.error("Failed to restart interface!")
 
     def handle_evaluate_character_button_click(self):
         """Handle the Evaluate Character State button click event."""
         try:
-            evaluated_params = self.chatbot.evaluate_character()
+            evaluated_params = st.session_state['chatbot'].evaluate_character()
             self.logger.info(f"Evaluated character parameters: {evaluated_params}")
 
-            self.chatbot.update_character_state(evaluated_params)
+            st.session_state['chatbot'].update_character_state(evaluated_params)
             self.print_character_state()
             self.update_sliders(evaluated_params)
 
@@ -172,20 +178,28 @@ class ChatbotUI:
             self.logger.error(f"Failed to evaluate character state: {e}")
             st.error("Failed to evaluate character state!")
 
+    def update_ui_after_response(self, response, rationale, expressions):
+        """Update the UI after receiving a response from the LLM."""
+        st.session_state['chat_log'] += f'Character: {response}\n\n'
+        st.session_state['rationale'] = rationale
+        st.session_state['expressions'] = '\n'.join(f"{field}: {expression}" for field, expression in expressions.items())
+        st.session_state['user_input'] = ''
+
     def update_sliders(self, evaluated_params):
         """Update sliders based on evaluated parameters."""
-        for param in self.slider_params:
-            self.slider_params[param] = evaluated_params[param.lower().replace(" ", "_")]
+        for param in st.session_state['slider_params']:
+            st.session_state['slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
 
-    def bind_events(self):
-        """Bind event handlers to UI elements."""
-        if self.initialize_button:
-            self.handle_initialize_button_click()
-        if self.restart_button:
-            self.handle_restart_button_click()
-        if self.send_button:
-            self.handle_send_button_click()
-        if self.evaluate_character_button:
-            self.handle_evaluate_character_button_click()
-        if self.logs_button:
-            self.handle_logs_button_click()
+    def print_character_state(self):
+        """Print character state excluding rationale."""
+        char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
+        st.session_state['chat_log'] += f"\n========================\nUPDATED CHARACTER PARAMS\n========================\n{char_state}\n========================\n"
+
+    def handle_logs_button_click(self):
+        """Save logs to a file."""
+        try:
+            self.file_manager.save_logs(st.session_state['chat_log'], st.session_state['logs_filename'])
+            st.success("Logs saved!")
+        except Exception as e:
+            self.logger.error(f"Failed to save logs: {e}")
+            st.error("Failed to save logs!")
