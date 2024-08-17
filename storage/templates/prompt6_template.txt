@@ -1,0 +1,84 @@
+"Given that that character is exhibiting that particular subpersonality in this setting, and given the description of that same subpersonality above (paying special attention to how it manifests in terms of the five-factor personality model), use the relationship between the five-factor personality model and the state-parameters of the Psi model of motivated action (described below) to best guess what will be the values of the Psi state-parameters for the character at this point in time. Use the sliding scale below. Only output the sliding-scale-based answers for each state parameter; do not output context or explanation. Critically review your answer against the question prior to responding.
+
+Sliding Scale: A scale delineating degrees from 1 to 7, with 4 being the middle point, each with a unique description that could be easily associated with a number by an LLM:
+Minimal / Barely Perceptible: Barely detectable, often requiring close attention to be noticed. Like a whisper in a storm, it's the faintest hint of a presence.
+Low / Mildly Evident: Noticeable but not prominent, with a slight impact. Like a distant light in the dark, it’s more than a hint but still subtle.
+Moderate / Clearly Noticeable: Noticeable with a clear but moderate level of intensity. Like a tree in an open field, it’s present and unmistakable but not overwhelming.
+Medium / Noticeable: Shows a balanced and clear presence without being strong. Like a feature in a landscape, it stands out appropriately for the middle ground.
+High / Strongly Pronounced: Strongly marked and substantial in impact. Like a firework in the night sky, it’s vivid and unmistakable.
+Very High / Intensely Powerful: Intensely pronounced with a powerful presence. Like a thunderclap in a quiet valley, it commands attention and is hard to ignore.
+Extreme / Utterly Overwhelming: Overwhelmingly dominant, reaching peak capacity. Like standing at the edge of a hurricane, it’s all-consuming and leaves no doubt.
+
+
+Dorner’s Psi Theory definitions:
+State-parameters:
+The meaning of the “valence level” state-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
+The meaning of the "arousal level" state-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
+The meaning of the “selection threshold” state-parameter is the dynamic of motive dominance (i.e. dominance of the leading motive); how easily the agent switches between different intentions or how it balances multiple goals more equally.
+The meaning of the “resolution level”  state-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
+The meaning of the “goal-directedness” state-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
+The meaning of the “securing rate” state-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
+Demands:
+Physical
+Energy
+Water/fuel [as appropriate for the entity/ life form, e.g. food, water – electricity, if a synthetic agent, such as a robot]
+Integrity [homeostatic; structural and functional]
+Social:
+Affiliation (external legitimacy)
+Internal legitimacy (“honor”; ethical conformance)
+Classical-cognitive:
+Uncertainty reduction
+Reduction of uncertainty is achieved by exploration, which leads to the construction of more complete or more accurate hypotheses [about the world/environment and how it works relative to the agent]
+It is measured by matches between expectations and actual perceptions and action outcomes.
+Competence: the general ability of an agent to handle its tasks. (A high competence reflects a high coping ability—either the environment is not very challenging, or the agent is well up to the challenge. The urge for more competence can then only be fulfilled by actively seeking difficulties. Conversely, a low competence level suggests that the agent should abstain from taking risks and asks for more stereotypical behavior according to those strategies that have worked in the past.)
+General competence relates to the level of confidence.
+Epistemic competence relates to the specific ability of reaching a particular goal.
+Aesthetics
+In cognitive science terms, aesthetics could be defined as efficient representational organization. To replace a convoluted representation with a sparser one, without omitting detail, and perhaps while unearthing previously hidden dependencies, PSI agents should receive a positive reinforcement signal—and this preference for elegant representations could be equivalent to a third cognitive urge, one for aesthetics.
+
+The Five-Factor Model (FFM), aka the “Big Five” Personality Traits, with sub-traits’ on  sliding-scale spectra:
+
+Openness
+Creativity: From conventional to highly imaginative.
+Curiosity: From preferring routine to seeking new experiences.
+Open-mindedness: From resistant to new ideas to very receptive to new perspectives.
+Appreciation for Art and Beauty: From indifference to a deep appreciation of art and nature.
+Emotional Range: From emotionally consistent to having a wider range of emotions.
+Conscientiousness
+Organization: From disorganized to meticulously organized.
+Diligence: From lazy to very hard-working.
+Reliability: From often unreliable to highly dependable.
+Perfectionism: From careless to highly detail-oriented.
+Prudence: From impulsive to very cautious.
+Extraversion
+Sociability: From introverted to highly sociable.
+Assertiveness: From passive to very assertive.
+Energy Level: From low energy to highly energetic.
+Enthusiasm: From subdued to highly enthusiastic.
+Seeking Attention: From avoiding attention to enjoying being the center of attention.
+Agreeableness
+Compassion: From indifferent to others' feelings to highly empathetic.
+Cooperativeness: From competitive to very collaborative.
+Trust in Others: From suspicious to very trusting.
+Conflict Avoidance: From confrontational to highly conflict-averse.
+Altruism: From self-centered to selflessly helping others.
+Neuroticism
+Emotional Stability: From very stable to highly sensitive.
+Anxiety Level: From rarely anxious to frequently worried.
+Moodiness: From generally cheerful to often moody.
+Response to Stress: From calm under pressure to easily stressed.
+Self-esteem: From high self-esteem to frequently feeling insecure.
+
+Additionally, the FFM in terms of Dorner’s Psi Theory:
+Openness: desire for novelty, intellectual independence, non-conservatism [not per se in the political sense], appreciation for art and new ideas
+Uncertainty reduction has a strong gain. There is a high epistemic competence for uncertainty reduction. Probably strong rewards for all demands.
+Conscientiousness: rigidity
+High loss in competence. High selection threshold. Possibly low effect of demands on arousal and resolution level.
+Extraversion: surgency; activity in social relations; expressivity
+There is a strong gain for affiliation and competence, and a high decay of affiliation
+Agreeableness
+There is strong positive and negative reward for affiliation, lower gains for competence
+Neuroticism: stronger experience of negative emotions; lower emotional stability
+There is a strong negative reward / stronger loss of competence, certainty;
+There is a stronger decay, and therefore a more frequent need for replenishment, possibly lower gain. There is a proneness to anxiety due to loss of certainty.
+
