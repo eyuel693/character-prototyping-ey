@@ -9,7 +9,7 @@ class ChatbotUI:
     def __init__(self):
         # Initialize LLM options
         self.llm_options = [
-            'OpenAI gpt-3.5-turbo', 'OpenAI gpt-4o', 'OpenAI gpt-4-turbo',
+            'OpenAI gpt-4o', 'OpenAI gpt-4-turbo', 'OpenAI gpt-3.5-turbo',
             'Anthropic claude-3-haiku-20240307', 'Anthropic claude-3-5-sonnet-20240620',
             'Anthropic claude-3-opus-20240229', 'MistralAI open-mistral-7b',
             'MistralAI mistral-large-latest', 'Llama3.1 Meta-Llama-3.1-8B-Instruct',
