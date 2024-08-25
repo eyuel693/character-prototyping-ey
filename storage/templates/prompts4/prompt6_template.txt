@@ -1,4 +1,4 @@
-"Given that that character is exhibiting that particular subpersonality in this setting, and given the description of that same subpersonality above (paying special attention to how it manifests in terms of the five-factor personality model), use the relationship between the five-factor personality model and the state-parameters of the Psi model of motivated action (described below) to best guess what will be the values of the Psi state-parameters for the character at this point in time. Use the sliding scale below. Only output the sliding-scale-based answers for each state parameter; do not output context or explanation. Critically review your answer against the question prior to responding.
+"Given that that character is exhibiting that particular subpersonality in this setting, and given the description of that same subpersonality above (paying special attention to how it manifests in terms of the five-factor personality model), use the relationship between the five-factor personality model and the theory-parameters of the Psi model of motivated action (described below) to best guess what will be the values of the Psi theory-parameters for the character at this point in time. Use the sliding scale below. Only output the sliding-scale-based answers for each state parameter; do not output context or explanation. Critically review your answer against the question prior to responding.
 
 Sliding Scale: A scale delineating degrees from 1 to 7, with 4 being the middle point, each with a unique description that could be easily associated with a number by an LLM:
 Minimal / Barely Perceptible: Barely detectable, often requiring close attention to be noticed. Like a whisper in a storm, it's the faintest hint of a presence.
@@ -11,13 +11,13 @@ Extreme / Utterly Overwhelming: Overwhelmingly dominant, reaching peak capacity.
 
 
 Dorner’s Psi Theory definitions:
-State-parameters:
-The meaning of the “valence level” state-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
-The meaning of the "arousal level" state-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
-The meaning of the “selection threshold” state-parameter is the dynamic of motive dominance (i.e. dominance of the leading motive); how easily the agent switches between different intentions or how it balances multiple goals more equally.
-The meaning of the “resolution level”  state-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
-The meaning of the “goal-directedness” state-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
-The meaning of the “securing rate” state-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
+theory-parameters:
+The meaning of the “valence level” theory-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
+The meaning of the "arousal level" theory-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
+The meaning of the “selection threshold” theory-parameter is the dynamic of motive dominance (i.e. dominance of the leading motive); how easily the agent switches between different intentions or how it balances multiple goals more equally.
+The meaning of the “resolution level”  theory-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
+The meaning of the “goal-directedness” theory-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
+The meaning of the “securing rate” theory-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
 Demands:
 Physical
 Energy

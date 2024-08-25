@@ -136,7 +136,7 @@ class ChatbotLLM:
       [
         SystemMessagePromptTemplate.from_template(
           self.prompts["prompt1"],
-          input_variables=["state_parameters"],
+          input_variables=["theory_parameters"],
           partial_variables={
             "sliding_scale": self.prompts["sliding_scale"],
             "psych_theory": self.prompts["psych_theory"],
@@ -297,7 +297,7 @@ class ChatbotLLM:
     """Update character personality with params"""
     try:
       # New character parameter values
-      self.character_state = self.prompt1_chain.invoke({"state_parameters": str(character_params)})
+      self.character_state = self.prompt1_chain.invoke({"theory_parameters": str(character_params)})
       self.logger.debug(f"Updated character state: {self.character_state}")
 
       self.prompt1_rationale = self.character_state.pop("rationale") # Separate rationale to avoid it in templates

@@ -1,11 +1,11 @@
 Dorner’s Psi Theory definitions:
-State-parameters:
-The meaning of the “valence level” state-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
-The meaning of the ""arousal level"" state-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
-The meaning of the “selection threshold” state-parameter is the dynamic of motive dominance; how easily the agent switches between different intentions or how it balances multiple goals more equally.
-The meaning of the “resolution level”  state-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
-The meaning of the “goal-directedness” state-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
-The meaning of the “securing rate” state-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
+theory-parameters:
+The meaning of the “valence level” theory-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
+The meaning of the ""arousal level"" theory-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
+The meaning of the “selection threshold” theory-parameter is the dynamic of motive dominance; how easily the agent switches between different intentions or how it balances multiple goals more equally.
+The meaning of the “resolution level”  theory-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
+The meaning of the “goal-directedness” theory-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
+The meaning of the “securing rate” theory-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
 
 Demands:
 Energy

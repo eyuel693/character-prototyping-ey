@@ -16,10 +16,10 @@ The character's long-term goals are:
 {long_goals}
 
 Psi-theory:
-Using the sliding scale from 1 to 7, the character's state-parameters at this time are:
-{state_parameters}
+Using the sliding scale from 1 to 7, the character's theory-parameters at this time are:
+{theory_parameters}
 
-Based on the character’s state-parameters, situation and goals at this time, and based on the above theory of emotions, to what degree would you expect her to possess each of the following emotions: Anger, Sadness, Joy, Pride, Bliss?
+Based on the character’s theory-parameters, situation and goals at this time, and based on the above theory of emotions, to what degree would you expect her to possess each of the following emotions: Anger, Sadness, Joy, Pride, Bliss?
 First answer the question in the explicit prompt above (in terms of the Sliding Scale), without referencing the background information. Then present one bullet point for the rationale according to each theory for which background information was explicitly provided (e.g. one bullet point for the rationale according to Psi Theory, if it was explicitly provided in the Background Information section in the Prompt).
 
 {format_instructions}
