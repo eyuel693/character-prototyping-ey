@@ -163,6 +163,9 @@ class ChatbotLLM:
 
     self.prompt2_template = ChatPromptTemplate.from_messages(
       [
+        SystemMessagePromptTemplate.from_template(
+          "Theory Parameters: {theory_parameters}\n\n"
+        ),
         MessagesPlaceholder(variable_name="chat_log"),
         HumanMessagePromptTemplate.from_template(
           self.prompts["prompt2"],

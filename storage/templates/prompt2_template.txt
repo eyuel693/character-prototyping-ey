@@ -1,3 +1,4 @@
+{theory_parameters}
 Suppose the character is having a conversation with a person.
 
 Given the character's state and goals at this time (as described in earlier responses) and the recent dialogue history.
