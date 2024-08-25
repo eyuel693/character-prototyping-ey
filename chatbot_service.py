@@ -144,6 +144,7 @@ class ChatbotLLM:
             "immediate_goals": self.prompts["immediate_goals"],
             "long_goals": self.prompts["long_goals"],
             "format_instructions": self.prompt1_parser.get_format_instructions(),
+            "subpersonalities": self.prompts["subpersonalities"],
           },
         )
       ]
@@ -173,6 +174,7 @@ class ChatbotLLM:
             "immediate_goals": self.prompts["immediate_goals"],
             "long_goals": self.prompts["long_goals"],
             "format_instructions": self.prompt2_parser.get_format_instructions(),
+            "subpersonalities": self.prompts["subpersonalities"],
           },
         ),
       ]
@@ -223,6 +225,7 @@ class ChatbotLLM:
           self.prompts["prompt6"],
           partial_variables={
             "format_instructions": self.prompt6_parser.get_format_instructions(),
+            "subpersonalities": self.prompts["subpersonalities"],
           }
         ),
       ]

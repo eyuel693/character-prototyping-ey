@@ -31,6 +31,7 @@ class FileManager:
             "character_description": os.path.join(self.base_path, 'templates/prompts6/character_description.txt'),
             "long_goals": os.path.join(self.base_path, 'templates/prompts6/long_goals.txt'),
             "immediate_goals": os.path.join(self.base_path, 'templates/prompts6/immediate_goals.txt'),
+            "subpersonalities": os.path.join(self.base_path, 'templates/prompts6/subpersonalities.txt'),
         }
 
         try:
