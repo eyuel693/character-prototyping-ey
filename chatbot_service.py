@@ -271,11 +271,16 @@ class ChatbotLLM:
     """Generate various response modes: textual, facial, arm movement"""
     prompt2_answer = None
     animations = None
-    
+
     # Generate character response using prompt 2
     try:
         prompt2_answer = self.prompt2_summarization.invoke(
-            {"user_message": user_message},
+            {
+                "user_message": user_message,
+                "messages_summarized": self.manage_history,
+                "chat_log": self.get_by_session_id(self.session_id).messages,
+                "theory_parameters": str(self.character_state)  # Ensure theory_parameters are included
+            },
             {"configurable": {"session_id": self.session_id}}
         )
         self.logger.debug(f"Generated response: {prompt2_answer}")
@@ -296,7 +301,6 @@ class ChatbotLLM:
         return prompt2_answer["response"], prompt2_answer["rationale"], animations
     else:
         raise ValueError("Failed to generate response or animations.")
-
 
 
   def update_character_state(self, character_params):
