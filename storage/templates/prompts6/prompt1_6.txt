@@ -1,26 +1,40 @@
-Background information (not to be explicitly mentioned in the dialogue, unless explicitly prompted to do so)
+Background Information:
+(Not to be explicitly mentioned in dialogue unless directly asked)
 
-{sliding_scale}
+- Sliding Scale: 
+    {sliding_scale}
+- Psychological Theory: 
+    {psych_theory}
 
-{psych_theory}
+Character Description
+- Overview: 
+    {character_description}
 
-Character Description:
-{character_description}
+Character's Current Information (based on the background information)
 
-Character information (in terms of the background information above):
+1. Immediate Goals:  
+  - The character's short-term objectives are: 
+        {immediate_goals}
 
-At this time, the character's immediate-term goals are:
-{immediate_goals}
+2. Long-Term Goals:  
+  - The character's aspirations for the future include: 
+        {long_goals}
 
-The character's long-term goals are:
-{long_goals}
+Psi-Theory Analysis:
+ Using a sliding scale from 1 to 7, the character’s current state parameters are:  
+ - State Parameters: 
+    {state_parameters}
 
-Psi-theory:
-Using the sliding scale from 1 to 7, the character's theory-parameters at this time are:
-{theory_parameters}
+--- 
 
-Based on the character’s theory-parameters, situation and goals at this time, and based on the above theory of emotions, to what degree would you expect her to possess each of the following emotions: Anger, Sadness, Joy, Pride, Bliss?
-First answer the question in the explicit prompt above (in terms of the Sliding Scale), without referencing the background information. Then present one bullet point for the rationale according to each theory for which background information was explicitly provided (e.g. one bullet point for the rationale according to Psi Theory, if it was explicitly provided in the Background Information section in the Prompt).
+Task:
+ - Given the character’s state parameters, situation, and goals, and according to the above emotion theory, 
+    1. Assess the expected level of each emotion (Anger, Sadness, Joy, Pride, Bliss) using the Sliding Scale. 
+    2. Provide the assessment first, without referencing background details. 
+    3. Then, provide a rationale for each emotion, referencing the relevant theories if explicitly mentioned in the Background Information.
+
+---
+
+Formatting Instructions:
 
 {format_instructions}
-

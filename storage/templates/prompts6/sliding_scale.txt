@@ -1,15 +1,31 @@
-Sliding Scale: A scale delineating degrees from 1 to 7, each with a unique description that could be easily associated with a number by an LLM:
-1. Minimal / Barely Perceptible:
-    Barely detectable or at threshold level, often requiring sensitive measures or close attention to be noticed. This degree is akin to a whisper in a storm, barely noticeable and almost negligible. It's the faintest hint of a presence, like the first drop of rain in a drought.
-2. Low / Mildly Evident:
-    Noticeable but not prominent; has a slight but clear impact or presence. At this level, there's a gentle but clear sign, like a distant light in the dark. It's more than just a hint, but still not strong or prominent.
-3. Moderate / Moderately Noticeable:
-    Regularly observable; presents a clear, average level of intensity or impact. This degree stands out like a tree in an open field. It's neither overwhelming nor underwhelming, but comfortably in the middle, clear and unmistakable.
-4. Medium / Fairly Significant:
-    Notably significant; showing a clearly measurable and tangible effect or degree. Here, the degree is like a bright color in a monochrome painting. It's significant enough to make a distinct difference, and cannot be overlooked.
-5. High / Strongly Pronounced:
-    Strongly marked and easily observed; having a substantial and noteworthy impact. At this level, the degree is as vivid as a firework in the night sky. It's strong and impactful, making its presence known undeniably.
-6. Very High / Intensely Powerful:
-    Intensely pronounced with a powerful and commanding presence; near the upper limits of the scale. This degree is akin to a thunderclap in a quiet valley. It's not just noticeable; it's overwhelmingly powerful and commanding in its presence.
-7. Extreme / Utterly Overwhelming:
-    Maximum level; overwhelmingly dominant or powerful, often reaching the peak capacity of measurement or observation. The highest on the scale, this degree is like standing at the edge of a hurricane. It's all-consuming, completely overwhelming, leaving no room for doubt or question.
+Sliding Scale
+
+A scale ranging from 1 to 7, each level uniquely described to facilitate easy association with a number by an LLM:
+
+1. Minimal / Barely Perceptible:  
+   - Barely detectable, often requiring close attention to notice.  
+   - Comparable to a whisper in a storm or the first drop of rain in a drought—subtle and almost negligible.
+
+2. Low / Mildly Evident:  
+   - Noticeable but not prominent, with a slight yet clear impact.  
+   - Similar to a distant light in the darkness—more than a hint but still subtle.
+
+3. Moderate / Moderately Noticeable:  
+   - Regularly observable, presenting a clear, average level of intensity.  
+   - Like a tree in an open field—visible and distinct, but neither overwhelming nor faint.
+
+4. Medium / Fairly Significant:  
+   - Notably significant with a measurable and tangible effect.  
+   - Resembles a bright color in a monochrome painting—distinct and impactful, clearly noticeable.
+
+5. High / Strongly Pronounced:  
+   - Strongly marked and easily observed, with a substantial impact.  
+   - Like a firework in the night sky—vivid and undeniably present.
+
+6. Very High / Intensely Powerful:  
+   - Intensely pronounced with a powerful, commanding presence, near the upper limits of the scale.  
+   - Comparable to a thunderclap in a quiet valley—impossible to ignore and powerfully present.
+
+7. Extreme / Utterly Overwhelming:  
+   - Maximum intensity, overwhelmingly dominant or powerful, reaching peak capacity.  
+   - Like standing at the edge of a hurricane—completely overwhelming and all-consuming, leaving no doubt.

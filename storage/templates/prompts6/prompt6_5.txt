@@ -1,85 +1,60 @@
-Given that that character is exhibiting that particular subpersonality in this setting, and given the description of that same subpersonality above (paying special attention to how it manifests in terms of the five-factor personality model), use the relationship between the five-factor personality model and the theory-parameters of the Psi model of motivated action (described below) to best guess what will be the values of the Psi theory-parameters for the character at this point in time. Use the sliding scale below. Only output the sliding-scale-based answers for each state parameter; do not output context or explanation. Critically review your answer against the question prior to responding.
+Instructions:
 
-Sliding Scale: A scale delineating degrees from 1 to 7, with 4 being the middle point, each with a unique description that could be easily associated with a number by an LLM:
-Minimal / Barely Perceptible: Barely detectable, often requiring close attention to be noticed. Like a whisper in a storm, it's the faintest hint of a presence.
-Low / Mildly Evident: Noticeable but not prominent, with a slight impact. Like a distant light in the dark, it’s more than a hint but still subtle.
-Moderate / Clearly Noticeable: Noticeable with a clear but moderate level of intensity. Like a tree in an open field, it’s present and unmistakable but not overwhelming.
-Medium / Noticeable: Shows a balanced and clear presence without being strong. Like a feature in a landscape, it stands out appropriately for the middle ground.
-High / Strongly Pronounced: Strongly marked and substantial in impact. Like a firework in the night sky, it’s vivid and unmistakable.
-Very High / Intensely Powerful: Intensely pronounced with a powerful presence. Like a thunderclap in a quiet valley, it commands attention and is hard to ignore.
-Extreme / Utterly Overwhelming: Overwhelmingly dominant, reaching peak capacity. Like standing at the edge of a hurricane, it’s all-consuming and leaves no doubt.
+Given that the character is currently exhibiting a specific subpersonality in this setting, and considering the description of this subpersonality (with particular focus on how it aligns with the Five-Factor Personality Model traits listed above), your task is to determine the likely values for the Psi model state-parameters at this moment.
+
+To do this, utilize the relationship between the Five-Factor Personality Model (FFM) and the Psi model of motivated action, described below. Make sure to:
+
+1. Evaluate the character's state-parameters using the sliding scale provided below.
+2. Output only the sliding-scale-based values for each state-parameter.
+3. Do not provide any context or explanations—just the values.
+4. Critically review your chosen values against the instructions before responding.
 
 
-Dorner’s Psi Theory definitions:
-theory-parameters:
-The meaning of the “valence level” theory-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
-The meaning of the "arousal level" theory-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
-The meaning of the “selection threshold” theory-parameter is the dynamic of motive dominance (i.e. dominance of the leading motive); how easily the agent switches between different intentions or how it balances multiple goals more equally.
-The meaning of the “resolution level”  theory-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
-The meaning of the “goal-directedness” theory-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
-The meaning of the “securing rate” theory-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
-Demands:
-Physical
-Energy
-Water/fuel [as appropriate for the entity/ life form, e.g. food, water – electricity, if a synthetic agent, such as a robot]
-Integrity [homeostatic; structural and functional]
-Social:
-Affiliation (external legitimacy)
-Internal legitimacy (“honor”; ethical conformance)
-Classical-cognitive:
-Uncertainty reduction
-Reduction of uncertainty is achieved by exploration, which leads to the construction of more complete or more accurate hypotheses [about the world/environment and how it works relative to the agent]
-It is measured by matches between expectations and actual perceptions and action outcomes.
-Competence: the general ability of an agent to handle its tasks. (A high competence reflects a high coping ability—either the environment is not very challenging, or the agent is well up to the challenge. The urge for more competence can then only be fulfilled by actively seeking difficulties. Conversely, a low competence level suggests that the agent should abstain from taking risks and asks for more stereotypical behavior according to those strategies that have worked in the past.)
-General competence relates to the level of confidence.
-Epistemic competence relates to the specific ability of reaching a particular goal.
-Aesthetics
-In cognitive science terms, aesthetics could be defined as efficient representational organization. To replace a convoluted representation with a sparser one, without omitting detail, and perhaps while unearthing previously hidden dependencies, PSI agents should receive a positive reinforcement signal—and this preference for elegant representations could be equivalent to a third cognitive urge, one for aesthetics.
+Sliding Scale:
 
-The Five-Factor Model (FFM), aka the “Big Five” Personality Traits, with sub-traits’ on  sliding-scale spectra:
+The sliding scale ranges from 1 to 7, with 4 as the midpoint. Each number represents a different degree of intensity:
 
-Openness
-Creativity: From conventional to highly imaginative.
-Curiosity: From preferring routine to seeking new experiences.
-Open-mindedness: From resistant to new ideas to very receptive to new perspectives.
-Appreciation for Art and Beauty: From indifference to a deep appreciation of art and nature.
-Emotional Range: From emotionally consistent to having a wider range of emotions.
-Conscientiousness
-Organization: From disorganized to meticulously organized.
-Diligence: From lazy to very hard-working.
-Reliability: From often unreliable to highly dependable.
-Perfectionism: From careless to highly detail-oriented.
-Prudence: From impulsive to very cautious.
-Extraversion
-Sociability: From introverted to highly sociable.
-Assertiveness: From passive to very assertive.
-Energy Level: From low energy to highly energetic.
-Enthusiasm: From subdued to highly enthusiastic.
-Seeking Attention: From avoiding attention to enjoying being the center of attention.
-Agreeableness
-Compassion: From indifferent to others' feelings to highly empathetic.
-Cooperativeness: From competitive to very collaborative.
-Trust in Others: From suspicious to very trusting.
-Conflict Avoidance: From confrontational to highly conflict-averse.
-Altruism: From self-centered to selflessly helping others.
-Neuroticism
-Emotional Stability: From very stable to highly sensitive.
-Anxiety Level: From rarely anxious to frequently worried.
-Moodiness: From generally cheerful to often moody.
-Response to Stress: From calm under pressure to easily stressed.
-Self-esteem: From high self-esteem to frequently feeling insecure.
+1. Minimal / Barely Perceptible: Barely detectable, requiring close attention.
+2. Low / Mildly Evident: Noticeable but not prominent.
+3. Moderate / Clearly Noticeable: Clear presence with moderate intensity.
+4. Medium / Noticeable: Balanced presence, standing out appropriately.
+5. High / Strongly Pronounced: Strong and substantial impact.
+6. Very High / Intensely Powerful: Powerful and commanding presence.
+7. Extreme / Utterly Overwhelming: Dominant, reaching peak capacity.
 
-Additionally, the FFM in terms of Dorner’s Psi Theory:
-Openness: desire for novelty, intellectual independence, non-conservatism [not per se in the political sense], appreciation for art and new ideas
-Uncertainty reduction has a strong gain. There is a high epistemic competence for uncertainty reduction. Probably strong rewards for all demands.
-Conscientiousness: rigidity
-High loss in competence. High selection threshold. Possibly low effect of demands on arousal and resolution level.
-Extraversion: surgency; activity in social relations; expressivity
-There is a strong gain for affiliation and competence, and a high decay of affiliation
-Agreeableness
-There is strong positive and negative reward for affiliation, lower gains for competence
-Neuroticism: stronger experience of negative emotions; lower emotional stability
-There is a strong negative reward / stronger loss of competence, certainty;
-There is a stronger decay, and therefore a more frequent need for replenishment, possibly lower gain. There is a proneness to anxiety due to loss of certainty.
+Psi Theory State-Parameters:
+
+- Valence Level: Indicates appentence vs. aversion; positive vs. negative reinforcement.
+- Arousal Level: Reflects the action-readiness of the agent.
+- Selection Threshold: Dynamics of motive dominance; how easily the agent shifts between intentions or balances multiple goals.
+- Resolution Level: Accuracy in perceiving the world; detailed vs. fast cognition.
+- Goal-Directedness: Stability of motives; strength in prioritizing goals vs. adaptability.
+- Securing Rate: Frequency of checking in with the environment; reflective and orientation behaviors.
+
+Demands and Personality Traits:
+
+- Physical Demands: Energy, water/fuel, integrity.
+- Social Demands: Affiliation, internal legitimacy.
+- Cognitive Demands: Uncertainty reduction, competence, aesthetics.
+
+Five-Factor Personality Model (FFM):
+
+1. Openness: Novelty, intellectual independence, appreciation for art.
+2. Conscientiousness: Organization, diligence, reliability.
+3. Extraversion: Sociability, assertiveness, energy.
+4. Agreeableness: Compassion, cooperativeness, trust.
+5. Neuroticism: Emotional stability, anxiety, moodiness.
+
+--- 
+
+Task:
+
+Based on the provided character subpersonality, the Five-Factor Personality Model traits, and the descriptions of the Psi Theory state-parameters:
+
+- Determine the Psi state-parameters values using the sliding scale (1-7).
+- Only output the values for each state-parameter (e.g., Valence Level: 4).
+- No context or explanation is needed.
+
+Formatting Instructions:
 
 {format_instructions}

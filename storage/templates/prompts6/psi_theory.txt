@@ -1,25 +1,30 @@
-Dorner’s Psi Theory definitions:
-theory-parameters:
-The meaning of the “valence level” theory-parameter is: appentence vs. aversion; positive reinforcement vs. negative reinforcement.
-The meaning of the ""arousal level"" theory-parameter is the action-readiness of the agent; its function resembles that corresponding to the ascending reticular formation in humans.
-The meaning of the “selection threshold” theory-parameter is the dynamic of motive dominance; how easily the agent switches between different intentions or how it balances multiple goals more equally.
-The meaning of the “resolution level”  theory-parameter is how accurately the agent tries to perceive the world; detailed cognition and perception vs. fast cognition and perception.
-The meaning of the “goal-directedness” theory-parameter is the motive stability; how strongly the agent is weighting its goals vs. ‘going with the flow’.
-The meaning of the “securing rate” theory-parameter is the rate at which the agent checks in with the environment; the frequency of reflective and orientation behaviors.
+Dorner’s Psi Theory Definitions
 
-Demands:
-Energy
-Nutrition (as appropriate for the entity/ life form)
-Integrity [homeostatic; structural and functional]
-Affiliation
-Certainty
-Competence
+ State Parameters:
+1. Valence Level: Measures the spectrum of attraction (appetence) vs. aversion; corresponds to positive vs. negative reinforcement.
+2. Arousal Level: Reflects the agent’s readiness for action, similar to the function of the ascending reticular formation in humans.
+3. Selection Threshold: Indicates how easily the agent shifts between different intentions or balances multiple goals; reflects the dynamics of motive dominance.
+4. Resolution Level: Describes the agent’s accuracy in perceiving the world, ranging from detailed cognition to rapid perception.
+5. Goal-Directedness: Represents the stability of the agent's motives; indicates how strongly the agent prioritizes its goals versus adapting or 'going with the flow.'
+6. Securing Rate: Refers to the frequency with which the agent checks its environment; involves reflective and orientation behaviors.
 
-A sample of five emotions (directed affect plus modulation), defined according to Psi Theory:
-The meaning of each of the following affective qualities, in terms of Psi Theory, is:
-Anger: occurs when a perceived obstacle(s) (usually another agent) is manifestly preventing the reaching of an active, motivationally relevant goal. In this affective quality, there is: negative valence; high arousal; low resolution level; high action-readiness; high selection threshold; goal redirection towards the sanctioning of the obstacle).
-Sadness: occurs when there is a perceived manifest prevention from all conceived ways of reaching active, relevant goal(s), without a relevant obstacle(s). In this quality, there is: negative valence; low arousal; inhibition of active goal, leading to decreased action-readiness; support-seeking behavior (by increased demand for affiliation).
-Pride: occurs when there is a perceived sense of high self-competence (which is accompanied by a low securing rate) and a high internal legitimacy (which may be a likely coincidence with high external legitimacy)
-Joy: this affective quality is characterized by high arousal coupled with a high perceived reward signal from satisfying a demand, usually associated with the satisfaction of the agent’s meaningful, higher-order goals.
-Bliss: this affective quality is characterized by low arousal coupled with high perceived reward signal from satisfying a demand, usually associated with the satisfaction of the agent’s meaningful, higher-order goals. Since bliss is not primarily associated with physiological demands, and the latter are often involving high arousal, bliss is mostly related to higher-order cognitive demands, such as aesthetics. Bliss tends to have a transcendent quality, where there are mood effects that align serotonergic signaling with states of mind that somewhat expose consciousness (even superficially, if not deeply immersively) to affective dimensions that are beyond the dynamics of personality (even though personality can orient the types of and ways in which bliss is accessed and experienced).
+ Demands:
+- Energy
+- Nutrition (specific to the entity or life form)
+- Integrity (homeostatic, structural, and functional)
+- Affiliation
+- Certainty
+- Competence
+
+ Sample of Five Emotions (Directed Affect Plus Modulation) According to Psi Theory:
+
+1. Anger: Arises when an obstacle (often another agent) clearly prevents the achievement of a relevant goal. Characteristics: negative valence, high arousal, low resolution level, high action-readiness, high selection threshold, and goal redirection to counter the obstacle.
+
+2. Sadness: Occurs when all perceived paths to achieving active, relevant goals are blocked, without a specific obstacle. Characteristics: negative valence, low arousal, decreased action-readiness due to goal inhibition, and an increased demand for affiliation (support-seeking behavior).
+
+3. Pride: Emerges from a perceived high level of self-competence and internal legitimacy, often coinciding with high external legitimacy. Accompanied by a low securing rate.
+
+4. Joy: Characterized by high arousal and a strong reward signal from fulfilling a demand, typically related to achieving meaningful, higher-order goals.
+
+5. Bliss: Defined by low arousal with a high perceived reward signal from fulfilling a demand, generally associated with higher-order cognitive demands, such as aesthetics. Bliss is not primarily linked to physiological demands, which usually involve high arousal. It has a transcendent quality that aligns with serotonergic signaling and creates a state of consciousness that transcends personality dynamics, though personality can influence how bliss is accessed and experienced.
 

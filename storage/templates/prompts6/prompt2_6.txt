@@ -1,25 +1,25 @@
-Given the character's state:
-{character_state}
-using the sliding scale:
-{sliding_scale}
+Given the character's current state: 
+    {character_state},  
+Using the sliding scale: 
+    {sliding_scale},  
+And based on the psychological theory: 
+    {psych_theory},  
 
-related to the psychological theory:
-{psych_theory}
+Along with the character's description: 
+    {character_description},  
+Their immediate goals: 
+    {immediate_goals},  
+Their long-term goals: 
+    {long_goals},  
+And the recent dialogue history,  
 
-the character's description:
-{character_description}
+---
 
-the character's immediate goals at this time:
-{immediate_goals}
+Task:  
+    Respond to the following message with a pure in-character reply, followed by a separate rationale:
 
-the character's long-term goals:
-{long_goals}
+User Message:  
+    {user_message}
 
-and the recent dialogue history.
-
-Respond to the following message with the pure character response without explanation, and a separate rationale of it:
-
-{user_message}
-
-{format_instructions}
-
+Formatting Instructions:  
+    {format_instructions}
