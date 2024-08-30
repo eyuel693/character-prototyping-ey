@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import logging
 from chatbot_service import ChatbotLLM  # Assuming this is defined elsewhere
 from file_service import FileManager  # Assuming this is defined elsewhere
@@ -98,6 +99,20 @@ class ChatbotUI:
 
         with col1:
             st.text_area("Chat Log:", value=st.session_state['chat_log'], height=340, key='chat_log', disabled=True)
+            
+             # JavaScript for autoscroll
+            js = f"""
+            <script>
+                function scroll(dummy_var_to_force_repeat_execution){{
+                    var textAreas = parent.document.querySelectorAll('.stTextArea textarea');
+                    for (let index = 0; index < textAreas.length; index++) {{
+                        textAreas[index].scrollTop = textAreas[index].scrollHeight;
+                    }}
+                }}
+                scroll({len(st.session_state.chat_log)})
+            </script>
+            """
+            components.html(js, height=0, width=0) 
 
         with col2:
             st.text_area("Expression:", value=st.session_state['expressions'], height=75, key='facial_expressions', disabled=True)
