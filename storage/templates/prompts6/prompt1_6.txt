@@ -23,7 +23,7 @@ Character's Current Information (based on the background information)
 Psi-Theory Analysis:
  Using a sliding scale from 1 to 7, the character’s current state parameters are:  
  - State Parameters: 
-    {state_parameters}
+    {theory_parameters}
 
 --- 
 
