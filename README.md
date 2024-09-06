@@ -22,10 +22,13 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Fill the `.env` file with your own values 4. Run the server
+4. Fill the `.env` file with your own values
 #### read [this article](https://ragug.medium.com/how-to-upload-files-using-the-google-drive-api-in-python-ebefdfd63eab) about google service account and download credentials file. 
 GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH
 
+5. share the `Character_prompts` folder with the client_email in the credentials file.
+
+6. Run the server
 ```bash
 streamlit run main.py
 ```
