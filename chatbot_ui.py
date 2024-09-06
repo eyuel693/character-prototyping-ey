@@ -6,6 +6,7 @@ from file_service import FileManager  # Assuming this is defined elsewhere
 from utils import setup_logging  # Assuming this is defined elsewhere
 from datetime import datetime
 
+
 class ChatbotUI:
     def __init__(self):
         # Initialize LLM options
@@ -58,7 +59,6 @@ class ChatbotUI:
         col1, col2 = st.columns([4, 1])
         with col1:
             st.selectbox('Select LLM', self.llm_options, key='llm_selector', disabled=st.session_state['initialized'])
-        st.button("Initialize chat", on_click=self.handle_initialize_button_click, disabled=st.session_state['initialized'])
 
         # Sliders configuration in a grid layout
         with st.container():
@@ -67,10 +67,14 @@ class ChatbotUI:
                 with cols[idx % 3]:
                     st.session_state['slider_params'][key] = st.slider(key, 1, 7, value)
 
+        # Move "Initialize Chat" button here
+        st.button("Initialize chat", on_click=self.handle_initialize_button_click,
+                  disabled=st.session_state['initialized'])
+
         # Buttons in a row
         st.markdown("<hr>", unsafe_allow_html=True)  # Separator line
         col1, col2, col3 = st.columns(3)
-        
+
         # Use inline CSS for consistent button width
         button_style = """
             <style>
@@ -84,39 +88,44 @@ class ChatbotUI:
         st.markdown(button_style, unsafe_allow_html=True)
 
         with col1:
-            st.button("Restart interface", on_click=self.handle_restart_button_click, disabled=st.session_state['chatbot'] is None)
+            st.button("Restart interface", on_click=self.handle_restart_button_click,
+                      disabled=st.session_state['chatbot'] is None)
         with col2:
-            st.button("Evaluate Character State", on_click=self.handle_evaluate_character_button_click, disabled=st.session_state['chatbot'] is None)
+            st.button("Evaluate Character State", on_click=self.handle_evaluate_character_button_click,
+                      disabled=st.session_state['chatbot'] is None)
         with col3:
             st.button("Force Parameters", disabled=True)
 
         # Text areas for chat log, rationale, and expressions
         st.markdown("<hr>", unsafe_allow_html=True)  # Separator line
-        st.text_area("Your Message:", placeholder='Type your message here...', height=100, key='user_input', disabled=st.session_state['chatbot'] is None)
+        st.text_area("Your Message:", placeholder='Type your message here...', height=100, key='user_input',
+                     disabled=st.session_state['chatbot'] is None)
         st.button("Send Message", on_click=self.handle_send_button_click, disabled=st.session_state['chatbot'] is None)
 
         col1, col2 = st.columns([2, 1])
 
         with col1:
             st.text_area("Chat Log:", value=st.session_state['chat_log'], height=340, key='chat_log', disabled=True)
-            
-             # JavaScript for autoscroll
+
+            # JavaScript for autoscroll (Only for chat log)
             js = f"""
             <script>
-                function scroll(dummy_var_to_force_repeat_execution){{
-                    var textAreas = parent.document.querySelectorAll('.stTextArea textarea');
-                    for (let index = 0; index < textAreas.length; index++) {{
-                        textAreas[index].scrollTop = textAreas[index].scrollHeight;
+                function scroll_chat_log(){{
+                    var chatLog = parent.document.querySelectorAll('textarea[aria-label="Chat Log:"]');
+                    for (let index = 0; index < chatLog.length; index++) {{
+                        chatLog[index].scrollTop = chatLog[index].scrollHeight;
                     }}
                 }}
-                scroll({len(st.session_state.chat_log)})
+                scroll_chat_log();
             </script>
             """
-            components.html(js, height=0, width=0) 
+            components.html(js, height=0, width=0)
 
         with col2:
-            st.text_area("Expression:", value=st.session_state['expressions'], height=75, key='facial_expressions', disabled=True)
-            st.text_area("Rationale:", value=st.session_state['rationale'], height=200, key='rationale_area', disabled=True)
+            st.text_area("Expression:", value=st.session_state['expressions'], height=75, key='facial_expressions',
+                         disabled=True)
+            st.text_area("Rationale:", value=st.session_state['rationale'], height=200, key='rationale_area',
+                         disabled=True)
 
         st.text_input('Logs filename:', value=st.session_state['logs_filename'], key='logs_filename')
         st.button("Save Logs", on_click=self.handle_logs_button_click, disabled=st.session_state['chatbot'] is None)
