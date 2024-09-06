@@ -1,7 +1,10 @@
+import os
+
 import streamlit as st
 import streamlit.components.v1 as components
 import logging
 from chatbot_service import ChatbotLLM  # Assuming this is defined elsewhere
+from drive_manager import DriveManager
 from file_service import FileManager  # Assuming this is defined elsewhere
 from utils import setup_logging  # Assuming this is defined elsewhere
 from datetime import datetime
@@ -20,6 +23,8 @@ class ChatbotUI:
 
         # Initialize File Manager and load prompts
         self.file_manager = FileManager()
+        credentials_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
+        self.drive_manager = DriveManager(credentials_file, ['https://www.googleapis.com/auth/drive'])
         setup_logging()
         self.prompts = self.file_manager.load_prompts()
 
@@ -222,7 +227,7 @@ class ChatbotUI:
     def handle_logs_button_click(self):
         """Save logs to a file."""
         try:
-            self.file_manager.save_logs(st.session_state['chat_log'], st.session_state['logs_filename'])
+            self.drive_manager.save_log_file(st.session_state['chat_log'], st.session_state['logs_filename'], "Character_prompts")
             st.success("Logs saved!")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")

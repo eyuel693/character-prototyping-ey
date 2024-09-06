@@ -23,6 +23,8 @@ cp .env.example .env
 ```
 
 Fill the `.env` file with your own values 4. Run the server
+#### read [this article](https://ragug.medium.com/how-to-upload-files-using-the-google-drive-api-in-python-ebefdfd63eab) about google service account and download credentials file. 
+GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH
 
 ```bash
 streamlit run main.py
