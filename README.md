@@ -1,4 +1,4 @@
-# Desi Demo
+# Character Prototyping
 
 This is a demo project for Desi.
 
