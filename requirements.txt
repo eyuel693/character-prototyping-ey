@@ -3,8 +3,8 @@ openai~=1.42.0
 langchain~=0.2.14
 langchain-openai~=0.1.22
 langchain-anthropic~=0.1.23
-langchain-mistralai 
-langchain_community 
+langchain-mistralai
+langchain_community
 langchain_huggingface
 python-dotenv~=1.0.1
 cffi~=1.16.0
@@ -27,7 +27,7 @@ wheel~=0.41.2
 retry~=0.9.2
 pysocks~=1.7.1
 protobuf~=3.20.3
-openssl~=3.0.13
+# Removed openssl and zlib due to errors
 pyopenssl~=24.0.0
 cryptography~=42.0.2
 docutils~=0.18.1
@@ -177,4 +177,3 @@ httpx-sse~=0.4.0
 sentence-transformers~=3.0.1
 google-api-python-client~=2.97.0
 google-auth~=2.23.2
-google-api-python-client~=2.97.0
