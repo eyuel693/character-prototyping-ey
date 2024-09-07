@@ -97,8 +97,9 @@ class ChatbotUI:
 
             col21, col22 = st.columns([3, 1])  # Chat log and rationale/expression
             with col21:
-                if 'chat_log' not in st.session_state:
-                    st.session_state['chat_log'] = ''
+                # Remove the following check; it's unnecessary
+                # if 'chat_log' not in st.session_state:
+                #     st.session_state['chat_log'] = ''
                 st.text_area("Chat Log:", value=st.session_state['chat_log'], height=340, key='chat_log', disabled=True)
 
                 # JavaScript for autoscroll in chat log
