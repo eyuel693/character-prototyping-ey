@@ -58,7 +58,7 @@ class ChatbotUI:
 
     def configure_widgets(self):
         """Setup LLM selector, parameter sliders, buttons, and text areas."""
-        st.title("Desi Research")
+        st.title("Character Prototyping")
 
         # Layout configuration
         col1, col2 = st.columns([4, 1])
