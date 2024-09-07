@@ -23,7 +23,7 @@ class ChatbotUI:
         # Initialize File Manager and load prompts
         self.file_manager = FileManager()
         credentials_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
-        self.drive_manager = DriveManager(credentials_file, ['https://www.googleapis.com/auth/drive'])
+        self.drive_manager = DriveManager('icog-desidemona-ad3f22f82d2f.json', ['https://www.googleapis.com/auth/drive'])
         setup_logging()
         self.prompts = self.file_manager.load_prompts()
         self.logger = logging.getLogger(__name__)
