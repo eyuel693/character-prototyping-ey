@@ -71,8 +71,6 @@ class ChatbotUI:
         with col1:
             st.markdown("<br><br><br>", unsafe_allow_html=True)
             st.selectbox('Select LLM', self.llm_options, key='llm_selector', disabled=st.session_state['initialized'])
-            st.button("Initialize chat", on_click=self.handle_initialize_button_click,
-                      disabled=st.session_state['initialized'], key="initialize_chat")
 
             st.markdown("<hr>", unsafe_allow_html=True)
 
@@ -83,6 +81,10 @@ class ChatbotUI:
                     with col:
                         st.session_state['slider_params'][key] = st.slider(
                             key, 1, 7, st.session_state['slider_params'][key], format="%d")
+
+            # Place the Initialize chat button directly below the sliders
+            st.button("Initialize chat", on_click=self.handle_initialize_button_click,
+                      disabled=st.session_state['initialized'], key="initialize_chat")
 
         # Column 2: Main UI for chat log and message input
         with col2:
@@ -95,6 +97,8 @@ class ChatbotUI:
 
             col21, col22 = st.columns([3, 1])  # Chat log and rationale/expression
             with col21:
+                if 'chat_log' not in st.session_state:
+                    st.session_state['chat_log'] = ''
                 st.text_area("Chat Log:", value=st.session_state['chat_log'], height=340, key='chat_log', disabled=True)
 
                 # JavaScript for autoscroll in chat log
@@ -145,7 +149,8 @@ class ChatbotUI:
             if not st.session_state['chatbot'].check_initialization():
                 raise RuntimeError("Some prompts or chains are not properly initialized.")
 
-            slider_params = {param.lower().replace(" ", "_"): value for param, value in st.session_state['slider_params'].items()}
+            slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                             st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params)
             self.print_character_state()
 
@@ -208,7 +213,8 @@ class ChatbotUI:
         """Update the UI after receiving a response from the LLM."""
         st.session_state['chat_log'] += f'Character: {response}\n\n'
         st.session_state['rationale'] = rationale
-        st.session_state['expressions'] = '\n'.join(f"{field}: {expression}" for field, expression in expressions.items())
+        st.session_state['expressions'] = '\n'.join(
+            f"{field}: {expression}" for field, expression in expressions.items())
         st.session_state['user_input'] = ''
 
     def update_sliders(self, evaluated_params):
@@ -219,12 +225,14 @@ class ChatbotUI:
     def print_character_state(self):
         """Print character state excluding rationale."""
         char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
-        st.session_state['chat_log'] += f"\n========================\nUPDATED CHARACTER PARAMS\n========================\n{char_state}\n========================\n"
+        st.session_state[
+            'chat_log'] += f"\n========================\nUPDATED CHARACTER PARAMS\n========================\n{char_state}\n========================\n"
 
     def handle_logs_button_click(self):
         """Save logs to a file."""
         try:
-            self.drive_manager.save_log_file(st.session_state['chat_log'], st.session_state['logs_filename'], "Character_prompts")
+            self.drive_manager.save_log_file(st.session_state['chat_log'], st.session_state['logs_filename'],
+                                             "Character_prompts")
             st.success("Logs saved!")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")
