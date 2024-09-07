@@ -19,7 +19,8 @@ except ValueError:
 
 # seeder (change the value of passcode in firebase)
 def seed_passcode(ref):
-    ref.set('iCog@1234')
+    INITIAL_PASSCODE = os.getenv("INITIAL_PASSCODE", 'iCog@1234')
+    ref.set(INITIAL_PASSCODE)
 
 def get_passcode():
     ref = db.reference('passcode')
