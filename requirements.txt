@@ -179,4 +179,3 @@ sentence-transformers~=3.0.1
 google-api-python-client~=2.97.0
 google-auth~=2.23.2
 google-api-python-client~=2.97.0
-firebase-admin~=6.5.0
