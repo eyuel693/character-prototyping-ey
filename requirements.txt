@@ -43,3 +43,4 @@ keras~=3.1.1
 colorama~=0.4.6
 ipywidgets~=7.6.5
 notebook~=7.0.8
+google-auth~=2.20.0  # Add this line
