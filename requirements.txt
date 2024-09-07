@@ -125,6 +125,7 @@ pydeck~=0.8.0
 aiosignal~=1.2.0
 frozenlist~=1.4.0
 uvloop~=0.19.0
+tzdata==2023.3
 scikit-learn~=1.4.2
 murmurhash~=1.0.10
 tornado~=6.3.3
