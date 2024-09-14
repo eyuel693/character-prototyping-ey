@@ -1,10 +1,17 @@
 import io
 import logging
+import os
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload, MediaIoBaseUpload
 
+from utils import graceful_shutdown
+
+
+def folder_exists_locally(folder_path):
+    """Check if a folder exists locally."""
+    return os.path.exists(folder_path) and os.path.isdir(folder_path)
 
 
 class DriveManager:
@@ -15,6 +22,10 @@ class DriveManager:
         self.credentials = service_account.Credentials.from_service_account_file(self.service_account_file, scopes=self.scopes)
         self.drive_service = build('drive', 'v3', credentials=self.credentials)
         self.logger = logging.getLogger(__name__)
+
+        # Download and save prompts from Google Drive
+        current_directory = os.getcwd()
+        self.download_folder_by_name("Character_prompts", os.path.join(current_directory, "Character_prompts"))
 
     def get_folder_id_by_name(self, folder_name, parent_folder_id=None):
         """Retrieve the folder ID by its name."""
@@ -93,3 +104,100 @@ class DriveManager:
             self.logger.debug(f"Successfully uploaded logs to Google Drive with ID: {uploaded_file['id']}")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")
+
+    def download_file(self, file_id, destination_path):
+        """Download a file from Google Drive by its ID."""
+        request = self.drive_service.files().get_media(fileId=file_id)
+        fh = io.FileIO(destination_path, mode='wb')
+
+        downloader = MediaIoBaseDownload(fh, request)
+
+        done = False
+        while not done:
+            status, done = downloader.next_chunk()
+            print(f"Download {int(status.progress() * 100)}%.")
+
+    def download_folder_by_name(self, folder_name, destination_path):
+        """Download a folder and its subfolders and files by folder name if it doesn't exist locally."""
+        if folder_exists_locally(destination_path):
+            return
+
+        # Step 1: Get the folder ID
+        folder_id = self.get_folder_id_by_name(folder_name)
+        if not folder_id:
+            print(f"Folder '{folder_name}' not found.")
+            return
+
+        # Step 2: Download the folder and its contents
+        self.download_folder_recursive(folder_id, destination_path)
+
+    def download_folder_recursive(self, folder_id, destination_path):
+        """Recursively download a folder and its subfolders and files."""
+        # Ensure the destination path exists
+        if not os.path.exists(destination_path):
+            os.makedirs(destination_path)
+
+        # List the contents of the folder
+        results = self.drive_service.files().list(
+            q=f"'{folder_id}' in parents and trashed=false",
+            pageSize=1000,
+            fields="files(id, name, mimeType)"
+        ).execute()
+
+        items = results.get('files', [])
+
+        if not items:
+            print(f"Folder with ID '{folder_id}' is empty.")
+            return
+
+        for item in items:
+            file_name = item['name']
+            file_id = item['id']
+            mime_type = item['mimeType']
+
+            # Skip the 'logs' folder
+            if mime_type == 'application/vnd.google-apps.folder' and file_name.lower() == 'logs':
+                print(f"Skipping folder: {file_name}")
+                continue
+
+            if mime_type == 'application/vnd.google-apps.folder':
+                # Create a directory for the subfolder
+                subfolder_path = os.path.join(destination_path, file_name)
+                print(f"Creating folder: {subfolder_path}")
+                os.makedirs(subfolder_path, exist_ok=True)
+
+                # Recursively download the subfolder
+                self.download_folder_recursive(file_id, subfolder_path)
+            else:
+                # It's a file, download it
+                file_path = os.path.join(destination_path, file_name)
+                print(f"Downloading file: {file_path}")
+                self.download_file(file_id, file_path)
+
+
+    def load_prompts(self, base_path="Character_prompts"):
+        """Load all prompts used in the pipeline from local storage"""
+        prompts = {}
+        prompts_paths = {
+            "prompt1": os.path.join(base_path, 'prompts6/prompt1_6.txt'),
+            "prompt2": os.path.join(base_path, 'prompts6/prompt2_6.txt'),
+            "prompt3": os.path.join(base_path, 'prompts6/prompt3_5.txt'),
+            "prompt6": os.path.join(base_path, 'prompts6/prompt6_5.txt'),
+            "sliding_scale": os.path.join(base_path, 'prompts6/sliding_scale.txt'),
+            "psych_theory": os.path.join(base_path, 'prompts6/psi_theory.txt'),
+            "character_description": os.path.join(base_path, 'prompts6/character_description.txt'),
+            "long_goals": os.path.join(base_path, 'prompts6/long_goals.txt'),
+            "immediate_goals": os.path.join(base_path, 'prompts6/immediate_goals.txt'),
+            "subpersonalities": os.path.join(base_path, 'prompts6/subpersonalities.txt'),
+        }
+
+        try:
+            for prompt_id, path in prompts_paths.items():
+                self.logger.debug(f"Loading file in path: {path}")
+                with open(path, 'r', encoding="utf-8") as file:
+                    prompts[prompt_id] = file.read()
+            self.logger.debug(f"Successfully loaded all prompts from local storage")
+            return prompts
+        except Exception as e:
+            self.logger.error(f"Failed to read prompts: {e}")
+            graceful_shutdown("Failed to load prompt templates from local storage")

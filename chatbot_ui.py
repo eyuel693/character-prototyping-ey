@@ -3,7 +3,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 import logging
 from drive_manager import DriveManager
-from file_service import FileManager
 from prompts.prompt1 import Prompt1
 from prompts.prompt2 import Prompt2
 from prompts.prompt3 import Prompt3
@@ -23,12 +22,11 @@ class ChatbotUI:
             'Llama3.1 Meta-Llama-3.1-70B-Instruct', 'Llama3.1 Meta-Llama-3.1-405B-Instruct'
         ]
 
-        # Initialize File Manager and load prompts
-        self.file_manager = FileManager()
+        # Initialize Drive Manager and load prompts
         credentials_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
-        self.drive_manager = DriveManager('icog-desidemona-ad3f22f82d2f.json', ['https://www.googleapis.com/auth/drive'])
+        self.drive_manager = DriveManager(credentials_file, ['https://www.googleapis.com/auth/drive'])
         setup_logging()
-        self.prompts = self.file_manager.load_prompts()
+        self.prompts = self.drive_manager.load_prompts()
         self.logger = logging.getLogger(__name__)
 
         # Initialize TextPrompt
@@ -45,7 +43,7 @@ class ChatbotUI:
         """Reset all session states to their initial values."""
         st.session_state.update({
             'chatbot': None,
-            'chat_log': '',
+            'chat_log': '',  # Initialize chat_log here
             'rationale': '',
             'expressions': '',
             'slider_params': {
@@ -103,10 +101,7 @@ class ChatbotUI:
 
             col21, col22 = st.columns([3, 1])  # Chat log and rationale/expression
             with col21:
-                # Remove the following check; it's unnecessary
-                # if 'chat_log' not in st.session_state:
-                #     st.session_state['chat_log'] = ''
-                st.text_area("Chat Log:", value=st.session_state['chat_log'], height=340, key='chat_log', disabled=True)
+                st.text_area("Chat Log:", height=340, key='chat_log', disabled=True)
 
                 # JavaScript for autoscroll in chat log
                 js = f"""
