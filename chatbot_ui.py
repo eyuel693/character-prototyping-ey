@@ -2,12 +2,15 @@ import os
 import streamlit as st
 import streamlit.components.v1 as components
 import logging
-from chatbot_service import ChatbotLLM
 from drive_manager import DriveManager
 from file_service import FileManager
+from prompts.prompt1 import Prompt1
+from prompts.prompt2 import Prompt2
+from prompts.prompt3 import Prompt3
+from prompts.prompt6 import Prompt6
+from prompts.text_prompt import TextPrompt
 from utils import setup_logging
 from datetime import datetime
-
 
 class ChatbotUI:
     def __init__(self):
@@ -27,6 +30,9 @@ class ChatbotUI:
         setup_logging()
         self.prompts = self.file_manager.load_prompts()
         self.logger = logging.getLogger(__name__)
+
+        # Initialize TextPrompt
+        self.text_prompt = TextPrompt(prompts=self.prompts)
 
         # Initialize session state for UI components and Chatbot instance
         if 'chatbot' not in st.session_state:
@@ -142,17 +148,25 @@ class ChatbotUI:
     def handle_initialize_button_click(self):
         """Handle the Initialize button click event."""
         try:
+            text_prompt = self.text_prompt
+
+            # Instantiate each prompt with the same TextPrompt instance
+            prompt1 = Prompt1(prompts=self.prompts, text_prompt=text_prompt)
+            prompt2 = Prompt2(prompts=self.prompts, text_prompt=text_prompt)
+            prompt3 = Prompt3(prompts=self.prompts, text_prompt=text_prompt)
+            prompt6 = Prompt6(prompts=self.prompts, text_prompt=text_prompt)
+
             llm_model = st.session_state['llm_selector']
-            st.session_state['chatbot'] = ChatbotLLM(prompts=self.prompts)
+            st.session_state['chatbot'] = text_prompt
             st.session_state['chatbot'].initialize_llm(*llm_model.split())
-            st.session_state['chatbot'].initialize_llm_chains()
+            st.session_state['chatbot'].initialize_llm_chains(text_prompt=text_prompt)
 
             if not st.session_state['chatbot'].check_initialization():
                 raise RuntimeError("Some prompts or chains are not properly initialized.")
 
             slider_params = {param.lower().replace(" ", "_"): value for param, value in
                              st.session_state['slider_params'].items()}
-            st.session_state['chatbot'].update_character_state(slider_params)
+            st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
 
             st.session_state['initialized'] = True
@@ -200,7 +214,7 @@ class ChatbotUI:
             evaluated_params = st.session_state['chatbot'].evaluate_character()
             self.logger.info(f"Evaluated character parameters: {evaluated_params}")
 
-            st.session_state['chatbot'].update_character_state(evaluated_params)
+            st.session_state['chatbot'].update_character_state(evaluated_params, text_prompt=self.text_prompt)
             self.print_character_state()
             self.update_sliders(evaluated_params)
 

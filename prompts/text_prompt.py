@@ -1,0 +1,201 @@
+import logging
+import os
+from abc import ABC
+from langchain_anthropic import ChatAnthropic
+from langchain_community.chat_message_histories import ChatMessageHistory
+from langchain_core.chat_history import BaseChatMessageHistory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import RunnableWithMessageHistory, RunnablePassthrough
+from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
+from langchain_mistralai import ChatMistralAI
+from langchain_openai import ChatOpenAI
+from numba import typeof
+
+
+class TextPrompt(ABC):
+    def __init__(self, prompts=None):
+        self.session_id = "somerandomnum666"
+        self.logger = logging.getLogger(__name__)
+        self.llm = None
+        self.prompts = prompts
+        self.character_state = None
+        self.store = {}
+
+        self.prompt1_chain = None
+        self.prompt2_summarization = None
+        self.prompt3_chain = None
+        self.prompt6_chain = None
+
+        self.prompt1_template = None
+        self.prompt2_template = None
+        self.prompt3_template = None
+        self.prompt6_template = None
+
+        self.prompt1_parser = None
+        self.prompt2_parser = None
+        self.prompt3_parser = None
+        self.prompt6_parser = None
+
+        # List of prompt instances (individual child classes)
+        self.prompt_instances = []
+
+    def initialize_llm(self, model_fam, model_name):
+        """Create LLM object according to family and model name"""
+        try:
+            self.logger.debug(f"Initializing LLM with model {model_fam} {model_name}")
+            if model_fam == "OpenAI":
+                self.llm = ChatOpenAI(model=model_name)
+            elif model_fam == "Anthropic":
+                self.llm = ChatAnthropic(model=model_name)
+            elif model_fam == "MistralAI":
+                self.llm = ChatMistralAI(api_key=os.environ.get('MISTRALAI_API_KEY'), model=model_name)
+            elif model_fam == "Llama3.1":
+                endpoint = HuggingFaceEndpoint(repo_id="meta-llama/" + model_name)
+                self.llm = ChatHuggingFace(llm=endpoint)
+            else:
+                raise ValueError(f"Not a valid LLM model: {model_fam} {model_name}")
+
+            self.logger.info(f"Initialized LLM with model {model_fam} {model_name}")
+        except Exception as e:
+            self.logger.error(f"Failed to initialize LLM: {str(e)}", exc_info=True)
+
+    def get_by_session_id(self, session_id: str) -> BaseChatMessageHistory:
+        """Get message history by session id"""
+        if session_id not in self.store:
+            self.store[session_id] = ChatMessageHistory()
+        return self.store[session_id]
+
+    def manage_history(self, chain_input, log_size=10):
+        """Manage message history: Trim history and summarize"""
+        stored_messages = self.get_by_session_id(self.session_id).messages
+        if len(stored_messages) <= log_size:
+            return False
+        conserved_messages = stored_messages[-log_size:]
+        summarized_messages = stored_messages[:-log_size]
+
+        summarization_prompt = ChatPromptTemplate.from_messages(
+            [
+                MessagesPlaceholder(variable_name="chat_history"),
+                (
+                    "user",
+                    "Distill the above chat messages into a single summary message. "
+                    "Include as many specific details as you can. Start your response with 'Previous conversation summary'.",
+                ),
+            ]
+        )
+        summarization_chain = summarization_prompt | self.llm
+
+        summary_message = summarization_chain.invoke({"chat_history": summarized_messages})
+
+        # Clear old history and replace with summary and last `log_size` messages
+        self.store[self.session_id].clear()
+        self.store[self.session_id].add_message(summary_message)
+        self.store[self.session_id].add_messages(conserved_messages)
+
+        return True
+
+    def update_character_state(self, character_params, text_prompt=None):
+        """Update character personality with params"""
+        try:
+            # Update character state
+            self.character_state = self.prompt1_chain.invoke({"theory_parameters": str(character_params)})
+            self.logger.debug(f"Updated character state: {self.character_state}")
+
+            self.prompt1_rationale = self.character_state.pop("rationale")
+            self.initialize_llm_chains(text_prompt=text_prompt)  # Re-initialize chains based on updated state
+        except Exception as e:
+            self.logger.error(f"Error updating character: {e}", exc_info=True)
+
+    def initialize_llm_chains(self, text_prompt=None):
+        """Initialize LLM chains"""
+        self.initialize_llm_templates(text_prompt=text_prompt)
+
+        # Define chains
+        self.prompt1_chain = self.prompt1_template | self.llm | self.prompt1_parser
+        self.prompt2_chain = self.prompt2_template | self.llm | self.prompt2_parser
+        self.prompt3_chain = self.prompt3_template | self.llm | self.prompt3_parser
+        self.prompt6_chain = self.prompt6_template | self.llm | self.prompt6_parser
+
+        # Define memory pipeline
+        prompt2_memory = RunnableWithMessageHistory(
+            self.prompt2_chain,
+            self.get_by_session_id,
+            input_messages_key="user_message",
+            output_messages_key="response",
+            history_messages_key="chat_log",
+        )
+
+        # Define summarization pipeline
+        self.prompt2_summarization = RunnablePassthrough.assign(
+            messages_summarized=self.manage_history) | prompt2_memory
+        print(f"[INFO] LLM chains Initialized.")
+
+    def initialize_llm_templates(self, text_prompt=None):
+        """Call initialize_prompt for each individual child class."""
+        for prompt in self.prompt_instances:
+            prompt.initialize_prompt(text_prompt=text_prompt)  # Calls each prompt's individual initialize_prompt method.
+
+    def check_initialization(self):
+        """Check if all prompts and chains are initialized."""
+        attributes = [
+            'prompt1_template', 'prompt2_template', 'prompt3_template', 'prompt6_template',
+            'prompt1_parser', 'prompt2_parser', 'prompt3_parser', 'prompt6_parser',
+            'prompt1_chain', 'prompt2_chain', 'prompt3_chain', 'prompt6_chain',
+            'prompt2_summarization'
+        ]
+
+        not_initialized = [attr for attr in attributes if getattr(self, attr) is None]
+
+        if not_initialized:
+            self.logger.error(f"These attributes are not initialized: {not_initialized}")
+            return False
+        else:
+            self.logger.info("All prompts and chains are properly initialized.")
+            return True
+
+    def generate_response(self, user_message):
+        """Generate various response modes: textual, facial, arm movement"""
+        prompt2_answer = None
+        animations = None
+
+        # Generate character response using prompt 2
+        try:
+            prompt2_answer = self.prompt2_summarization.invoke(
+                {
+                    "user_message": user_message,
+                    "messages_summarized": self.manage_history,
+                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "theory_parameters": str(self.character_state)  # Ensure theory_parameters are included
+                },
+                {"configurable": {"session_id": self.session_id}}
+            )
+            self.logger.debug(f"Generated response: {prompt2_answer}")
+        except Exception as e:
+            self.logger.error(f"Failed to generate response: {str(e)}", exc_info=True)
+
+        # Generate animations using prompt 3
+        try:
+            animations = self.prompt3_chain.invoke(
+                {"chat_log": self.get_by_session_id(self.session_id).messages}
+            )
+            self.logger.debug(f"Generated animations: {animations}")
+        except Exception as e:
+            self.logger.error(f"Failed to generate animations: {str(e)}", exc_info=True)
+
+        # Check if prompt2_answer and animations were generated successfully
+        if prompt2_answer and animations:
+            return prompt2_answer["response"], prompt2_answer["rationale"], animations
+        else:
+            raise ValueError("Failed to generate response or animations.")
+
+    def evaluate_character(self):
+        """Evaluate the current character parameters based on the conversation"""
+        inferred_params = self.prompt6_chain.invoke(
+            {"chat_log": self.get_by_session_id(self.session_id).messages}
+        )
+
+        return inferred_params
+
+    def initialize_prompt(self):
+        """Provide a default or empty implementation for the abstract method."""
+        self.logger.info("TextPrompt initialized.")
