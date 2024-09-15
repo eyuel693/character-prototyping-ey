@@ -62,7 +62,7 @@ class DriveManager:
         print(f'Created Folder ID: {created_folder["id"]}')
         return created_folder["id"]
 
-    def save_log_file(self, log_content, log_filename, parent_folder_name):
+    def save_log_file(self, log_content, log_filename, parent_folder_name, model, rationale, expressions):
         """Save a log file in the 'Character_prompts/logs' folder."""
         try:
             # Get or create the 'Character_prompts' folder
@@ -78,7 +78,8 @@ class DriveManager:
                 logs_folder_id = self.create_folder('logs', 'Character_prompts')
 
             # Prepare the log content as bytes
-            log_content_bytes = log_content.encode('utf-8')
+            log_content_bytes = f"Model: {model}\n\nRationale: {rationale}\n\nExpressions: {expressions}\n\n{log_content}".encode(
+                'utf-8')
 
             # Create the filename in the desired format
             formatted_filename = f"chat_{log_filename}.txt"
@@ -100,7 +101,6 @@ class DriveManager:
                 fields='id'
             ).execute()
 
-            print(f"Uploaded log file with ID: {uploaded_file['id']}")
             self.logger.debug(f"Successfully uploaded logs to Google Drive with ID: {uploaded_file['id']}")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")

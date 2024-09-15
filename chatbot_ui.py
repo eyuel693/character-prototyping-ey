@@ -241,8 +241,17 @@ class ChatbotUI:
     def handle_logs_button_click(self):
         """Save logs to a file."""
         try:
-            self.drive_manager.save_log_file(st.session_state['chat_log'], st.session_state['logs_filename'],
-                                             "Character_prompts")
+            model = st.session_state['llm_selector']
+            rationale = st.session_state['rationale']
+            expressions = st.session_state['expressions']
+            self.drive_manager.save_log_file(
+                st.session_state['chat_log'],
+                st.session_state['logs_filename'],
+                "Character_prompts",
+                model,
+                rationale,
+                expressions
+            )
             st.success("Logs saved!")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")
