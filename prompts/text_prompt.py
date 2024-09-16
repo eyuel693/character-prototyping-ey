@@ -9,7 +9,6 @@ from langchain_core.runnables import RunnableWithMessageHistory, RunnablePassthr
 from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from langchain_mistralai import ChatMistralAI
 from langchain_openai import ChatOpenAI
-from numba import typeof
 
 
 class TextPrompt(ABC):

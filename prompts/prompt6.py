@@ -1,7 +1,6 @@
 from langchain_core.pydantic_v1 import BaseModel, Field
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import JsonOutputParser
-from numba import typeof
 
 from prompts.text_prompt import TextPrompt
 
