@@ -43,7 +43,6 @@ ipywidgets~=7.6.5
 notebook~=7.0.8
 google-api-python-client~=2.97.0
 
-zlib~=1.2.13
 h11~=0.14.0
 openssl~=3.0.15
 yaml~=0.2.5
