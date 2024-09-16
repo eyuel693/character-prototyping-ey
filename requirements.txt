@@ -44,7 +44,6 @@ notebook~=7.0.8
 google-api-python-client~=2.97.0
 
 h11~=0.14.0
-yaml~=0.2.5
 pyyaml~=6.0.1
 idna~=3.4
 multidict~=6.0.4
