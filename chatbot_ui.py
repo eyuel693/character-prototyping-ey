@@ -24,7 +24,11 @@ class ChatbotUI:
 
         # Initialize Drive Manager and load prompts
         credentials_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
-        self.drive_manager = DriveManager(credentials_file, ['https://www.googleapis.com/auth/drive'])
+
+        # Show spinner while downloading prompts
+        with st.spinner('Downloading prompts...'):
+            self.drive_manager = DriveManager(credentials_file, ['https://www.googleapis.com/auth/drive'])
+
         setup_logging()
         self.prompts = self.drive_manager.load_prompts()
         self.logger = logging.getLogger(__name__)
@@ -54,7 +58,7 @@ class ChatbotUI:
                 "Goal directedness": 4,
                 "Securing rate": 4
             },
-            'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),
+            'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),  # Initialize logs_filename here
             'initialized': False,
             'user_input': '',
             'llm_selector': self.llm_options[0]
