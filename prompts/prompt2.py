@@ -6,7 +6,7 @@ from prompts.text_prompt import TextPrompt
 class Prompt2(TextPrompt):
     class Prompt2Answer(BaseModel):
         response: str = Field(description="Response from the LLM")
-        rationale: str = Field(description="Rationale of the response, given the current state parameters of the character, the conversation history, and the user prompt.")
+        rationale: str = Field(description="Rationale of the response, given the current Theory Parameters of the character, the conversation history, and the user prompt.")
 
     def __init__(self, prompts=None, text_prompt=None):
         super().__init__(prompts)
