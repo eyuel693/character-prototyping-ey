@@ -189,6 +189,14 @@ class DriveManager:
             "long_goals": os.path.join(base_path, 'prompts6/long_goals.txt'),
             "immediate_goals": os.path.join(base_path, 'prompts6/immediate_goals.txt'),
             "subpersonalities": os.path.join(base_path, 'prompts6/subpersonalities.txt'),
+            'arm_animations': os.path.join(base_path, 'prompts6/arm_animations.txt'),
+            'demands': os.path.join(base_path, 'prompts6/demands.txt'),
+            'facial_animations': os.path.join(base_path, 'prompts6/facial_animations.txt'),
+            'facial_poses': os.path.join(base_path, 'prompts6/facial_poses.txt'),
+            'five_factor_model': os.path.join(base_path, 'prompts6/five_factor_model.txt'),
+            'gestures': os.path.join(base_path, 'prompts6/gestures.txt'),
+            'psi_emotions': os.path.join(base_path, 'prompts6/psi_emotions.txt'),
+            'theory_parameters': os.path.join(base_path, 'prompts6/theory_parameters.txt'),
         }
 
         try:

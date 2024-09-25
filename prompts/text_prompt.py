@@ -175,7 +175,12 @@ class TextPrompt(ABC):
         # Generate animations using prompt 3
         try:
             animations = self.prompt3_chain.invoke(
-                {"chat_log": self.get_by_session_id(self.session_id).messages}
+                {
+                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "facial_poses": self.prompts["facial_poses"],
+                    "facial_animations": self.prompts["facial_animations"],
+                    "arm_animations": self.prompts["arm_animations"],
+                 }
             )
             self.logger.debug(f"Generated animations: {animations}")
         except Exception as e:
@@ -190,7 +195,11 @@ class TextPrompt(ABC):
     def evaluate_character(self):
         """Evaluate the current character parameters based on the conversation"""
         inferred_params = self.prompt6_chain.invoke(
-            {"chat_log": self.get_by_session_id(self.session_id).messages}
+            {
+                "chat_log": self.get_by_session_id(self.session_id).messages,
+                "sliding_scale": self.prompts["sliding_scale"],
+                "theory_parameters": str(self.character_state)
+            }
         )
 
         return inferred_params

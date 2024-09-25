@@ -30,6 +30,7 @@ class Prompt6(TextPrompt):
                     partial_variables={
                         "format_instructions": text_prompt.prompt6_parser.get_format_instructions(),
                         "subpersonalities": self.prompts["subpersonalities"],
+                        "five_factor_model": self.prompts["five_factor_model"],
                     }
                 ),
             ]
