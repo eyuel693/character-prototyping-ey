@@ -188,7 +188,7 @@ class DriveManager:
             "character_description": os.path.join(base_path, 'prompts6/character_description.txt'),
             "long_goals": os.path.join(base_path, 'prompts6/long_goals.txt'),
             "immediate_goals": os.path.join(base_path, 'prompts6/immediate_goals.txt'),
-            "subpersonalities": os.path.join(base_path, 'prompts6/subpersonalities.txt'),
+            "subpersonality": os.path.join(base_path, 'prompts6/subpersonality.txt'),
             'arm_animations': os.path.join(base_path, 'prompts6/arm_animations.txt'),
             'demands': os.path.join(base_path, 'prompts6/demands.txt'),
             'facial_animations': os.path.join(base_path, 'prompts6/facial_animations.txt'),
