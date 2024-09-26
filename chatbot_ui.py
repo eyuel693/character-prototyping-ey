@@ -248,13 +248,15 @@ class ChatbotUI:
             model = st.session_state['llm_selector']
             rationale = st.session_state['rationale']
             expressions = st.session_state['expressions']
+            psych_theory = self.prompts['psych_theory'].split('\n', 1)[0].strip()
             self.drive_manager.save_log_file(
                 st.session_state['chat_log'],
                 st.session_state['logs_filename'],
                 "Character_prompts",
                 model,
                 rationale,
-                expressions
+                expressions,
+                psychological_theory=psych_theory
             )
             st.success("Logs saved!")
         except Exception as e:
