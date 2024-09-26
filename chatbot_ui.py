@@ -14,6 +14,7 @@ from datetime import datetime
 class ChatbotUI:
     def __init__(self):
         # Initialize LLM options
+        self.character_evaluated = False
         self.llm_options = [
             'OpenAI gpt-4o', 'OpenAI gpt-4-turbo', 'OpenAI gpt-3.5-turbo',
             'Anthropic claude-3-haiku-20240307', 'Anthropic claude-3-5-sonnet-20240620',
@@ -50,6 +51,7 @@ class ChatbotUI:
             'chat_log': '',  # Initialize chat_log here
             'rationale': '',
             'expressions': '',
+            'interaction_log': '',  # Initialize interaction_log here
             'slider_params': {
                 "Emotional valence": 4,
                 "Arousal level": 4,
@@ -182,7 +184,6 @@ class ChatbotUI:
 
             # Update chat log with user input
             st.session_state['chat_log'] += f'User: {user_input}\n'
-            st.session_state['expressions'] = "Updating..."
             self.logger.debug(f"Received user input: {user_input}")
 
             # Get a response from the LLM
@@ -191,6 +192,26 @@ class ChatbotUI:
 
             # Update UI after response
             self.update_ui_after_response(response, rationale, expressions)
+
+            # Store rationale and expressions for each interaction
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
+            st.session_state[
+                'interaction_log'] += (f'TIMESTAMP: {timestamp}\n'
+                                       f'USER: {user_input}\n'
+                                       f'------------------------\n'
+                                       f'CHARACTER: {response}\n'
+                                       f'------------------------\n'
+                                       f'RATIONALE: {rationale}\n'
+                                       f'------------------------\n'
+                                       f'EXPRESSIONS: {expressions}\n'
+                                       f'------------------------\n'
+                                       f'CHARACTER STATE: {char_state}\n')
+            if not self.character_evaluated:
+                st.session_state['interaction_log'] += (
+                    '=====================================\n'
+                    '======================================\n')
+
             st.success("Message sent successfully!")
 
         except Exception as e:
@@ -216,6 +237,15 @@ class ChatbotUI:
             st.session_state['chatbot'].update_character_state(evaluated_params, text_prompt=self.text_prompt)
             self.print_character_state()
             self.update_sliders(evaluated_params)
+
+            # Log the evaluation event
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            st.session_state[
+                'interaction_log'] += (f'ACTION: Character state evaluated\n'
+                                       f'NEW PARAMETERS: {evaluated_params}\n'
+                                       f'=====================================\n'
+                                       f'======================================\n')
+            self.character_evaluated = True
 
             st.success("Character evaluation successful!")
 
@@ -250,7 +280,7 @@ class ChatbotUI:
             expressions = st.session_state['expressions']
             psych_theory = self.prompts['psych_theory'].split('\n', 1)[0].strip()
             self.drive_manager.save_log_file(
-                st.session_state['chat_log'],
+                st.session_state['interaction_log'],
                 st.session_state['logs_filename'],
                 "Character_prompts",
                 model,

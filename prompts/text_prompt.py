@@ -1,6 +1,7 @@
 import logging
 import os
 from abc import ABC
+import json
 from langchain_anthropic import ChatAnthropic
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.chat_history import BaseChatMessageHistory
@@ -180,7 +181,7 @@ class TextPrompt(ABC):
                     "facial_poses": self.prompts["facial_poses"],
                     "facial_animations": self.prompts["facial_animations"],
                     "arm_animations": self.prompts["arm_animations"],
-                 }
+                }
             )
             self.logger.debug(f"Generated animations: {animations}")
         except Exception as e:
@@ -188,7 +189,17 @@ class TextPrompt(ABC):
 
         # Check if prompt2_answer and animations were generated successfully
         if prompt2_answer and animations:
-            return prompt2_answer["response"], prompt2_answer["rationale"], animations
+            response_data = {
+                "response": prompt2_answer["response"],
+                "rationale": prompt2_answer["rationale"]
+            }
+            try:
+                # Validate JSON
+                json_str = json.dumps(response_data)
+                return prompt2_answer["response"], prompt2_answer["rationale"], animations
+            except json.JSONDecodeError as e:
+                self.logger.error(f"Invalid JSON output: {e}")
+                raise ValueError("Failed to generate valid JSON response.")
         else:
             raise ValueError("Failed to generate response or animations.")
 

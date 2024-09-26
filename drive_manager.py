@@ -62,7 +62,12 @@ class DriveManager:
         print(f'Created Folder ID: {created_folder["id"]}')
         return created_folder["id"]
 
-    def save_log_file(self, log_content, log_filename, parent_folder_name, model, rationale, expressions, psychological_theory):
+    def save_log_file(self,
+                      log_content,
+                      log_filename,
+                      parent_folder_name,
+                      model, rationale, expressions,
+                      psychological_theory):
         """Save a log file in the 'Character_prompts/logs' folder."""
         try:
             # Get or create the 'Character_prompts' folder
@@ -78,8 +83,9 @@ class DriveManager:
                 logs_folder_id = self.create_folder('logs', 'Character_prompts')
 
             # Prepare the log content as bytes
-            log_content_bytes = f"Model: {model}\n\nRationale: {rationale}\n\nExpressions: {expressions}\n\nPsychological Theory: {psychological_theory}\n\n{log_content}".encode(
-                'utf-8')
+            log_content_bytes = (f"Model: {model}\n\n"
+                                 f"Psychological Theory: {psychological_theory}\n\n"
+                                 f"{log_content}").encode('utf-8')
 
             # Create the filename in the desired format
             formatted_filename = f"chat_{log_filename}.txt"
