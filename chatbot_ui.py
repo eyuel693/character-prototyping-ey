@@ -41,6 +41,10 @@ class ChatbotUI:
         if 'chatbot' not in st.session_state:
             self.reset_session_state()
 
+        # Initialize chat history visibility state
+        if 'show_chat_history' not in st.session_state:
+            st.session_state['show_chat_history'] = False
+
         # Configure Widgets
         self.configure_widgets()
 
@@ -109,6 +113,14 @@ class ChatbotUI:
             with col21:
                 st.text_area("Chat Log:", height=340, key='chat_log', disabled=True)
 
+                # Display chat history toggle button
+                if st.button("Toggle Chat History"):
+                    st.session_state['show_chat_history'] = not st.session_state['show_chat_history']
+
+                # Conditionally display chat history
+                if st.session_state['show_chat_history']:
+                    self.display_chat_history()
+
                 # JavaScript for autoscroll in chat log
                 js = f"""
                 <script>
@@ -145,6 +157,19 @@ class ChatbotUI:
             st.button("Restart interface", on_click=self.handle_restart_button_click,
                       disabled=st.session_state['chatbot'] is None)
             st.button("Force Parameters", disabled=True)
+
+    def display_chat_history(self):
+        """Display the chat history with expandable sections."""
+        st.header("Chat History")
+        if os.path.exists('chat_history.txt'):
+            with open('chat_history.txt', 'r') as f:
+                chats = f.read().split('\n\n')  # Split chats by empty lines
+
+            for i, chat in enumerate(chats):
+                with st.expander(f"Chat Session {i + 1}"):
+                    st.text(chat)
+        else:
+            st.write("No chat history available.")
 
     def handle_initialize_button_click(self):
         """Handle the Initialize button click event."""
@@ -196,17 +221,23 @@ class ChatbotUI:
             # Store rationale and expressions for each interaction
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
-            st.session_state[
-                'interaction_log'] += (f'TIMESTAMP: {timestamp}\n'
-                                       f'USER: {user_input}\n'
-                                       f'------------------------\n'
-                                       f'CHARACTER: {response}\n'
-                                       f'------------------------\n'
-                                       f'RATIONALE: {rationale}\n'
-                                       f'------------------------\n'
-                                       f'EXPRESSIONS: {expressions}\n'
-                                       f'------------------------\n'
-                                       f'CHARACTER STATE: {char_state}\n')
+            interaction_log_entry = (f'TIMESTAMP: {timestamp}\n'
+                                     f'USER: {user_input}\n'
+                                     f'------------------------\n'
+                                     f'CHARACTER: {response}\n'
+                                     f'------------------------\n'
+                                     f'RATIONALE: {rationale}\n'
+                                     f'------------------------\n'
+                                     f'EXPRESSIONS: {expressions}\n'
+                                     f'------------------------\n'
+                                     f'CHARACTER STATE: {char_state}\n')
+
+            # Save chat log to file
+            with open('chat_history.txt', 'a') as f:
+                f.write(interaction_log_entry + '\n\n')
+
+            # Append to session state interaction log
+            st.session_state['interaction_log'] += interaction_log_entry
             if not self.character_evaluated:
                 st.session_state['interaction_log'] += (
                     '=====================================\n'

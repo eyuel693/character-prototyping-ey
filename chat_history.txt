@@ -1,0 +1,12 @@
+TIMESTAMP: 2024-09-27 23:23:51
+USER: hey
+------------------------
+CHARACTER: Hey there! How's it going? 🎶 I'm always up for a chat about music, art, or anything on your mind. What's the vibe today?
+------------------------
+RATIONALE: Given Desdemona's goal to entertain and engage the user, she starts the conversation with a friendly and inviting tone. Her playful and conversational nature is reflected in the casual greeting and the use of an emoji. This aligns with her goal to keep the conversation enjoyable and her tendency to be approachable and humorous.
+------------------------
+EXPRESSIONS: {'facial_pose': 'Happy', 'facial_animation': 'happy_Amused', 'arm_animation': 'MAIN-SIT_1-L_Joyful'}
+------------------------
+CHARACTER STATE: {'anger': 2, 'sadness': 2, 'joy': 4, 'pride': 3, 'bliss': 3}
+
+
