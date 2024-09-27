@@ -62,7 +62,12 @@ class DriveManager:
         print(f'Created Folder ID: {created_folder["id"]}')
         return created_folder["id"]
 
-    def save_log_file(self, log_content, log_filename, parent_folder_name, model, rationale, expressions):
+    def save_log_file(self,
+                      log_content,
+                      log_filename,
+                      parent_folder_name,
+                      model, rationale, expressions,
+                      psychological_theory):
         """Save a log file in the 'Character_prompts/logs' folder."""
         try:
             # Get or create the 'Character_prompts' folder
@@ -78,8 +83,9 @@ class DriveManager:
                 logs_folder_id = self.create_folder('logs', 'Character_prompts')
 
             # Prepare the log content as bytes
-            log_content_bytes = f"Model: {model}\n\nRationale: {rationale}\n\nExpressions: {expressions}\n\n{log_content}".encode(
-                'utf-8')
+            log_content_bytes = (f"Model: {model}\n\n"
+                                 f"Psychological Theory: {psychological_theory}\n\n"
+                                 f"{log_content}").encode('utf-8')
 
             # Create the filename in the desired format
             formatted_filename = f"chat_{log_filename}.txt"
@@ -188,7 +194,15 @@ class DriveManager:
             "character_description": os.path.join(base_path, 'prompts6/character_description.txt'),
             "long_goals": os.path.join(base_path, 'prompts6/long_goals.txt'),
             "immediate_goals": os.path.join(base_path, 'prompts6/immediate_goals.txt'),
-            "subpersonalities": os.path.join(base_path, 'prompts6/subpersonalities.txt'),
+            "subpersonality": os.path.join(base_path, 'prompts6/subpersonality.txt'),
+            'arm_animations': os.path.join(base_path, 'prompts6/arm_animations.txt'),
+            'demands': os.path.join(base_path, 'prompts6/demands.txt'),
+            'facial_animations': os.path.join(base_path, 'prompts6/facial_animations.txt'),
+            'facial_poses': os.path.join(base_path, 'prompts6/facial_poses.txt'),
+            'five_factor_model': os.path.join(base_path, 'prompts6/five_factor_model.txt'),
+            'gestures': os.path.join(base_path, 'prompts6/gestures.txt'),
+            'psi_emotions': os.path.join(base_path, 'prompts6/psi_emotions.txt'),
+            'theory_parameters': os.path.join(base_path, 'prompts6/theory_parameters.txt'),
         }
 
         try:

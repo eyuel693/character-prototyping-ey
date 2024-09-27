@@ -14,6 +14,7 @@ from datetime import datetime
 class ChatbotUI:
     def __init__(self):
         # Initialize LLM options
+        self.character_evaluated = False
         self.llm_options = [
             'OpenAI gpt-4o', 'OpenAI gpt-4-turbo', 'OpenAI gpt-3.5-turbo',
             'Anthropic claude-3-haiku-20240307', 'Anthropic claude-3-5-sonnet-20240620',
@@ -40,6 +41,10 @@ class ChatbotUI:
         if 'chatbot' not in st.session_state:
             self.reset_session_state()
 
+        # Initialize chat history visibility state
+        if 'show_chat_history' not in st.session_state:
+            st.session_state['show_chat_history'] = False
+
         # Configure Widgets
         self.configure_widgets()
 
@@ -50,6 +55,7 @@ class ChatbotUI:
             'chat_log': '',  # Initialize chat_log here
             'rationale': '',
             'expressions': '',
+            'interaction_log': '',  # Initialize interaction_log here
             'slider_params': {
                 "Emotional valence": 4,
                 "Arousal level": 4,
@@ -107,6 +113,14 @@ class ChatbotUI:
             with col21:
                 st.text_area("Chat Log:", height=340, key='chat_log', disabled=True)
 
+                # Display chat history toggle button
+                if st.button("Toggle Chat History"):
+                    st.session_state['show_chat_history'] = not st.session_state['show_chat_history']
+
+                # Conditionally display chat history
+                if st.session_state['show_chat_history']:
+                    self.display_chat_history()
+
                 # JavaScript for autoscroll in chat log
                 js = f"""
                 <script>
@@ -143,6 +157,19 @@ class ChatbotUI:
             st.button("Restart interface", on_click=self.handle_restart_button_click,
                       disabled=st.session_state['chatbot'] is None)
             st.button("Force Parameters", disabled=True)
+
+    def display_chat_history(self):
+        """Display the chat history with expandable sections."""
+        st.header("Chat History")
+        if os.path.exists('chat_history.txt'):
+            with open('chat_history.txt', 'r') as f:
+                chats = f.read().split('\n\n')  # Split chats by empty lines
+
+            for i, chat in enumerate(chats):
+                with st.expander(f"Chat Session {i + 1}"):
+                    st.text(chat)
+        else:
+            st.write("No chat history available.")
 
     def handle_initialize_button_click(self):
         """Handle the Initialize button click event."""
@@ -182,7 +209,6 @@ class ChatbotUI:
 
             # Update chat log with user input
             st.session_state['chat_log'] += f'User: {user_input}\n'
-            st.session_state['expressions'] = "Updating..."
             self.logger.debug(f"Received user input: {user_input}")
 
             # Get a response from the LLM
@@ -191,6 +217,32 @@ class ChatbotUI:
 
             # Update UI after response
             self.update_ui_after_response(response, rationale, expressions)
+
+            # Store rationale and expressions for each interaction
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
+            interaction_log_entry = (f'TIMESTAMP: {timestamp}\n'
+                                     f'USER: {user_input}\n'
+                                     f'------------------------\n'
+                                     f'CHARACTER: {response}\n'
+                                     f'------------------------\n'
+                                     f'RATIONALE: {rationale}\n'
+                                     f'------------------------\n'
+                                     f'EXPRESSIONS: {expressions}\n'
+                                     f'------------------------\n'
+                                     f'CHARACTER STATE: {char_state}\n')
+
+            # Save chat log to file
+            with open('chat_history.txt', 'a') as f:
+                f.write(interaction_log_entry + '\n\n')
+
+            # Append to session state interaction log
+            st.session_state['interaction_log'] += interaction_log_entry
+            if not self.character_evaluated:
+                st.session_state['interaction_log'] += (
+                    '=====================================\n'
+                    '======================================\n')
+
             st.success("Message sent successfully!")
 
         except Exception as e:
@@ -216,6 +268,15 @@ class ChatbotUI:
             st.session_state['chatbot'].update_character_state(evaluated_params, text_prompt=self.text_prompt)
             self.print_character_state()
             self.update_sliders(evaluated_params)
+
+            # Log the evaluation event
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            st.session_state[
+                'interaction_log'] += (f'ACTION: Character state evaluated\n'
+                                       f'NEW PARAMETERS: {evaluated_params}\n'
+                                       f'=====================================\n'
+                                       f'======================================\n')
+            self.character_evaluated = True
 
             st.success("Character evaluation successful!")
 
@@ -248,13 +309,15 @@ class ChatbotUI:
             model = st.session_state['llm_selector']
             rationale = st.session_state['rationale']
             expressions = st.session_state['expressions']
+            psych_theory = self.prompts['psych_theory'].split('\n', 1)[0].strip()
             self.drive_manager.save_log_file(
-                st.session_state['chat_log'],
+                st.session_state['interaction_log'],
                 st.session_state['logs_filename'],
                 "Character_prompts",
                 model,
                 rationale,
-                expressions
+                expressions,
+                psychological_theory=psych_theory
             )
             st.success("Logs saved!")
         except Exception as e:

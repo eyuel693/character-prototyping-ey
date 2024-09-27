@@ -33,7 +33,7 @@ class Prompt2(TextPrompt):
                         "immediate_goals": self.prompts["immediate_goals"],
                         "long_goals": self.prompts["long_goals"],
                         "format_instructions": text_prompt.prompt2_parser.get_format_instructions(),
-                        "subpersonalities": self.prompts["subpersonalities"],
+                        "subpersonality": self.prompts["subpersonality"],
                     },
                 ),
             ]
