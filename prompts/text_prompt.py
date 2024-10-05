@@ -10,6 +10,7 @@ from langchain_core.runnables import RunnableWithMessageHistory, RunnablePassthr
 from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from langchain_mistralai import ChatMistralAI
 from langchain_openai import ChatOpenAI
+from langsmith import traceable
 
 
 class TextPrompt(ABC):
@@ -153,6 +154,7 @@ class TextPrompt(ABC):
             self.logger.info("All prompts and chains are properly initialized.")
             return True
 
+    @traceable
     def generate_response(self, user_message):
         """Generate various response modes: textual, facial, arm movement"""
         prompt2_answer = None
