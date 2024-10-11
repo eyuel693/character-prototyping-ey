@@ -1,4 +1,6 @@
 import os
+
+import markdown
 import streamlit as st
 import streamlit.components.v1 as components
 import logging
@@ -11,8 +13,10 @@ from prompts.text_prompt import TextPrompt
 from utils import setup_logging
 from datetime import datetime
 
+
 class ChatbotUI:
     def __init__(self):
+
         # Initialize LLM options
         self.character_evaluated = False
         self.llm_options = [
@@ -38,6 +42,7 @@ class ChatbotUI:
         self.text_prompt = TextPrompt(prompts=self.prompts)
 
         # Initialize session state for UI components and Chatbot instance
+        # Call reset_session_state to ensure the session state is initialized first
         if 'chatbot' not in st.session_state:
             self.reset_session_state()
 
@@ -49,6 +54,8 @@ class ChatbotUI:
         st.session_state.update({
             'chatbot': None,
             'chat_log': '',  # Initialize chat_log here
+            'user_message': '',
+            'chat_history': '',
             'rationale': '',
             'expressions': '',
             'interaction_log': '',  # Initialize interaction_log here
@@ -79,41 +86,101 @@ class ChatbotUI:
 
         # Column 1: LLM selection and control buttons
         with col1:
-            st.markdown("<br><br><br>", unsafe_allow_html=True)
-            st.selectbox('Select LLM', self.llm_options, key='llm_selector', disabled=st.session_state['initialized'])
+            with st.form(key='llm_form'):
+                st.selectbox('Select LLM', self.llm_options, key='llm_selector',
+                             disabled=st.session_state['initialized'])
 
-            st.markdown("<hr>", unsafe_allow_html=True)
+                st.markdown("<hr>", unsafe_allow_html=True)
 
-            slider_keys = list(st.session_state['slider_params'].keys())
-            for i in range(0, len(slider_keys), 2):
-                cols = st.columns(2)  # Create two columns for sliders in each row
-                for col, key in zip(cols, slider_keys[i:i + 2]):  # Display two sliders per row
-                    with col:
-                        st.session_state['slider_params'][key] = st.slider(
-                            key, 1, 7, st.session_state['slider_params'][key], format="%d")
+                slider_keys = list(st.session_state['slider_params'].keys())
+                for i in range(0, len(slider_keys), 2):
+                    cols = st.columns(2)  # Create two columns for sliders in each row
+                    for col, key in zip(cols, slider_keys[i:i + 2]):  # Display two sliders per row
+                        with col:
+                            st.session_state['slider_params'][key] = st.slider(
+                                key, 1, 7, st.session_state['slider_params'][key], format="%d")
 
-            # Place the Initialize chat button directly below the sliders
-            st.button("Initialize chat", on_click=self.handle_initialize_button_click,
-                      disabled=st.session_state['initialized'], key="initialize_chat")
+                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click,
+                                      disabled=st.session_state['initialized'])
+
+            if 'character_state' not in st.session_state:
+                st.session_state['character_state'] = ''
+            st.markdown(st.session_state['character_state'], unsafe_allow_html=True)
 
         # Column 2: Main UI for chat log and message input
         with col2:
-            st.title("Character Prototyping")
+            with st.form(key='chat_form'):
+                # Display chat history
+                st.session_state['chat_history'] += st.session_state['user_message'] + "\n" + st.session_state[
+                    'chat_log'] + "\n"
+                st.session_state['user_message'] = ''
+                st.session_state['chat_log'] = ''
 
-            st.text_area("Your Message:", placeholder='Type your message here...', height=100, key='user_input',
-                         disabled=st.session_state['chatbot'] is None)
-            st.button("Send Message", on_click=self.handle_send_button_click,
-                      disabled=st.session_state['chatbot'] is None)
+                # Define CSS for message styling
+                st.markdown("""
+                <style>
+                .user-message {
+                    text-align: right;
+                    font-size: 15px;
+                    background-color: grey;
+                    padding: 10px;
+                    border-radius: 10px;
+                    margin-bottom: 10px;
+                    display: inline-block;
+                    float: right;
+                }
 
-            col21, col22 = st.columns([3, 1])  # Chat log and rationale/expression
-            with col21:
-                st.text_area("Chat Log:", height=340, key='chat_log', disabled=True)
+                .character-message {
+                    font-size: 14px;
+                    max-width: 600px;
+                    word-wrap: break-word;
+                    background-color: #353935;
+                    padding: 10px;
+                    border-radius: 10px;
+                    margin-bottom: 10px;
+                }
+                </style>
+                """, unsafe_allow_html=True)
+
+                # Break the chat history into lines
+                lines = st.session_state['chat_history'].strip().split('\n')
+                chat_segments = []
+                current_segment = []
+
+                # Group lines belonging to the same speaker
+                for line in lines:
+                    if line.startswith("User:") or line.startswith("Character:"):
+                        if current_segment:
+                            chat_segments.append(current_segment)
+                        current_segment = [line]
+                    else:
+                        current_segment.append(line)
+                if current_segment:
+                    chat_segments.append(current_segment)
+
+                # Display the chat segments
+                for segment in chat_segments:
+                    speaker_line = segment[0]
+                    message_lines = segment[1:]
+
+                    if speaker_line.startswith("User:"):
+                        user_message = speaker_line.replace("User:", "").strip() + "\n" + "\n".join(message_lines)
+                        st.markdown(f'<div class="user-message">{user_message}</div>', unsafe_allow_html=True)
+
+                    elif speaker_line.startswith("Character:"):
+                        character_message = speaker_line.replace("Character:", "").strip() + "\n" + "\n".join(
+                            message_lines)
+                        # Convert Markdown to HTML
+                        character_message_html_content = markdown.markdown(character_message)
+                        # Wrap in styled div
+                        st.markdown(f'<div class="character-message">{character_message_html_content}</div>',
+                                    unsafe_allow_html=True)
 
                 # JavaScript for autoscroll in chat log
                 js = f"""
                 <script>
                     function scroll_chat_log(){{
-                        var chatLog = parent.document.querySelectorAll('textarea[aria-label="Chat Log:"]');
+                        var chatLog = parent.document.querySelectorAll('div[data-testid="stMarkdownContainer"]');
                         for (let index = 0; index < chatLog.length; index++) {{
                             chatLog[index].scrollTop = chatLog[index].scrollHeight;
                         }}
@@ -123,20 +190,24 @@ class ChatbotUI:
                 """
                 components.html(js, height=0, width=0)
 
-            with col22:
-                st.text_area("Expression:", value=st.session_state['expressions'], height=50, key='facial_expressions',
-                             disabled=True)
-                st.text_area("Rationale:", value=st.session_state['rationale'], height=200, key='rationale_area',
-                             disabled=True)
+                st.text_area("Your Message:", placeholder='Type your message here...', height=50, key='user_input',
+                             disabled=st.session_state['chatbot'] is None)
+                st.form_submit_button("Send Message", on_click=self.handle_send_button_click,
+                                      disabled=st.session_state['chatbot'] is None)
 
         # Column 3: Log saving and control buttons
         with col3:
-            st.markdown("<br><br><br>", unsafe_allow_html=True)
-            if 'logs_filename' not in st.session_state:
-                st.session_state['logs_filename'] = datetime.now().strftime("%d_%m_%Y_%H_%M")
-            st.text_input('Logs filename:', key='logs_filename')
-            st.button("Save Logs", on_click=self.handle_logs_button_click,
-                      disabled=st.session_state['chatbot'] is None)
+            with st.form(key='logs_form'):
+                if 'logs_filename' not in st.session_state:
+                    st.session_state['logs_filename'] = datetime.now().strftime("%d_%m_%Y_%H_%M")
+                st.text_input('Logs filename:', key='logs_filename')
+                st.form_submit_button("Save Logs", on_click=self.handle_logs_button_click,
+                                      disabled=st.session_state['chatbot'] is None)
+
+            st.text_area("Expression:", value=st.session_state['expressions'], height=20, key='facial_expressions',
+                         disabled=True)
+            st.text_area("Rationale:", value=st.session_state['rationale'], height=20, key='rationale_area',
+                         disabled=True)
 
             st.markdown("<hr>", unsafe_allow_html=True)
 
@@ -182,8 +253,12 @@ class ChatbotUI:
         try:
             user_input = st.session_state['user_input']
 
+            if not user_input:
+                st.warning("Please enter a message before sending.")
+                return
+
             # Update chat log with user input
-            st.session_state['chat_log'] += f'User: {user_input}\n'
+            st.session_state['chat_history'] += f"User: {user_input}\n"
             self.logger.debug(f"Received user input: {user_input}")
 
             # Get a response from the LLM
@@ -207,10 +282,6 @@ class ChatbotUI:
                                      f'------------------------\n'
                                      f'CHARACTER STATE: {char_state}\n')
 
-            # Save chat log to file
-            with open('chat_history.txt', 'a') as f:
-                f.write(interaction_log_entry + '\n\n')
-
             # Append to session state interaction log
             st.session_state['interaction_log'] += interaction_log_entry
             if not self.character_evaluated:
@@ -218,7 +289,7 @@ class ChatbotUI:
                     '=====================================\n'
                     '======================================\n')
 
-            st.success("Message sent successfully!")
+            # st.success("Message sent successfully!")
 
         except Exception as e:
             self.logger.error(f"Failed to send message: {e}")
@@ -273,10 +344,15 @@ class ChatbotUI:
             st.session_state['slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
 
     def print_character_state(self):
-        """Print character state excluding rationale."""
+        """Update character state excluding rationale with advanced styles and decreased font size."""
         char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
-        st.session_state[
-            'chat_log'] += f"\n========================\nUPDATED CHARACTER PARAMS\n========================\n{char_state}\n========================\n"
+        char_state_html = f"""
+        <div style="font-size: 17px;">
+            <h4 style="margin-top: 0;">Updated Character Params</h4>
+            <pre style="white-space: pre-wrap;">{char_state}</pre>
+        </div>
+        """
+        st.session_state['character_state'] = char_state_html
 
     def handle_logs_button_click(self):
         """Save logs to a file."""

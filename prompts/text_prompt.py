@@ -93,7 +93,7 @@ class TextPrompt(ABC):
         self.store[self.session_id].add_message(summary_message)
         self.store[self.session_id].add_messages(conserved_messages)
 
-        return summary_message["content"]  # Return the summary text
+        return summary_message.content  # Access the content attribute
 
     def update_character_state(self, character_params, text_prompt=None):
         """Update character personality with params"""
@@ -174,9 +174,14 @@ class TextPrompt(ABC):
                     "user_message": user_message,
                     "messages_summarized": summary_text if summary_text else "",  # Use the actual summary text
                     "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "theory_parameters": str(self.character_state)
+                    "theory_parameters": str(self.character_state),
+                    "formatting_instructions": "Please format your response using correct Markdown. Include headers, lists, and bold text where necessary"
                 },
-                {"configurable": {"session_id": self.session_id}}
+                {
+                    "configurable": {
+                        "session_id": self.session_id,
+                    }
+                }
             )
             self.logger.debug(f"Generated response: {prompt2_answer}")
         except Exception as e:
