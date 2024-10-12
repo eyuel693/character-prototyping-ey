@@ -127,24 +127,25 @@ class ChatbotUI:
                 st.markdown("""
                 <style>
                 .user-message {
-                    text-align: right;
+                    text-align: left;
                     font-size: 15px;
                     background-color: grey;
                     padding: 10px;
                     border-radius: 10px;
-                    margin-bottom: 10px;
                     display: inline-block;
                     float: right;
+                    word-wrap: break-word;  /* Ensure the message wraps */
+                    max-width: 60%;  /* Set a maximum width */
                 }
 
                 .character-message {
                     font-size: 14px;
                     max-width: 600px;
-                    word-wrap: break-word;
+                    word-wrap: break-word;  /* Ensure the message wraps */
                     background-color: #353935;
                     padding: 10px;
                     border-radius: 10px;
-                    margin-bottom: 10px;
+                    margin-bottom: 20px;  /* Add vertical space */
                 }
                 </style>
                 """, unsafe_allow_html=True)
