@@ -362,7 +362,9 @@ class ChatbotUI:
         char_state_html = f"""
         <div style="font-size: 17px;">
             <h4 style="margin-top: 0;">Updated Character Params</h4>
-            <pre style="white-space: pre-wrap;">{char_state}</pre>
+            <ul style="list-style-type: none; padding: 0;">
+                {''.join(f'<li><strong>{k.capitalize()}:</strong> {v}</li>' for k, v in char_state.items())}
+            </ul>
         </div>
         """
         st.session_state['character_state'] = char_state_html
