@@ -27,6 +27,10 @@ class ChatbotUI:
             'Llama3.1 Meta-Llama-3.1-70B-Instruct', 'Llama3.1 Meta-Llama-3.1-405B-Instruct'
         ]
 
+        self.subpersonality_options = [
+            'Crazy goth artist', 'Curious nerd', 'Serious business lady'
+        ]
+
         # Initialize Drive Manager and load prompts
         credentials_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
 
@@ -88,6 +92,9 @@ class ChatbotUI:
         with col1:
             with st.form(key='llm_form'):
                 st.selectbox('Select LLM', self.llm_options, key='llm_selector',
+                             disabled=st.session_state['initialized'])
+
+                st.selectbox('Select Subpersonality', self.subpersonality_options, key='subpersonality_selector',
                              disabled=st.session_state['initialized'])
 
                 st.markdown("<hr>", unsafe_allow_html=True)
@@ -215,12 +222,18 @@ class ChatbotUI:
                       disabled=st.session_state['chatbot'] is None)
             st.button("Restart interface", on_click=self.handle_restart_button_click,
                       disabled=st.session_state['chatbot'] is None)
-            st.button("Force Parameters", disabled=True)
+            st.button("Force Parameters", on_click=self.handle_force_parameters_button_click,
+                      disabled=st.session_state['chatbot'] is None)
 
     def handle_initialize_button_click(self):
         """Handle the Initialize button click event."""
         try:
             text_prompt = self.text_prompt
+
+            # Set the selected subpersonality
+            selected_subpersonality = st.session_state['subpersonality_selector']
+            self.prompts['subpersonality'] = self.prompts[
+                f"{selected_subpersonality.lower().replace(' ', '_')}_subpersonality"]
 
             # Instantiate each prompt with the same TextPrompt instance
             prompt1 = Prompt1(prompts=self.prompts, text_prompt=text_prompt)
@@ -374,3 +387,15 @@ class ChatbotUI:
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")
             st.error("Failed to save logs!")
+
+    def handle_force_parameters_button_click(self):
+        """Handle the Force Parameters button click event."""
+        try:
+            slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                             st.session_state['slider_params'].items()}
+            st.session_state['chatbot'].update_character_state(slider_params, text_prompt=self.text_prompt)
+            self.print_character_state()
+            st.success("Character parameters updated successfully!")
+        except Exception as e:
+            self.logger.error(f"Failed to update character parameters: {e}")
+            st.error("Failed to update character parameters!")
