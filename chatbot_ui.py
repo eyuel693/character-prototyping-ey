@@ -198,7 +198,7 @@ class ChatbotUI:
 
 
                 # Make the chat log scrollable
-                html(chat_html, height=600, scrolling=True)
+                html(chat_html, height=400, scrolling=True)
                 print(chat_html)
 
                 st.text_area("Your Message:", placeholder='Type your message here...', height=50, key='user_input',
