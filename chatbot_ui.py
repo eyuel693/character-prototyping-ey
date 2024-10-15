@@ -1,7 +1,7 @@
 import os
-
 import markdown
 import streamlit as st
+from streamlit.components.v1 import html
 import streamlit.components.v1 as components
 import logging
 from drive_manager import DriveManager
@@ -123,33 +123,6 @@ class ChatbotUI:
                 st.session_state['user_message'] = ''
                 st.session_state['chat_log'] = ''
 
-                # Define CSS for message styling
-                st.markdown("""
-                <style>
-                .user-message {
-                    text-align: left;
-                    font-size: 15px;
-                    background-color: grey;
-                    padding: 10px;
-                    border-radius: 10px;
-                    display: inline-block;
-                    float: right;
-                    word-wrap: break-word;  /* Ensure the message wraps */
-                    max-width: 60%;  /* Set a maximum width */
-                }
-
-                .character-message {
-                    font-size: 14px;
-                    max-width: 600px;
-                    word-wrap: break-word;  /* Ensure the message wraps */
-                    background-color: #353935;
-                    padding: 10px;
-                    border-radius: 10px;
-                    margin-bottom: 20px;  /* Add vertical space */
-                }
-                </style>
-                """, unsafe_allow_html=True)
-
                 # Break the chat history into lines
                 lines = st.session_state['chat_history'].strip().split('\n')
                 chat_segments = []
@@ -167,36 +140,66 @@ class ChatbotUI:
                     chat_segments.append(current_segment)
 
                 # Display the chat segments
+                chat_html = '<div style="display: flex; flex-direction: column; gap:10px; width:100%;" id="chat-box">'
                 for segment in chat_segments:
                     speaker_line = segment[0]
                     message_lines = segment[1:]
 
                     if speaker_line.startswith("User:"):
                         user_message = speaker_line.replace("User:", "").strip() + "\n" + "\n".join(message_lines)
-                        st.markdown(f'<div class="user-message">{user_message}</div>', unsafe_allow_html=True)
+                        chat_html += (f'<div '
+                                      f'style="background-color: grey;'
+                                      f'text-align: left;'
+                                      f'padding: 10px;'
+                                      f'border-radius: 10px;'
+                                      f'font-size: 17px;'
+                                      f'display: inline-block;'
+                                      f'float: right;'
+                                      f'word-wrap: break-word;'
+                                      f'align-self: right;'
+                                      f'margin-left: auto;'
+                                      f'max-width: 60%;'
+                                      f'color: white">{user_message}</div>')
 
                     elif speaker_line.startswith("Character:"):
                         character_message = speaker_line.replace("Character:", "").strip() + "\n" + "\n".join(
                             message_lines)
                         # Convert Markdown to HTML
                         character_message_html_content = markdown.markdown(character_message)
+
                         # Wrap in styled div
-                        st.markdown(f'<div class="character-message">{character_message_html_content}</div>',
-                                    unsafe_allow_html=True)
+                        chat_html += (f'<div '
+                                      f'style="font-size: 17px;'
+                                      f'max-width: 500px;'
+                                      f'word-wrap: break-word;'
+                                      f'background-color: #353935;'
+                                      f'padding: 5px;'
+                                      f'border-radius: 10px;'
+                                      f'color: white">{character_message_html_content}</div>')
+
+                chat_html += '</div>'
 
                 # JavaScript for autoscroll in chat log
-                js = f"""
-                <script>
-                    function scroll_chat_log(){{
-                        var chatLog = parent.document.querySelectorAll('div[data-testid="stMarkdownContainer"]');
-                        for (let index = 0; index < chatLog.length; index++) {{
-                            chatLog[index].scrollTop = chatLog[index].scrollHeight;
-                        }}
-                    }}
-                    scroll_chat_log();
-                </script>
-                """
-                components.html(js, height=0, width=0)
+                chat_html += f"""
+                               <script>
+                                   function scroll_chat_log(){{
+                                       var chatLog = document.getElementById("chat-box").children;
+                                       console.log(chatLog);
+                                       for (let index = 0; index < chatLog.length; index++) {{
+                                           if (index === chatLog.length - 1) {{
+                                                  chatLog[index].scrollIntoView();
+                                                  }}
+                                       }}
+                                   }}
+                                   scroll_chat_log();
+                               </script>
+                               """
+
+
+
+                # Make the chat log scrollable
+                html(chat_html, height=600, scrolling=True)
+                print(chat_html)
 
                 st.text_area("Your Message:", placeholder='Type your message here...', height=50, key='user_input',
                              disabled=st.session_state['chatbot'] is None)
