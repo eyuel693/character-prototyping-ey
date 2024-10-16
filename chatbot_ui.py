@@ -140,7 +140,23 @@ class ChatbotUI:
                     chat_segments.append(current_segment)
 
                 # Display the chat segments
-                chat_html = '<div style="display: flex; flex-direction: column; gap:10px; width:100%;" id="chat-box">'
+                chat_html = '''
+                <style>
+                    #chat-box::-webkit-scrollbar {
+                        width: 10px;
+                    }
+                    #chat-box::-webkit-scrollbar-track {
+                        background: #353935;
+                    }
+                    #chat-box::-webkit-scrollbar-thumb {
+                        background-color: grey;
+                        border-radius: 10px;
+                        border: 3px solid #353935;
+                    }
+                </style>
+                <div style="display: flex; flex-direction: column; gap:10px; width:100%; height: 350px; overflow-y: auto; padding-right: 10px;" id="chat-box">
+                '''
+
                 for segment in chat_segments:
                     speaker_line = segment[0]
                     message_lines = segment[1:]
@@ -164,41 +180,29 @@ class ChatbotUI:
                     elif speaker_line.startswith("Character:"):
                         character_message = speaker_line.replace("Character:", "").strip() + "\n" + "\n".join(
                             message_lines)
-                        # Convert Markdown to HTML
                         character_message_html_content = markdown.markdown(character_message)
-
-                        # Wrap in styled div
                         chat_html += (f'<div '
                                       f'style="font-size: 17px;'
                                       f'max-width: 500px;'
                                       f'word-wrap: break-word;'
                                       f'background-color: #353935;'
-                                      f'padding: 5px;'
+                                      f'padding-left: 15px;'
                                       f'border-radius: 10px;'
                                       f'color: white">{character_message_html_content}</div>')
 
                 chat_html += '</div>'
 
-                # JavaScript for autoscroll in chat log
-                # chat_html += f"""
-                #                <script>
-                #                    function scroll_chat_log(){{
-                #                        var chatLog = document.getElementById("chat-box").children;
-                #                        console.log(chatLog);
-                #                        for (let index = 0; index < chatLog.length; index++) {{
-                #                            if (index === chatLog.length - 1) {{
-                #                                   chatLog[index].scrollIntoView();
-                #                                   }}
-                #                        }}
-                #                    }}
-                #                    scroll_chat_log();
-                #                </script>
-                #                """
+                chat_html += '''
+                <script>
+                    function scroll_chat_log(){
+                        const chatLog = document.getElementById("chat-box");
+                        if(chatLog) chatLog.scrollTop = chatLog.scrollHeight;
+                    }
+                    scroll_chat_log();
+                </script>
+                '''
 
-
-
-                # Make the chat log scrollable
-                html(chat_html, height=350, scrolling=True)
+                html(chat_html, height=350, scrolling=False)
 
                 st.text_area("Your Message:", placeholder='Type your message here...', height=50, key='user_input',
                              disabled=st.session_state['chatbot'] is None)
