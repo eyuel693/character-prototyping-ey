@@ -180,26 +180,25 @@ class ChatbotUI:
                 chat_html += '</div>'
 
                 # JavaScript for autoscroll in chat log
-                chat_html += f"""
-                               <script>
-                                   function scroll_chat_log(){{
-                                       var chatLog = document.getElementById("chat-box").children;
-                                       console.log(chatLog);
-                                       for (let index = 0; index < chatLog.length; index++) {{
-                                           if (index === chatLog.length - 1) {{
-                                                  chatLog[index].scrollIntoView();
-                                                  }}
-                                       }}
-                                   }}
-                                   scroll_chat_log();
-                               </script>
-                               """
+                # chat_html += f"""
+                #                <script>
+                #                    function scroll_chat_log(){{
+                #                        var chatLog = document.getElementById("chat-box").children;
+                #                        console.log(chatLog);
+                #                        for (let index = 0; index < chatLog.length; index++) {{
+                #                            if (index === chatLog.length - 1) {{
+                #                                   chatLog[index].scrollIntoView();
+                #                                   }}
+                #                        }}
+                #                    }}
+                #                    scroll_chat_log();
+                #                </script>
+                #                """
 
 
 
                 # Make the chat log scrollable
                 html(chat_html, height=350, scrolling=True)
-                print(chat_html)
 
                 st.text_area("Your Message:", placeholder='Type your message here...', height=50, key='user_input',
                              disabled=st.session_state['chatbot'] is None)
