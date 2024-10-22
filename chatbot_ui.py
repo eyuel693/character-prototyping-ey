@@ -16,7 +16,6 @@ from datetime import datetime
 
 class ChatbotUI:
     def __init__(self):
-
         # Initialize LLM options
         self.character_evaluated = False
         self.llm_options = [
@@ -87,7 +86,8 @@ class ChatbotUI:
             'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),  # Initialize logs_filename here
             'initialized': False,
             'user_input': '',
-            'llm_selector': self.llm_options[0]
+            'llm_selector': self.llm_options[0],
+            'chat_initialized': False  # Add a flag to track chat initialization
         })
 
     def configure_widgets(self):
@@ -117,10 +117,10 @@ class ChatbotUI:
         with col1:
             with st.form(key='llm_form'):
                 st.selectbox('Select LLM', self.llm_options, key='llm_selector',
-                             disabled=False)
+                             disabled=st.session_state['chat_initialized'])
 
                 st.selectbox('Select Subpersonality', self.subpersonality_options, key='subpersonality_selector',
-                             disabled=False)
+                             disabled=st.session_state['chat_initialized'])
 
                 st.markdown("<hr>", unsafe_allow_html=True)
 
@@ -141,8 +141,8 @@ class ChatbotUI:
                                 st.session_state['ffm_slider_params'][key] = st.slider(
                                     key, 1, 7, st.session_state['ffm_slider_params'][key], format="%d")
 
-                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click(),
-                                      disabled=False)
+                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click,
+                                      disabled=st.session_state['chat_initialized'])
 
             if 'character_state' not in st.session_state:
                 st.session_state['character_state'] = ''
@@ -239,9 +239,9 @@ class ChatbotUI:
                 html(chat_html, height=350, scrolling=False)
 
                 st.text_area("Your Message:", placeholder='Type your message here...', height=50, key='user_input',
-                             disabled=st.session_state['chatbot'] is None)
+                             disabled=not st.session_state['chat_initialized'])
                 st.form_submit_button("Send Message", on_click=self.handle_send_button_click,
-                                      disabled=st.session_state['chatbot'] is None)
+                                      disabled=not st.session_state['chat_initialized'])
 
         # Column 3: Log saving and control buttons
         with col3:
@@ -303,6 +303,9 @@ class ChatbotUI:
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
+
+            # Set chat_initialized flag to True
+            st.session_state['chat_initialized'] = True
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
