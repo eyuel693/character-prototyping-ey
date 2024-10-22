@@ -92,8 +92,7 @@ class ChatbotUI:
 
     def configure_widgets(self):
         """Setup LLM selector, parameter sliders, buttons, and text areas."""
-        self.selected_psychological_theory = st.selectbox('Select Psichological Theory', self.psychological_theories,
-                                        # on_change=print("hellow world"),
+        self.selected_psychological_theory = st.selectbox('Select Psychological Theory', self.psychological_theories,
                                         disabled=False)
         st.markdown(
             f"""
@@ -209,6 +208,7 @@ class ChatbotUI:
                                       f'align-self: right;'
                                       f'margin-left: auto;'
                                       f'max-width: 60%;'
+                                      f'font-family: Helvetica;'
                                       f'color: white">{user_message}</div>')
 
                     elif speaker_line.startswith("Character:"):
@@ -222,6 +222,7 @@ class ChatbotUI:
                                       f'background-color: #353935;'
                                       f'padding-left: 15px;'
                                       f'border-radius: 10px;'
+                                      f'font-family: Helvetica;'
                                       f'color: white">{character_message_html_content}</div>')
 
                 chat_html += '</div>'
