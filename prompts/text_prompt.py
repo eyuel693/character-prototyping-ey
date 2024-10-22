@@ -228,11 +228,19 @@ class TextPrompt(ABC):
             {
                 "chat_log": self.get_by_session_id(self.session_id).messages,
                 "sliding_scale": self.prompts["sliding_scale"],
-                "psi_theory_parameters": str(self.character_state)
+                "psi_theory_parameters": str(self.character_state),
+                "ffm_theory_parameters": str(self.character_state),
             }
         )
 
-        return inferred_params
+        # Ensure the keys match the expected keys in the update_sliders method
+        psi_keys = ["valence_level", "arousal_level", "selection_threshold", "resolution_level", "goal_directedness",
+                    "securing_rate", "emotional_valence"]
+        ffm_keys = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
+        evaluated_params = {key: inferred_params.get(key, 4) for key in
+                            psi_keys + ffm_keys}  # Default to 4 if key not found
+
+        return evaluated_params
 
     def initialize_prompt(self):
         """Provide a default or empty implementation for the abstract method."""

@@ -404,8 +404,12 @@ class ChatbotUI:
 
     def update_sliders(self, evaluated_params):
         """Update sliders based on evaluated parameters."""
-        for param in st.session_state['slider_params']:
-            st.session_state['slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
+        if self.selected_psychological_theory == 'Dorners Psi Theory':
+            for param in st.session_state['psi_theory_slider_params']:
+                st.session_state['psi_theory_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
+        elif self.selected_psychological_theory == 'Five Factor Model':
+            for param in st.session_state['ffm_slider_params']:
+                st.session_state['ffm_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
 
     def print_character_state(self):
         """Update character state excluding rationale with advanced styles and decreased font size."""
