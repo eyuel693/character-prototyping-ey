@@ -31,6 +31,12 @@ class ChatbotUI:
             'Crazy goth artist', 'Curious nerd', 'Serious business lady'
         ]
 
+        self.psychological_theories = [
+            'Dorners Psi Theory', 'Five Factor Model', 'Spiral Dynamics'
+        ]
+
+        self.selected_psychological_theory = None
+
         # Initialize Drive Manager and load prompts
         credentials_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
 
@@ -63,13 +69,20 @@ class ChatbotUI:
             'rationale': '',
             'expressions': '',
             'interaction_log': '',  # Initialize interaction_log here
-            'slider_params': {
+            'psi_theory_slider_params': {
                 "Emotional valence": 4,
                 "Arousal level": 4,
                 "Selection threshold": 4,
                 "Resolution level": 4,
                 "Goal directedness": 4,
                 "Securing rate": 4
+            },
+            'ffm_slider_params': {
+                "Openness": 4,
+                "Conscientiousness": 4,
+                "Extraversion": 4,
+                "Agreeableness": 4,
+                "Neuroticism": 4
             },
             'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),  # Initialize logs_filename here
             'initialized': False,
@@ -79,6 +92,18 @@ class ChatbotUI:
 
     def configure_widgets(self):
         """Setup LLM selector, parameter sliders, buttons, and text areas."""
+        self.selected_psychological_theory = st.selectbox('Select Psichological Theory', self.psychological_theories,
+                                        # on_change=print("hellow world"),
+                                        disabled=False)
+        st.markdown(
+            f"""
+            <div style="text-align: center; font-size: 20px;">
+                Psychological Theory: {self.selected_psychological_theory}
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
         col1, col2, col3 = st.columns([1, 3, 1])
 
         # Remove the padding from top till content
@@ -92,23 +117,32 @@ class ChatbotUI:
         with col1:
             with st.form(key='llm_form'):
                 st.selectbox('Select LLM', self.llm_options, key='llm_selector',
-                             disabled=st.session_state['initialized'])
+                             disabled=False)
 
                 st.selectbox('Select Subpersonality', self.subpersonality_options, key='subpersonality_selector',
-                             disabled=st.session_state['initialized'])
+                             disabled=False)
 
                 st.markdown("<hr>", unsafe_allow_html=True)
 
-                slider_keys = list(st.session_state['slider_params'].keys())
-                for i in range(0, len(slider_keys), 2):
-                    cols = st.columns(2)  # Create two columns for sliders in each row
-                    for col, key in zip(cols, slider_keys[i:i + 2]):  # Display two sliders per row
-                        with col:
-                            st.session_state['slider_params'][key] = st.slider(
-                                key, 1, 7, st.session_state['slider_params'][key], format="%d")
+                if self.selected_psychological_theory == 'Dorners Psi Theory':
+                    slider_keys = list(st.session_state['psi_theory_slider_params'].keys())
+                    for i in range(0, len(slider_keys), 2):
+                        cols = st.columns(2)
+                        for col, key in zip(cols, slider_keys[i:i + 2]):
+                            with col:
+                                st.session_state['psi_theory_slider_params'][key] = st.slider(
+                                    key, 1, 7, st.session_state['psi_theory_slider_params'][key], format="%d")
+                elif self.selected_psychological_theory == 'Five Factor Model':
+                    slider_keys = list(st.session_state['ffm_slider_params'].keys())
+                    for i in range(0, len(slider_keys), 2):
+                        cols = st.columns(2)  # Create two columns for sliders in each row
+                        for col, key in zip(cols, slider_keys[i:i + 2]):  # Display two sliders per row
+                            with col:
+                                st.session_state['ffm_slider_params'][key] = st.slider(
+                                    key, 1, 7, st.session_state['ffm_slider_params'][key], format="%d")
 
-                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click,
-                                      disabled=st.session_state['initialized'])
+                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click(),
+                                      disabled=False)
 
             if 'character_state' not in st.session_state:
                 st.session_state['character_state'] = ''
@@ -256,13 +290,19 @@ class ChatbotUI:
             if not st.session_state['chatbot'].check_initialization():
                 raise RuntimeError("Some prompts or chains are not properly initialized.")
 
-            slider_params = {param.lower().replace(" ", "_"): value for param, value in
-                             st.session_state['slider_params'].items()}
+            slider_params = None
+            if self.selected_psychological_theory == 'Dorners Psi Theory':
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                    st.session_state['psi_theory_slider_params'].items()}
+            elif self.selected_psychological_theory == 'Five Factor Model':
+                self.prompts['psych_theory'] = self.prompts['five_factor_model']
+
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                    st.session_state['ffm_slider_params'].items()}
+            # slider_params = {param.lower().replace(" ", "_"): value for param, value in
+            #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
-
-            st.session_state['initialized'] = True
-            st.success("Initialization successful!")
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
@@ -382,7 +422,7 @@ class ChatbotUI:
             model = st.session_state['llm_selector']
             rationale = st.session_state['rationale']
             expressions = st.session_state['expressions']
-            psych_theory = self.prompts['psych_theory'].split('\n', 1)[0].strip()
+            psychological_theory = self.prompts['psych_theory'].split('\n', 1)[0].strip()
             self.drive_manager.save_log_file(
                 st.session_state['interaction_log'],
                 st.session_state['logs_filename'],
@@ -390,7 +430,7 @@ class ChatbotUI:
                 model,
                 rationale,
                 expressions,
-                psychological_theory=psych_theory
+                psychological_theory=psychological_theory
             )
             st.success("Logs saved!")
         except Exception as e:
@@ -400,8 +440,13 @@ class ChatbotUI:
     def handle_force_parameters_button_click(self):
         """Handle the Force Parameters button click event."""
         try:
-            slider_params = {param.lower().replace(" ", "_"): value for param, value in
-                             st.session_state['slider_params'].items()}
+            slider_params = None
+            if self.selected_psychological_theory == "Dorners Psi Theory":
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                             st.session_state['psi_theory_slider_params'].items()}
+            elif self.selected_psychological_theory == 'Five Factor Model':
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                 st.session_state['ffm_slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=self.text_prompt)
             self.print_character_state()
             st.success("Character parameters updated successfully!")
