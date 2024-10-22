@@ -99,7 +99,7 @@ class TextPrompt(ABC):
         """Update character personality with params"""
         try:
             # Update character state
-            self.character_state = self.prompt1_chain.invoke({"theory_parameters": str(character_params)})
+            self.character_state = self.prompt1_chain.invoke({"psi_theory_parameters": str(character_params)})
             self.logger.debug(f"Updated character state: {self.character_state}")
 
             self.prompt1_rationale = self.character_state.pop("rationale")
@@ -174,7 +174,7 @@ class TextPrompt(ABC):
                     "user_message": user_message,
                     "messages_summarized": summary_text if summary_text else "",  # Use the actual summary text
                     "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "theory_parameters": str(self.character_state),
+                    "psi_theory_parameters": str(self.character_state),
                     "formatting_instructions": "Please format your response using correct Markdown. Include headers, lists, and bold text where necessary"
                 },
                 {
@@ -228,7 +228,7 @@ class TextPrompt(ABC):
             {
                 "chat_log": self.get_by_session_id(self.session_id).messages,
                 "sliding_scale": self.prompts["sliding_scale"],
-                "theory_parameters": str(self.character_state)
+                "psi_theory_parameters": str(self.character_state)
             }
         )
 

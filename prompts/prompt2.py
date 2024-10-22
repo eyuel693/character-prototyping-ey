@@ -20,7 +20,7 @@ class Prompt2(TextPrompt):
         text_prompt.prompt2_template = ChatPromptTemplate.from_messages(
             [
                 SystemMessagePromptTemplate.from_template(
-                    "Theory Parameters: {theory_parameters}\n\n"
+                    "Theory Parameters: {psi_theory_parameters}\n\n"
                 ),
                 MessagesPlaceholder(variable_name="chat_log"),
                 HumanMessagePromptTemplate.from_template(

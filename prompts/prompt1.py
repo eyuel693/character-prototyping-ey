@@ -23,7 +23,7 @@ class Prompt1(TextPrompt):
             [
                 SystemMessagePromptTemplate.from_template(
                     self.prompts["prompt1"],
-                    input_variables=["theory_parameters"],
+                    input_variables=["psi_theory_parameters"],
                     partial_variables={
                         "sliding_scale": self.prompts["sliding_scale"],
                         "psych_theory": self.prompts["psych_theory"],

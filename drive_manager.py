@@ -203,7 +203,7 @@ class DriveManager:
             'facial_poses': os.path.join(base_path, 'prompts6/facial_poses.txt'),
             'five_factor_model': os.path.join(base_path, 'prompts6/five_factor_model.txt'),
             'psi_emotions': os.path.join(base_path, 'prompts6/psi_emotions.txt'),
-            'theory_parameters': os.path.join(base_path, 'prompts6/theory_parameters.txt'),
+            'psi_theory_parameters': os.path.join(base_path, 'prompts6/psi_theory_parameters.txt'),
         }
 
         try:
