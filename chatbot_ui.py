@@ -92,7 +92,10 @@ class ChatbotUI:
 
     def configure_widgets(self):
         """Setup LLM selector, parameter sliders, buttons, and text areas."""
-        self.selected_psychological_theory = st.selectbox('Select Psychological Theory', self.psychological_theories,
+        colu1, colu2, colu3 = st.columns([1, 3, 1])
+
+        with colu2:
+            self.selected_psychological_theory = st.selectbox('Select Psychological Theory', self.psychological_theories,
                                         disabled=False)
         st.markdown(
             f"""
