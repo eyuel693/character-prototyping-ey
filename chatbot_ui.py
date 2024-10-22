@@ -415,7 +415,7 @@ class ChatbotUI:
         """Update character state excluding rationale with advanced styles and decreased font size."""
         char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
         char_state_html = f"""
-        <div style="font-size: 17px;">
+        <div style="font-size: 17px; border: 1px solid #353935; border-radius: 10px; padding: 10px; color: white;">
             <h4 style="margin-top: 0;">Updated Character Params</h4>
             <ul style="list-style-type: none; padding: 0;">
                 {''.join(f'<li><strong>{k.capitalize()}:</strong> {v}</li>' for k, v in char_state.items())}
