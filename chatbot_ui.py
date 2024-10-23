@@ -282,12 +282,13 @@ class ChatbotUI:
 
             st.markdown("<hr>", unsafe_allow_html=True)
 
-            st.button("Evaluate Character State", on_click=self.handle_evaluate_character_button_click,
-                      disabled=st.session_state['chatbot'] is None)
-            st.button("Restart interface", on_click=self.handle_restart_button_click,
-                      disabled=st.session_state['chatbot'] is None)
-            st.button("Force Parameters", on_click=self.handle_force_parameters_button_click,
-                      disabled=st.session_state['chatbot'] is None)
+            left, middle, right = st.columns(3)
+            left.button("Evaluate Character State", on_click=self.handle_evaluate_character_button_click,
+                      disabled=st.session_state['chatbot'] is None, use_container_width=True)
+            middle.button("Restart interface", on_click=self.handle_restart_button_click,
+                      disabled=st.session_state['chatbot'] is None, use_container_width=True)
+            right.button("Force Parameters", on_click=self.handle_force_parameters_button_click,
+                      disabled=st.session_state['chatbot'] is None, use_container_width=True)
 
     def handle_initialize_button_click(self):
         """Handle the Initialize button click event."""
@@ -437,6 +438,7 @@ class ChatbotUI:
                 st.session_state['psi_theory_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
         elif self.selected_psychological_theory == 'Five Factor Model':
             for param in st.session_state['ffm_slider_params']:
+                print(evaluated_params)
                 st.session_state['ffm_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
         elif self.selected_psychological_theory == 'Spiral Dynamics':
             for param in st.session_state['spiral_dynamics_slider_params']:
