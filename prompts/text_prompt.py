@@ -230,6 +230,7 @@ class TextPrompt(ABC):
                 "sliding_scale": self.prompts["sliding_scale"],
                 "psi_theory_parameters": str(self.character_state),
                 "ffm_theory_parameters": str(self.character_state),
+                "spiral_dynamics_theory": str(self.character_state),
             }
         )
 
@@ -237,8 +238,10 @@ class TextPrompt(ABC):
         psi_keys = ["valence_level", "arousal_level", "selection_threshold", "resolution_level", "goal_directedness",
                     "securing_rate", "emotional_valence"]
         ffm_keys = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
+        spiral_dynamics_keys = ["survival", "tribalistic", "egocentric", "absolutistic", "multiplistic", "relativistic",
+                                "systemic", "holistic"]
         evaluated_params = {key: inferred_params.get(key, 4) for key in
-                            psi_keys + ffm_keys}  # Default to 4 if key not found
+                            psi_keys + ffm_keys + spiral_dynamics_keys}  # Default to 4 if key not found
 
         return evaluated_params
 

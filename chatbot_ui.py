@@ -84,6 +84,16 @@ class ChatbotUI:
                 "Agreeableness": 4,
                 "Neuroticism": 4
             },
+            'spiral_dynamics_slider_params': {
+                "Survival": 4,
+                "Tribalistic": 4,
+                "Egocentric": 4,
+                "Absolutistic": 4,
+                "Multiplistic": 4,
+                "Relativistic": 4,
+                "Systemic": 4,
+                "Holistic": 4
+            },
             'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),  # Initialize logs_filename here
             'initialized': False,
             'user_input': '',
@@ -142,6 +152,15 @@ class ChatbotUI:
                             with col:
                                 st.session_state['ffm_slider_params'][key] = st.slider(
                                     key, 1, 7, st.session_state['ffm_slider_params'][key], format="%d")
+
+                elif self.selected_psychological_theory == 'Spiral Dynamics':
+                    slider_keys = list(st.session_state['spiral_dynamics_slider_params'].keys())
+                    for i in range(0, len(slider_keys), 2):
+                        cols = st.columns(2)
+                        for col, key in zip(cols, slider_keys[i:i + 2]):
+                            with col:
+                                st.session_state['spiral_dynamics_slider_params'][key] = st.slider(
+                                    key, 1, 7, st.session_state['spiral_dynamics_slider_params'][key], format="%d")
 
                 st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click(),
                                       disabled=False)
@@ -300,9 +319,12 @@ class ChatbotUI:
                                     st.session_state['psi_theory_slider_params'].items()}
             elif self.selected_psychological_theory == 'Five Factor Model':
                 self.prompts['psych_theory'] = self.prompts['five_factor_model']
-
                 slider_params = {param.lower().replace(" ", "_"): value for param, value in
                                     st.session_state['ffm_slider_params'].items()}
+            elif self.selected_psychological_theory == 'Spiral Dynamics':
+                self.prompts['psych_theory'] = self.prompts['spiral_dynamics_theory']
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                    st.session_state['spiral_dynamics_slider_params'].items()}
             # slider_params = {param.lower().replace(" ", "_"): value for param, value in
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
@@ -311,7 +333,7 @@ class ChatbotUI:
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
-            st.toast("Failed to initialize!")
+            st.toast("Failed to initialize!", icon="❌")
 
     def handle_send_button_click(self):
         """Handle the Send button click event."""
@@ -354,25 +376,30 @@ class ChatbotUI:
                     '=====================================\n'
                     '======================================\n')
 
-            st.toast("Message sent successfully!")
+            st.toast("Message sent successfully!", icon="✅")
 
         except Exception as e:
             self.logger.error(f"Failed to send message: {e}")
-            st.toast("Failed to send message!")
+            st.toast("Failed to send message!", icon="❌")
 
     def handle_restart_button_click(self):
         """Restart the entire interface."""
         try:
             self.reset_session_state()
-            st.toast("Interface restarted successfully!")
+            st.toast("Interface restarted successfully!", icon="✅")
 
         except Exception as e:
             self.logger.error(f"Restart failed: {e}")
-            st.toast("Failed to restart interface!")
+            st.toast("Failed to restart interface!", icon="❌")
 
     def handle_evaluate_character_button_click(self):
         """Handle the Evaluate Character State button click event."""
         try:
+            # Check if the chat history is empty
+            if not st.session_state['chat_history'].strip():
+                st.toast("Please interact with Desi first!", icon="❌")
+                return
+
             evaluated_params = st.session_state['chatbot'].evaluate_character()
             self.logger.info(f"Evaluated character parameters: {evaluated_params}")
 
@@ -389,11 +416,11 @@ class ChatbotUI:
                                        f'======================================\n')
             self.character_evaluated = True
 
-            st.toast("Character evaluation successful!")
+            st.toast("Character evaluation successful!", icon="✅")
 
         except Exception as e:
             self.logger.error(f"Failed to evaluate character state: {e}")
-            st.toast("Failed to evaluate character state!")
+            st.toast("Failed to evaluate character state!", icon="❌")
 
     def update_ui_after_response(self, response, rationale, expressions):
         """Update the UI after receiving a response from the LLM."""
@@ -411,13 +438,17 @@ class ChatbotUI:
         elif self.selected_psychological_theory == 'Five Factor Model':
             for param in st.session_state['ffm_slider_params']:
                 st.session_state['ffm_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
+        elif self.selected_psychological_theory == 'Spiral Dynamics':
+            for param in st.session_state['spiral_dynamics_slider_params']:
+                st.session_state['spiral_dynamics_slider_params'][param] = evaluated_params[
+                    param.lower().replace(" ", "_")]
 
     def print_character_state(self):
         """Update character state excluding rationale with advanced styles and decreased font size."""
         char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
         char_state_html = f"""
         <div style="font-size: 16px; border: 2px solid #353935; border-radius: 10px; color: white;">
-            <h3 style="margin-top: 0; text-align: center;">Updated Character Params</h3>
+            <h3 style="margin-top: 0; text-align: center;">  Updated Character Params</h3>
             <table style="width: 100%; border-collapse: collapse; text-align: center;">
                 <thead>
                     <tr>
@@ -449,10 +480,10 @@ class ChatbotUI:
                 expressions,
                 psychological_theory=psychological_theory
             )
-            st.toast("Logs saved!")
+            st.toast("Logs saved!", icon="✅")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")
-            st.toast("Failed to save logs!")
+            st.toast("Failed to save logs!", icon="❌")
 
     def handle_force_parameters_button_click(self):
         """Handle the Force Parameters button click event."""
@@ -464,9 +495,12 @@ class ChatbotUI:
             elif self.selected_psychological_theory == 'Five Factor Model':
                 slider_params = {param.lower().replace(" ", "_"): value for param, value in
                                  st.session_state['ffm_slider_params'].items()}
+            elif self.selected_psychological_theory == 'Spiral Dynamics':
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                 st.session_state['spiral_dynamics_slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=self.text_prompt)
             self.print_character_state()
-            st.toast("Character parameters updated successfully!")
+            st.toast("Character parameters updated successfully!", icon="✅")
         except Exception as e:
             self.logger.error(f"Failed to update character parameters: {e}")
-            st.toast("Failed to update character parameters!")
+            st.toast("Failed to update character parameters!", icon="❌")
