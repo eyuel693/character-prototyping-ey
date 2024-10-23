@@ -307,11 +307,11 @@ class ChatbotUI:
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
-            st.success("Chatbot initialized successfully!")
+            st.toast("Chatbot initialized successfully!", icon="🤝")
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
-            st.error("Failed to initialize!")
+            st.toast("Failed to initialize!")
 
     def handle_send_button_click(self):
         """Handle the Send button click event."""
@@ -354,21 +354,21 @@ class ChatbotUI:
                     '=====================================\n'
                     '======================================\n')
 
-            # st.success("Message sent successfully!")
+            st.toast("Message sent successfully!")
 
         except Exception as e:
             self.logger.error(f"Failed to send message: {e}")
-            st.error("Failed to send message!")
+            st.toast("Failed to send message!")
 
     def handle_restart_button_click(self):
         """Restart the entire interface."""
         try:
             self.reset_session_state()
-            st.success("Interface restarted successfully!")
+            st.toast("Interface restarted successfully!")
 
         except Exception as e:
             self.logger.error(f"Restart failed: {e}")
-            st.error("Failed to restart interface!")
+            st.toast("Failed to restart interface!")
 
     def handle_evaluate_character_button_click(self):
         """Handle the Evaluate Character State button click event."""
@@ -389,11 +389,11 @@ class ChatbotUI:
                                        f'======================================\n')
             self.character_evaluated = True
 
-            st.success("Character evaluation successful!")
+            st.toast("Character evaluation successful!")
 
         except Exception as e:
             self.logger.error(f"Failed to evaluate character state: {e}")
-            st.error("Failed to evaluate character state!")
+            st.toast("Failed to evaluate character state!")
 
     def update_ui_after_response(self, response, rationale, expressions):
         """Update the UI after receiving a response from the LLM."""
@@ -449,10 +449,10 @@ class ChatbotUI:
                 expressions,
                 psychological_theory=psychological_theory
             )
-            st.success("Logs saved!")
+            st.toast("Logs saved!")
         except Exception as e:
             self.logger.error(f"Failed to save logs: {e}")
-            st.error("Failed to save logs!")
+            st.toast("Failed to save logs!")
 
     def handle_force_parameters_button_click(self):
         """Handle the Force Parameters button click event."""
@@ -466,7 +466,7 @@ class ChatbotUI:
                                  st.session_state['ffm_slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=self.text_prompt)
             self.print_character_state()
-            st.success("Character parameters updated successfully!")
+            st.toast("Character parameters updated successfully!")
         except Exception as e:
             self.logger.error(f"Failed to update character parameters: {e}")
-            st.error("Failed to update character parameters!")
+            st.toast("Failed to update character parameters!")
