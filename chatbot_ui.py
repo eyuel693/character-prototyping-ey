@@ -231,7 +231,7 @@ class ChatbotUI:
                                       f'margin-left: auto;'
                                       f'max-width: 60%;'
                                       f'font-family: Helvetica;'
-                                      f'color: white">{user_message}</div>')
+                                      f'color: #f0f0f0">{user_message}</div>')
 
                     elif speaker_line.startswith("Character:"):
                         character_message = speaker_line.replace("Character:", "").strip() + "\n" + "\n".join(
@@ -245,7 +245,7 @@ class ChatbotUI:
                                       f'padding-left: 15px;'
                                       f'border-radius: 10px;'
                                       f'font-family: Helvetica;'
-                                      f'color: white">{character_message_html_content}</div>')
+                                      f'color: #f0f0f0">{character_message_html_content}</div>')
 
                 chat_html += '</div>'
 
@@ -277,7 +277,7 @@ class ChatbotUI:
 
             st.text_area("Expression:", value=st.session_state['expressions'], height=20, key='facial_expressions',
                          disabled=True)
-            st.text_area("Rationale:", value=st.session_state['rationale'], height=20, key='rationale_area',
+            st.text_area("Rationale:", value=st.session_state['rationale'], height=200, key='rationale_area',
                          disabled=True)
 
             st.markdown("<hr>", unsafe_allow_html=True)
@@ -329,7 +329,7 @@ class ChatbotUI:
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
-            st.toast("Chatbot initialized successfully!", icon="🤝")
+            st.success("Chat is initialized!", icon="🤝")
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
