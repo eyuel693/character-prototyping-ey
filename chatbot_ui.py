@@ -413,16 +413,16 @@ class ChatbotUI:
                 st.session_state['ffm_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
 
     def print_character_state(self):
-        """Update character state excluding rationale with advanced styles and increased font size."""
+        """Update character state excluding rationale with advanced styles and decreased font size."""
         char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
         char_state_html = f"""
-        <div style="font-size: 20px; border: 2px solid #353935; border-radius: 10px; color: white;">
+        <div style="font-size: 16px; border: 2px solid #353935; border-radius: 10px; color: white;">
             <h3 style="margin-top: 0; text-align: center;">Updated Character Params</h3>
-            <table style="width: 100%; border-collapse: collapse;">
+            <table style="width: 100%; border-collapse: collapse; text-align: center;">
                 <thead>
                     <tr>
-                        <th style="border: 1px solid #444; padding: 10px; text-align: left;">Parameter</th>
-                        <th style="border: 1px solid #444; padding: 10px; text-align: left;">Value</th>
+                        <th style="border: 1px solid #444; padding: 10px;">Parameter</th>
+                        <th style="border: 1px solid #444; padding: 10px;">Value</th>
                     </tr>
                 </thead>
                 <tbody>
