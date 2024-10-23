@@ -307,6 +307,7 @@ class ChatbotUI:
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
+            st.success("Chatbot initialized successfully!")
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
@@ -412,14 +413,22 @@ class ChatbotUI:
                 st.session_state['ffm_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
 
     def print_character_state(self):
-        """Update character state excluding rationale with advanced styles and decreased font size."""
+        """Update character state excluding rationale with advanced styles and increased font size."""
         char_state = {k: v for k, v in st.session_state['chatbot'].character_state.items() if k != "rationale"}
         char_state_html = f"""
-        <div style="font-size: 17px; border: 1px solid #353935; border-radius: 10px; padding: 10px; color: white;">
-            <h4 style="margin-top: 0;">Updated Character Params</h4>
-            <ul style="list-style-type: none; padding: 0;">
-                {''.join(f'<li><strong>{k.capitalize()}:</strong> {v}</li>' for k, v in char_state.items())}
-            </ul>
+        <div style="font-size: 20px; border: 2px solid #353935; border-radius: 10px; color: white;">
+            <h3 style="margin-top: 0; text-align: center;">Updated Character Params</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #444; padding: 10px; text-align: left;">Parameter</th>
+                        <th style="border: 1px solid #444; padding: 10px; text-align: left;">Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {''.join(f'<tr><td style="border: 1px solid #444; padding: 10px;">{k.capitalize()}</td><td style="border: 1px solid #444; padding: 10px;">{v}</td></tr>' for k, v in char_state.items())}
+                </tbody>
+            </table>
         </div>
         """
         st.session_state['character_state'] = char_state_html
