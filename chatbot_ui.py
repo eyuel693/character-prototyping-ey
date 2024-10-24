@@ -62,6 +62,7 @@ class ChatbotUI:
     def reset_session_state(self):
         """Reset all session states to their initial values."""
         st.session_state.update({
+            'initialized': 0,
             'chatbot': None,
             'chat_log': '',  # Initialize chat_log here
             'user_message': '',
@@ -95,7 +96,6 @@ class ChatbotUI:
                 "Holistic": 4
             },
             'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),  # Initialize logs_filename here
-            'initialized': False,
             'user_input': '',
             'llm_selector': self.llm_options[0]
         })
@@ -105,8 +105,14 @@ class ChatbotUI:
         colu1, colu2, colu3 = st.columns([1, 3, 1])
 
         with colu2:
-            self.selected_psychological_theory = st.selectbox('Select Psychological Theory', self.psychological_theories,
-                                        disabled=False)
+            with st.form(key="spt"):
+                self.selected_psychological_theory = st.selectbox(
+                    'Select Psychological Theory',
+                    self.psychological_theories,
+                    key='selected_psychological_theory',
+                    disabled=False
+                )
+                st.form_submit_button('Apply', on_click=self.handle_apply_button_click)
         st.markdown(
             f"""
             <div style="text-align: center; font-size: 20px;">
@@ -129,10 +135,10 @@ class ChatbotUI:
         with col1:
             with st.form(key='llm_form'):
                 st.selectbox('Select LLM', self.llm_options, key='llm_selector',
-                             disabled=False)
+                             disabled=st.session_state['initialized'] > 0)
 
                 st.selectbox('Select Subpersonality', self.subpersonality_options, key='subpersonality_selector',
-                             disabled=False)
+                             disabled=st.session_state['initialized'] > 0)
 
                 st.markdown("<hr>", unsafe_allow_html=True)
 
@@ -162,8 +168,8 @@ class ChatbotUI:
                                 st.session_state['spiral_dynamics_slider_params'][key] = st.slider(
                                     key, 1, 7, st.session_state['spiral_dynamics_slider_params'][key], format="%d")
 
-                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click(),
-                                      disabled=False)
+                st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click,
+                                      disabled=st.session_state['initialized'] > 0)
 
             if 'character_state' not in st.session_state:
                 st.session_state['character_state'] = ''
@@ -290,8 +296,18 @@ class ChatbotUI:
             right.button("Force Parameters", on_click=self.handle_force_parameters_button_click,
                       disabled=st.session_state['chatbot'] is None, use_container_width=True)
 
-    def handle_initialize_button_click(self):
+    def handle_apply_button_click(self):
+        """ Handle theory change"""
+        self.selected_psychological_theory = st.session_state['selected_psychological_theory']
+        self.handle_initialize_button_click(theory_change=True)
+
+    def handle_initialize_button_click(self, theory_change=False):
         """Handle the Initialize button click event."""
+        st.session_state['initialized'] += 1
+        if st.session_state['initialized'] > 1:
+            if not theory_change:
+                return
+
         try:
             text_prompt = self.text_prompt
 
@@ -330,7 +346,7 @@ class ChatbotUI:
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
-            st.success("Chat is initialized!", icon="🤝")
+            st.toast("Chat is initialized!", icon="🤝")
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
