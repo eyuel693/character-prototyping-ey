@@ -31,6 +31,7 @@ class Prompt6(TextPrompt):
                         "format_instructions": text_prompt.prompt6_parser.get_format_instructions(),
                         "subpersonality": self.prompts["subpersonality"],
                         "five_factor_model": self.prompts["five_factor_model"],
+                        "spiral_dynamics_theory": self.prompts["spiral_dynamics_theory"],
                     }
                 ),
             ]

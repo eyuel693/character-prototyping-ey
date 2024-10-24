@@ -401,7 +401,7 @@ class ChatbotUI:
                 st.toast("Please interact with Desi first!", icon="❌")
                 return
 
-            evaluated_params = st.session_state['chatbot'].evaluate_character()
+            evaluated_params = st.session_state['chatbot'].evaluate_character(theory=self.selected_psychological_theory)
             self.logger.info(f"Evaluated character parameters: {evaluated_params}")
 
             st.session_state['chatbot'].update_character_state(evaluated_params, text_prompt=self.text_prompt)
@@ -438,7 +438,6 @@ class ChatbotUI:
                 st.session_state['psi_theory_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
         elif self.selected_psychological_theory == 'Five Factor Model':
             for param in st.session_state['ffm_slider_params']:
-                print(evaluated_params)
                 st.session_state['ffm_slider_params'][param] = evaluated_params[param.lower().replace(" ", "_")]
         elif self.selected_psychological_theory == 'Spiral Dynamics':
             for param in st.session_state['spiral_dynamics_slider_params']:

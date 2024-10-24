@@ -222,26 +222,50 @@ class TextPrompt(ABC):
         else:
             raise ValueError("Failed to generate response or animations.")
 
-    def evaluate_character(self):
+    def evaluate_character(self, theory):
         """Evaluate the current character parameters based on the conversation"""
-        inferred_params = self.prompt6_chain.invoke(
-            {
-                "chat_log": self.get_by_session_id(self.session_id).messages,
-                "sliding_scale": self.prompts["sliding_scale"],
-                "psi_theory_parameters": str(self.character_state),
-                "ffm_theory_parameters": str(self.character_state),
-                "spiral_dynamics_theory": str(self.character_state),
-            }
-        )
+        inferred_params = None
+        if theory == "Dorners Psi Theory":
+            inferred_params = self.prompt6_chain.invoke(
+                {
+                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "sliding_scale": self.prompts["sliding_scale"],
+                    "psi_theory_parameters": str(self.character_state),
+                }
+            )
+        elif theory == "Five Factor Model":
+            inferred_params = self.prompt6_chain.invoke(
+                {
+                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "sliding_scale": self.prompts["sliding_scale"],
+                    "ffm_theory_parameters": str(self.character_state),
+                    "psi_theory_parameters": str(self.character_state),
+                }
+            )
+        elif theory == "Spiral Dynamics":
+            inferred_params = self.prompt6_chain.invoke(
+                {
+                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "sliding_scale": self.prompts["sliding_scale"],
+                    "spiral_dynamics_theory": str(self.character_state),
+                    "psi_theory_parameters": str(self.character_state),
+                }
+            )
 
         # Ensure the keys match the expected keys in the update_sliders method
-        psi_keys = ["valence_level", "arousal_level", "selection_threshold", "resolution_level", "goal_directedness",
-                    "securing_rate", "emotional_valence"]
+        psi_keys = ["emotional_valence", "arousal_level", "selection_threshold", "resolution_level",
+                    "goal_directedness", "securing_rate"]
         ffm_keys = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
         spiral_dynamics_keys = ["survival", "tribalistic", "egocentric", "absolutistic", "multiplistic", "relativistic",
                                 "systemic", "holistic"]
-        evaluated_params = {key: inferred_params.get(key, 4) for key in
-                            psi_keys + ffm_keys + spiral_dynamics_keys}  # Default to 4 if key not found
+
+        evaluated_params = {}
+        if theory == "Dorners Psi Theory":
+            evaluated_params = {key: inferred_params.get(key, 4) for key in psi_keys}
+        elif theory == "Five Factor Model":
+            evaluated_params = {key: inferred_params.get(key, 4) for key in ffm_keys}
+        elif theory == "Spiral Dynamics":
+            evaluated_params = {key: inferred_params.get(key, 4) for key in spiral_dynamics_keys}
 
         return evaluated_params
 
