@@ -11,6 +11,7 @@ from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from langchain_mistralai import ChatMistralAI
 from langchain_openai import ChatOpenAI
 from langsmith import traceable
+import streamlit as st
 
 
 class TextPrompt(ABC):
@@ -162,6 +163,7 @@ class TextPrompt(ABC):
 
         # Add user message to history
         self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
+        st.session_state["stored_chat_history"] = self.get_by_session_id(self.session_id).messages
 
         # Generate character response using prompt 2
         try:

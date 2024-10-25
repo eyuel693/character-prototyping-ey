@@ -97,7 +97,8 @@ class ChatbotUI:
             },
             'logs_filename': datetime.now().strftime("%d_%m_%Y_%H_%M"),  # Initialize logs_filename here
             'user_input': '',
-            'llm_selector': self.llm_options[0]
+            'llm_selector': self.llm_options[0],
+            'stored_chat_history': []
         })
 
     def configure_widgets(self):
@@ -301,8 +302,25 @@ class ChatbotUI:
 
     def handle_apply_button_click(self):
         """ Handle theory change"""
-        self.selected_psychological_theory = st.session_state['selected_psychological_theory']
-        self.handle_initialize_button_click(theory_change=True)
+        try:
+            # Retrieve stored chat history from session state
+            previous_chat_history = st.session_state.get("stored_chat_history", [])
+
+            # Apply the new theory by calling the initialization with theory change
+            self.selected_psychological_theory = st.session_state['selected_psychological_theory']
+            self.handle_initialize_button_click(theory_change=True)
+
+            # Restore the chat history back into text_prompt after theory change
+            for message in previous_chat_history:
+                self.text_prompt.get_by_session_id(self.text_prompt.session_id).add_message(message)
+
+            # Re-store the restored chat history in session state
+            st.session_state["stored_chat_history"] = previous_chat_history
+            st.toast("Theory changed successfully!", icon="✅")
+
+        except Exception as e:
+            self.logger.error(f"Failed to change theory: {e}")
+            st.toast("Failed to change theory!", icon="❌")
 
     def handle_initialize_button_click(self, theory_change=False):
         """Handle the Initialize button click event."""
@@ -349,7 +367,8 @@ class ChatbotUI:
             #                  st.session_state['slider_params'].items()}
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
-            st.toast("Chat is initialized!", icon="🤝")
+            if not theory_change:
+                st.toast("Chat is initialized!", icon="🤝")
 
         except Exception as e:
             self.logger.error(f"Initialization failed: {e}")
