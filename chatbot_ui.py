@@ -106,13 +106,16 @@ class ChatbotUI:
 
         with colu2:
             with st.form(key="spt"):
-                self.selected_psychological_theory = st.selectbox(
-                    'Select Psychological Theory',
-                    self.psychological_theories,
-                    key='selected_psychological_theory',
-                    disabled=False
-                )
-                st.form_submit_button('Apply', on_click=self.handle_apply_button_click)
+                column1, column2 = st.columns([5, 1])
+                with column1:
+                    self.selected_psychological_theory = st.selectbox(
+                        'Select Psychological Theory',
+                        self.psychological_theories,
+                        key='selected_psychological_theory',
+                        disabled=False
+                    )
+                with column2:
+                    st.form_submit_button('Apply', on_click=self.handle_apply_button_click)
         st.markdown(
             f"""
             <div style="text-align: center; font-size: 20px;">
