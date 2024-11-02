@@ -337,6 +337,21 @@ class ChatbotUI:
             self.prompts['subpersonality'] = self.prompts[
                 f"{selected_subpersonality.lower().replace(' ', '_')}_subpersonality"]
 
+            slider_params = None
+            if self.selected_psychological_theory == 'Dorners Psi Theory':
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                 st.session_state['psi_theory_slider_params'].items()}
+            elif self.selected_psychological_theory == 'Five Factor Model':
+                self.prompts['psych_theory'] = self.prompts['five_factor_model']
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                 st.session_state['ffm_slider_params'].items()}
+            elif self.selected_psychological_theory == 'Spiral Dynamics':
+                self.prompts['psych_theory'] = self.prompts['spiral_dynamics_theory']
+                slider_params = {param.lower().replace(" ", "_"): value for param, value in
+                                 st.session_state['spiral_dynamics_slider_params'].items()}
+            # slider_params = {param.lower().replace(" ", "_"): value for param, value in
+            #                  st.session_state['slider_params'].items()}
+
             # Instantiate each prompt with the same TextPrompt instance
             prompt1 = Prompt1(prompts=self.prompts, text_prompt=text_prompt)
             prompt2 = Prompt2(prompts=self.prompts, text_prompt=text_prompt)
@@ -351,20 +366,7 @@ class ChatbotUI:
             if not st.session_state['chatbot'].check_initialization():
                 raise RuntimeError("Some prompts or chains are not properly initialized.")
 
-            slider_params = None
-            if self.selected_psychological_theory == 'Dorners Psi Theory':
-                slider_params = {param.lower().replace(" ", "_"): value for param, value in
-                                    st.session_state['psi_theory_slider_params'].items()}
-            elif self.selected_psychological_theory == 'Five Factor Model':
-                self.prompts['psych_theory'] = self.prompts['five_factor_model']
-                slider_params = {param.lower().replace(" ", "_"): value for param, value in
-                                    st.session_state['ffm_slider_params'].items()}
-            elif self.selected_psychological_theory == 'Spiral Dynamics':
-                self.prompts['psych_theory'] = self.prompts['spiral_dynamics_theory']
-                slider_params = {param.lower().replace(" ", "_"): value for param, value in
-                                    st.session_state['spiral_dynamics_slider_params'].items()}
-            # slider_params = {param.lower().replace(" ", "_"): value for param, value in
-            #                  st.session_state['slider_params'].items()}
+
             st.session_state['chatbot'].update_character_state(slider_params, text_prompt=text_prompt)
             self.print_character_state()
             if not theory_change:
