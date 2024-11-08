@@ -306,9 +306,18 @@ class ChatbotUI:
             # Retrieve stored chat history from session state
             previous_chat_history = st.session_state.get("stored_chat_history", [])
 
+            # Add a special message to indicate the change in theory
+            theory_change_message = {
+                "role": "system",
+                "content": f"The psychological theory has been changed to {st.session_state['selected_psychological_theory']}. If you encounter factual questions that may be conflicting between the chat history and the current theory, please prioritize facts or behaviours in the current thoery."
+            }
+
             # Apply the new theory by calling the initialization with theory change
             self.selected_psychological_theory = st.session_state['selected_psychological_theory']
             self.handle_initialize_button_click(theory_change=True)
+
+            # Add the special message to the chat history
+            self.text_prompt.get_by_session_id(self.text_prompt.session_id).add_message(theory_change_message)
 
             # Restore the chat history back into text_prompt after theory change
             for message in previous_chat_history:
