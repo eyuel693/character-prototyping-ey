@@ -101,6 +101,56 @@ class ChatbotUI:
             'stored_chat_history': []
         })
 
+    def set_subpersonality_params(self, subpersonality):
+        if subpersonality == 'CGA':
+            st.session_state['psi_theory_slider_params'] = {
+                "Emotional valence": 6,
+                "Arousal level": 7,
+                "Selection threshold": 7,
+                "Resolution level": 2,
+                "Goal directedness": 2,
+                "Securing rate": 4
+            }
+            st.session_state['ffm_slider_params'] = {
+                "Openness": 6,
+                "Conscientiousness": 2,
+                "Extraversion": 4,
+                "Agreeableness": 2,
+                "Neuroticism": 6
+            }
+        elif subpersonality == 'CN':
+            st.session_state['psi_theory_slider_params'] = {
+                "Emotional valence": 4,
+                "Arousal level": 4,
+                "Selection threshold": 4,
+                "Resolution level": 4,
+                "Goal directedness": 4,
+                "Securing rate": 4
+            }
+            st.session_state['ffm_slider_params'] = {
+                "Openness": 6,
+                "Conscientiousness": 4,
+                "Extraversion": 4,
+                "Agreeableness": 4,
+                "Neuroticism": 6
+            }
+        elif subpersonality == 'SBL':
+            st.session_state['psi_theory_slider_params'] = {
+                "Emotional valence": 3,
+                "Arousal level": 4,
+                "Selection threshold": 6,
+                "Resolution level": 6,
+                "Goal directedness": 7,
+                "Securing rate": 3
+            }
+            st.session_state['ffm_slider_params'] = {
+                "Openness": 6,
+                "Conscientiousness": 7,
+                "Extraversion": 4,
+                "Agreeableness": 2,
+                "Neuroticism": 4
+            }
+
     def configure_widgets(self):
         """Setup LLM selector, parameter sliders, buttons, and text areas."""
         colu1, colu2, colu3 = st.columns([1, 3, 1])
@@ -137,14 +187,22 @@ class ChatbotUI:
 
         # Column 1: LLM selection and control buttons
         with col1:
+            selected_subpersonality = st.radio(
+                "Subpersonality",
+                options=["Custom", "CGA", "CN", "SBL"],
+                key='selected_subpersonality',
+                horizontal=True,
+                help="Select a subpersonality: CGA (Crazy Goth Artist), CN (Curious Nerd), SBL (Serious Business Lady)"
+            )
+
+            if selected_subpersonality != "None":
+                self.set_subpersonality_params(selected_subpersonality)
+
+            sliders_disabled = selected_subpersonality != "Custom"
+
             with st.form(key='llm_form'):
                 st.selectbox('Select LLM', self.llm_options, key='llm_selector',
                              disabled=st.session_state['initialized'] > 0)
-
-                st.selectbox('Select Subpersonality', self.subpersonality_options, key='subpersonality_selector',
-                             disabled=st.session_state['initialized'] > 0)
-
-                st.markdown("<hr>", unsafe_allow_html=True)
 
                 if self.selected_psychological_theory == 'Dorners Psi Theory':
                     slider_keys = list(st.session_state['psi_theory_slider_params'].keys())
@@ -153,7 +211,8 @@ class ChatbotUI:
                         for col, key in zip(cols, slider_keys[i:i + 2]):
                             with col:
                                 st.session_state['psi_theory_slider_params'][key] = st.slider(
-                                    key, 1, 7, st.session_state['psi_theory_slider_params'][key], format="%d")
+                                    key, 1, 7, st.session_state['psi_theory_slider_params'][key], format="%d",
+                                    disabled=sliders_disabled)
                 elif self.selected_psychological_theory == 'Five Factor Model':
                     slider_keys = list(st.session_state['ffm_slider_params'].keys())
                     for i in range(0, len(slider_keys), 2):
@@ -161,7 +220,8 @@ class ChatbotUI:
                         for col, key in zip(cols, slider_keys[i:i + 2]):  # Display two sliders per row
                             with col:
                                 st.session_state['ffm_slider_params'][key] = st.slider(
-                                    key, 1, 7, st.session_state['ffm_slider_params'][key], format="%d")
+                                    key, 1, 7, st.session_state['ffm_slider_params'][key], format="%d",
+                                    disabled=sliders_disabled)
 
                 elif self.selected_psychological_theory == 'Spiral Dynamics':
                     slider_keys = list(st.session_state['spiral_dynamics_slider_params'].keys())
@@ -170,7 +230,8 @@ class ChatbotUI:
                         for col, key in zip(cols, slider_keys[i:i + 2]):
                             with col:
                                 st.session_state['spiral_dynamics_slider_params'][key] = st.slider(
-                                    key, 1, 7, st.session_state['spiral_dynamics_slider_params'][key], format="%d")
+                                    key, 1, 7, st.session_state['spiral_dynamics_slider_params'][key], format="%d",
+                                    disabled=sliders_disabled)
 
                 st.form_submit_button("Initialize chat", on_click=self.handle_initialize_button_click,
                                       disabled=st.session_state['initialized'] > 0)
@@ -294,11 +355,11 @@ class ChatbotUI:
 
             left, middle, right = st.columns(3)
             left.button("Evaluate Character State", on_click=self.handle_evaluate_character_button_click,
-                      disabled=st.session_state['chatbot'] is None, use_container_width=True)
+                        disabled=st.session_state['chatbot'] is None, use_container_width=True)
             middle.button("Restart interface", on_click=self.handle_restart_button_click,
-                      disabled=st.session_state['chatbot'] is None, use_container_width=True)
+                          disabled=st.session_state['chatbot'] is None, use_container_width=True)
             right.button("Force Parameters", on_click=self.handle_force_parameters_button_click,
-                      disabled=st.session_state['chatbot'] is None, use_container_width=True)
+                         disabled=st.session_state['chatbot'] is None, use_container_width=True)
 
     def handle_apply_button_click(self):
         """ Handle theory change"""
@@ -342,9 +403,16 @@ class ChatbotUI:
             text_prompt = self.text_prompt
 
             # Set the selected subpersonality
-            selected_subpersonality = st.session_state['subpersonality_selector']
-            self.prompts['subpersonality'] = self.prompts[
-                f"{selected_subpersonality.lower().replace(' ', '_')}_subpersonality"]
+            selected_subpersonality = st.session_state['selected_subpersonality']
+            if selected_subpersonality == "Custom":
+                print("here")
+                self.prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
+            else:
+                self.prompts['subpersonality'] = self.prompts[
+                    f"{selected_subpersonality.lower().replace(' ', '_')}_subpersonality"]
+
+
+            # print(self.prompts['subpersonality'])
 
             slider_params = None
             if self.selected_psychological_theory == 'Dorners Psi Theory':
