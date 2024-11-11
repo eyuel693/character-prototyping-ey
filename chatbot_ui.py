@@ -404,9 +404,7 @@ class ChatbotUI:
 
             # Set the selected subpersonality
             selected_subpersonality = st.session_state['selected_subpersonality']
-            print(selected_subpersonality)
             if selected_subpersonality == "Custom":
-                print("here")
                 self.prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
             else:
                 self.prompts['subpersonality'] = self.prompts[
