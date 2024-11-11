@@ -404,6 +404,7 @@ class ChatbotUI:
 
             # Set the selected subpersonality
             selected_subpersonality = st.session_state['selected_subpersonality']
+            print(selected_subpersonality)
             if selected_subpersonality == "Custom":
                 print("here")
                 self.prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
@@ -411,8 +412,6 @@ class ChatbotUI:
                 self.prompts['subpersonality'] = self.prompts[
                     f"{selected_subpersonality.lower().replace(' ', '_')}_subpersonality"]
 
-
-            # print(self.prompts['subpersonality'])
 
             slider_params = None
             if self.selected_psychological_theory == 'Dorners Psi Theory':
