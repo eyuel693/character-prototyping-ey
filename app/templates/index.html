@@ -1,39 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-        <meta charset="UTF-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Chat Interface</title>
-		<link rel="stylesheet" href="../static/css/style.css" />
+		<link
+			rel="stylesheet"
+			href="{{ url_for('static', filename='css/style.css') }}"
+		/>
 	</head>
 	<body>
 		<div class="container">
 			<div class="sidebar">
 				<div class="chat-item">
-					<label for="llms">Select a LLM</label>
+					<label for="llms">Select a Subpersonality</label>
 					<div class="llms" id="llms">
 						<div>
 							<input type="radio" id="theory1" name="llms" value="theory1" />
-							<label for="theory1">Theory 1</label>
+							<label for="theory1">Custom</label>
 						</div>
 						<div>
 							<input type="radio" id="theory2" name="llms" value="theory2" />
-							<label for="theory2">Theory 2</label><br />
+							<label for="theory2">CGA</label><br />
 						</div>
 						<div>
 							<input type="radio" id="theory3" name="llms" value="theory3" />
-							<label for="theory3">Theory 3</label>
+							<label for="theory3">CN</label>
 						</div>
 						<div>
 							<input type="radio" id="theory4" name="llms" value="theory4" />
-							<label for="theory4">Theory 4</label>
+							<label for="theory4">SBL</label>
 						</div>
 					</div>
-					<label for="subpersonalities">Select Subpersonality</label>
+					<label for="subpersonalities">Select a LLM</label>
 					<select name="subpersonalities" id="subpersonalities">
-						<option value="theory1">Theory 1</option>
-						<option value="theory2">Theory 2</option>
-						<option value="theory3">Theory 3</option>
+						<option value="theory1">OpenAI gpt-4o</option>
+						<option value="theory2">OpenAI gpt-4-turbo</option>
+						<option value="theory3">OpenAI gpt-3.5-turbo</option>
 					</select>
 					<div class="slidecontainer">
 						<div class="slider-group">
