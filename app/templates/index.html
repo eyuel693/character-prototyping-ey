@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+        <meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Chat Interface</title>
+		<link rel="stylesheet" href="../static/css/style.css" />
+	</head>
+	<body>
+		<div class="container">
+			<div class="sidebar">
+				<div class="chat-item">
+					<label for="llms">Select a LLM</label>
+					<div class="llms" id="llms">
+						<div>
+							<input type="radio" id="theory1" name="llms" value="theory1" />
+							<label for="theory1">Theory 1</label>
+						</div>
+						<div>
+							<input type="radio" id="theory2" name="llms" value="theory2" />
+							<label for="theory2">Theory 2</label><br />
+						</div>
+						<div>
+							<input type="radio" id="theory3" name="llms" value="theory3" />
+							<label for="theory3">Theory 3</label>
+						</div>
+						<div>
+							<input type="radio" id="theory4" name="llms" value="theory4" />
+							<label for="theory4">Theory 4</label>
+						</div>
+					</div>
+					<label for="subpersonalities">Select Subpersonality</label>
+					<select name="subpersonalities" id="subpersonalities">
+						<option value="theory1">Theory 1</option>
+						<option value="theory2">Theory 2</option>
+						<option value="theory3">Theory 3</option>
+					</select>
+					<div class="slidecontainer">
+						<div class="slider-group">
+							<label for="slider1">Confidence</label>
+							<input
+								type="range"
+								min="1"
+								max="7"
+								value="3"
+								class="slider"
+								id="slider1"
+							/>
+						</div>
+						<div class="slider-group">
+							<label for="slider2">Tone</label>
+							<input
+								type="range"
+								min="1"
+								max="7"
+								value="3"
+								class="slider"
+								id="slider2"
+							/>
+						</div>
+						<div class="slider-group">
+							<label for="slider3">Creativity</label>
+							<input
+								type="range"
+								min="1"
+								max="7"
+								value="3"
+								class="slider"
+								id="slider3"
+							/>
+						</div>
+						<div class="slider-group">
+							<label for="slider4">Formality</label>
+							<input
+								type="range"
+								min="1"
+								max="7"
+								value="3"
+								class="slider"
+								id="slider4"
+							/>
+						</div>
+						<div class="slider-group">
+							<label for="slider5">Detail</label>
+							<input
+								type="range"
+								min="1"
+								max="7"
+								value="3"
+								class="slider"
+								id="slider5"
+							/>
+						</div>
+						<div class="slider-group">
+							<label for="slider6">Length</label>
+							<input
+								type="range"
+								min="1"
+								max="7"
+								value="3"
+								class="slider"
+								id="slider6"
+							/>
+						</div>
+					</div>
+					<button class="apply-button">Initialize</button>
+				</div>
+				<div class="chat-item1">
+					<h3>Updated Character Parameters</h3>
+					<table class="parameter-table">
+						<thead>
+							<tr>
+								<th>Parameter</th>
+								<th>Value</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Confidence</td>
+								<td>High</td>
+							</tr>
+							<tr>
+								<td>Tone</td>
+								<td>Friendly</td>
+							</tr>
+							<tr>
+								<td>Creativity</td>
+								<td>Moderate</td>
+							</tr>
+							<tr>
+								<td>Formality</td>
+								<td>Casual</td>
+							</tr>
+							<tr>
+								<td>Detail</td>
+								<td>High</td>
+							</tr>
+							<tr>
+								<td>Length</td>
+								<td>Medium</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="main-content">
+				<div class="search-bar">
+					<select name="theories" id="theories">
+						<option value="theory1">Theory 1</option>
+						<option value="theory2">Theory 2</option>
+						<option value="theory3">Theory 3</option>
+					</select>
+					<button class="apply-button">Apply</button>
+				</div>
+				<div class="chat-area" id="chatArea">
+					<div class="message sent">
+						Lorem Ipsum is simply dummy text of the
+					</div>
+					<div class="message received">
+						Lorem Ipsum is simply dummy text of the printing and typesetting
+						industry.
+					</div>
+					<div class="message received">
+						Lorem Ipsum is simply dummy text of the printing and typesetting
+						industry.
+					</div>
+					<div class="message sent">
+						Lorem Ipsum is simply dummy text of the printing and typesetting
+						industry.
+					</div>
+				</div>
+				<div class="input-area">
+					<button class="clear-button" onclick="clear()">Clear</button>
+					<input
+						type="text"
+						id="messageInput"
+						placeholder="Type your message here"
+					/>
+					<button class="send-button" onclick="sendMessage()">➤</button>
+				</div>
+			</div>
+			<div class="right-panel">
+				<div class="saved" id="saved">
+					<label for="logFileName">Logs File Name</label>
+					<input
+						type="text"
+						id="logFileName"
+						placeholder="Enter log file name"
+						style="width: 100%; margin-top: 5px; padding: 8px"
+					/>
+					<button class="apply-button" style="margin-top: 10px">Save</button>
+				</div>
+				<!-- Expressions Text Area -->
+				<div class="info" id="expressions">
+					<label for="expressionsText">Expressions</label>
+					<textarea
+						id="expressionsText"
+						rows="5"
+						style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+					></textarea>
+				</div>
+				<div class="info" id="rationale">
+					<label for="rationaleText">Rationale</label>
+					<textarea
+						id="rationaleText"
+						rows="8"
+						style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+					></textarea>
+				</div>
+				<div class="three-buttons" id="threeButtons">
+					<button onclick="clear()">Restart</button>
+					<button onclick="save()">Force</button>
+					<button onclick="info()">Evaluate</button>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			function sendMessage() {
+				const input = document.getElementById("messageInput");
+				const message = input.value.trim();
+				if (message) {
+					const chatArea = document.getElementById("chatArea");
+					const messageElement = document.createElement("div");
+					messageElement.className = "message sent";
+					messageElement.textContent = message;
+					chatArea.appendChild(messageElement);
+					input.value = "";
+					chatArea.scrollTop = chatArea.scrollHeight;
+				}
+			}
+
+			document
+				.getElementById("messageInput")
+				.addEventListener("keypress", function (e) {
+					if (e.key === "Enter") {
+						sendMessage();
+					}
+				});
+
+			function clear() {
+				const chatArea = document.getElementById("chatArea");
+				chatArea.innerHTML = "";
+			}
+
+			function save() {
+				alert("Save functionality is not implemented yet.");
+			}
+
+			function info() {
+				alert("Info functionality is not implemented yet.");
+			}
+		</script>
+	</body>
+</html>
