@@ -4,7 +4,7 @@ def create_app():
     app = Flask(__name__)
 
     @app.route('/')
-    def landing():
+    def index():
         llm_options = [
             'OpenAI gpt-4o', 'OpenAI gpt-4-turbo', 'OpenAI gpt-3.5-turbo',
             'Anthropic claude-3-haiku-20240307', 'Anthropic claude-3-5-sonnet-20240620',
