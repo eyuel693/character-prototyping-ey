@@ -17,6 +17,7 @@ html {
 	height: 100%;
 	background-color: #1a1a1a;
 	color: #fff;
+	overflow: hidden
 }
 
 .container {
@@ -51,6 +52,7 @@ html {
 .llms {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
+	margin-bottom: 10px;
 }
 
 .slidecontainer {
@@ -198,13 +200,14 @@ html {
 	width: 100%;
 	border-collapse: collapse;
 	color: #fff;
+	overflow: hidden
 }
 
 .parameter-table th,
 .parameter-table td {
 	padding: 10px;
 	border: 1px solid #4a4a4a;
-	text-align: left;
+	text-align: center;
 }
 
 .parameter-table th {
@@ -216,21 +219,21 @@ html {
 	background-color: #2a2a2a;
 }
 
-.info {
-	background-color: #1e1e1e;
-}
-
 .saved {
 	background-color: #1e1e1e;
 }
 
-.info textarea {
-	background-color: #3a3a3a;
+.right-panel textarea {
+	background-color: #1e1e1e;
 	color: #fff;
 	border: none;
-	border-radius: 5px;
+	border-radius: 10px;
 	padding: 10px;
 	overflow-y: auto;
+	margin-right: auto;
+	width: 100%;
+	box-sizing: border-box;
+	margin-bottom: 20px;
 }
 
 .saved input,
@@ -263,6 +266,56 @@ html {
 
 .sidebar,
 .right-panel {
-	-ms-overflow-style: none; /* IE and Edge */
-	scrollbar-width: none; /* Firefox */
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+
+/* For tablets and medium screens */
+@media (max-width: 1024px) {
+	.container {
+		flex-direction: column;
+	}
+
+	.sidebar,
+	.right-panel {
+		width: 100%;
+		padding: 10px;
+	}
+
+	.main-content {
+		padding: 10px;
+	}
+}
+
+/* For mobile screens */
+@media (max-width: 768px) {
+	.sidebar,
+	.right-panel {
+		width: 100%;
+	}
+
+	.three-buttons button {
+		padding: 8px;
+		font-size: 0.9em;
+	}
+
+	.apply-button,
+	.clear-button,
+	.send-button {
+		padding: 8px;
+		font-size: 0.9em;
+	}
+
+	.chat-area,
+	.chat-item1 {
+		max-height: 200px;
+	}
+
+	.search-bar select {
+		padding: 8px;
+	}
+
+	.container {
+		flex-direction: column;
+	}
 }
