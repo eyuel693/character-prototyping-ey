@@ -32,34 +32,38 @@
 							<label for="theory4">Serious Business Lady</label>
 						</div>
 					</div>
+					<hr />
 					<label for="subpersonalities">Select a LLM</label>
 					<select name="subpersonalities" id="subpersonalities">
 						<option value="theory1">OpenAI gpt-4o</option>
 						<option value="theory2">OpenAI gpt-4-turbo</option>
 						<option value="theory3">OpenAI gpt-3.5-turbo</option>
 					</select>
+					<hr />
 					<div class="slidecontainer">
 						<div class="slider-group">
 							<label for="slider1">Confidence</label>
 							<input
-								type="range"
-								min="1"
-								max="7"
-								value="3"
-								class="slider"
-								id="slider1"
+							type="range"
+							min="1"
+							max="7"
+							value="3"
+							class="slider"
+							id="slider1"
 							/>
+							<span class="slider-value" id="slider1-value"></span>
 						</div>
 						<div class="slider-group">
 							<label for="slider2">Tone</label>
 							<input
-								type="range"
-								min="1"
-								max="7"
-								value="3"
-								class="slider"
-								id="slider2"
+							type="range"
+							min="1"
+							max="7"
+							value="3"
+							class="slider"
+							id="slider2"
 							/>
+							<span class="slider-value" id="slider2-value"></span>
 						</div>
 						<div class="slider-group">
 							<label for="slider3">Creativity</label>
@@ -71,6 +75,7 @@
 								class="slider"
 								id="slider3"
 							/>
+							<span class="slider-value" id="slider3-value"></span>
 						</div>
 						<div class="slider-group">
 							<label for="slider4">Formality</label>
@@ -82,17 +87,19 @@
 								class="slider"
 								id="slider4"
 							/>
+							<span class="slider-value" id="slider4-value"></span>
 						</div>
 						<div class="slider-group">
 							<label for="slider5">Detail</label>
 							<input
-								type="range"
-								min="1"
-								max="7"
-								value="3"
-								class="slider"
-								id="slider5"
+							type="range"
+							min="1"
+							max="7"
+							value="3"
+							class="slider"
+							id="slider5"
 							/>
+							<span class="slider-value" id="slider5-value"></span>
 						</div>
 						<div class="slider-group">
 							<label for="slider6">Length</label>
@@ -104,9 +111,10 @@
 								class="slider"
 								id="slider6"
 							/>
+							<span class="slider-value" id="slider6-value"></span>
 						</div>
 					</div>
-					<button class="apply-button">Initialize</button>
+					<button class="initialize-button">Initialize Chat</button>
 				</div>
 				<div class="chat-item1">
 					<h3>Updated Character Parameters</h3>
@@ -147,6 +155,7 @@
 				</div>
 			</div>
 			<div class="main-content">
+				<label for="theories">Select a Theory</label>
 				<div class="search-bar">
 					<select name="theories" id="theories">
 						<option value="theory1">Theory 1</option>
@@ -173,81 +182,67 @@
 					</div>
 				</div>
 				<div class="input-area">
-					<button class="clear-button" onclick="clear()">Clear</button>
-					<input
-						type="text"
+					<textarea
 						id="messageInput"
 						placeholder="Type your message here"
-					/>
+						rows="2"
+						style="width: 100%; padding: 8px"
+					></textarea>
 					<button class="send-button" onclick="sendMessage()">➤</button>
 				</div>
 			</div>
 			<div class="right-panel">
-				<div class="saved" id="saved">
-					<label for="logFileName">Logs File Name</label>
-					<input
-						type="text"
-						id="logFileName"
-						placeholder="Enter log file name"
-						style="width: 100%; margin-top: 5px; padding: 8px"
-					/>
-					<button class="apply-button" style="margin-top: 10px">Save</button>
-				</div>
+				<label for="logFileName">Save Logs</label>
+				<input
+					type="text"
+					class="log-file-name"
+					id="logFileName"
+					placeholder="Enter log file name"
+					rows="2"
+					style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+				/>
+				<script>
+					const now = new Date();
+					const formattedDate = `${now.getFullYear()}_${String(
+						now.getMonth() + 1
+					).padStart(2, "0")}_${String(now.getDate()).padStart(
+						2,
+						"0"
+					)}_${String(now.getHours()).padStart(2, "0")}_${String(
+						now.getMinutes()
+					).padStart(2, "0")}`;
+					document.getElementById("logFileName").value = formattedDate;
+				</script>
+				<button class="save-button">Save</button>
+				<br />
 				<label for="expressionsText">Expressions</label>
 				<textarea
+					disabled
+					class="expressions-text"
 					id="expressionsText"
 					rows="5"
 					style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
 				></textarea>
 				<label for="rationaleText">Rationale</label>
 				<textarea
+					disabled
+					class="expressions-text"
 					id="rationaleText"
 					rows="8"
 					style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
 				></textarea>
 				<div class="three-buttons" id="threeButtons">
-					<button onclick="clear()">Restart</button>
-					<button onclick="save()">Force</button>
-					<button onclick="info()">Evaluate</button>
+					<button id="restart-button" onclick="clear()">
+						Restart Interface
+					</button>
+					<button id="force-button" onclick="save()">Force Parameters</button>
+					<button id="evaluate-button" onclick="info()">
+						Evaluate Characteristics
+					</button>
 				</div>
 			</div>
 		</div>
 
-		<script>
-			function sendMessage() {
-				const input = document.getElementById("messageInput");
-				const message = input.value.trim();
-				if (message) {
-					const chatArea = document.getElementById("chatArea");
-					const messageElement = document.createElement("div");
-					messageElement.className = "message sent";
-					messageElement.textContent = message;
-					chatArea.appendChild(messageElement);
-					input.value = "";
-					chatArea.scrollTop = chatArea.scrollHeight;
-				}
-			}
-
-			document
-				.getElementById("messageInput")
-				.addEventListener("keypress", function (e) {
-					if (e.key === "Enter") {
-						sendMessage();
-					}
-				});
-
-			function clear() {
-				const chatArea = document.getElementById("chatArea");
-				chatArea.innerHTML = "";
-			}
-
-			function save() {
-				alert("Save functionality is not implemented yet.");
-			}
-
-			function info() {
-				alert("Info functionality is not implemented yet.");
-			}
-		</script>
+		<script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
 	</body>
 </html>
