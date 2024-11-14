@@ -14,4 +14,8 @@ def create_app():
         ]
         return render_template('index.html', llm_options=llm_options)
 
+    @app.route('/initialize', methods=['POST'])
+    def initialize():
+        return "Chat initialized"
+
     return app
