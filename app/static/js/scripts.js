@@ -1,3 +1,7 @@
+const llmsContainer = document.getElementById("llms");
+const sliders = document.querySelector(".slidecontainer");
+let selectedTheory = document.getElementById("theories").value;
+
 function sendMessage() {
   const input = document.getElementById("messageInput");
   const message = input.value.trim();
@@ -20,11 +24,14 @@ document
     }
   });
 
-const llmsContainer = document.getElementById("llms");
-const sliders = document.querySelector(".slidecontainer");
-
 // Initialize sliders for the default value ('Custom') when the page loads
 initializeSlidersWithDefaultValues();
+
+// Event listener for select theories
+document.getElementById("theories").addEventListener("change", function () {
+  selectedTheory = this.value;
+  initializeSlidersWithDefaultValues();
+});
 
 // Event listener for the radio buttons
 llmsContainer.addEventListener("change", function (event) {
@@ -35,12 +42,10 @@ llmsContainer.addEventListener("change", function (event) {
 
   if (subpersonalityShortRep) {
     fetchParams(subpersonalityShortRep);
-    sliders.style.pointerEvents = "none";
-    sliders.style.color = "#646669";
+    sliders.classList.add("disabled-slider");
   } else {
     initializeSlidersWithDefaultValues();
-    sliders.style.pointerEvents = "auto";
-    sliders.style.color = "";
+    sliders.classList.remove("disabled-slider");
   }
 });
 
@@ -73,15 +78,38 @@ function fetchParams(subpersonalityShortRep) {
 // Initializes sliders to default values if custom subpersonality is selected
 function initializeSlidersWithDefaultValues() {
   const defaultPsiTheory = {
-    "Arousal level": 1,
-    "Emotional valence": 1,
-    "Goal directedness": 1,
-    "Resolution level": 1,
-    "Securing rate": 1,
-    "Selection threshold": 1,
+    "Arousal level": 4,
+    "Emotional valence": 4,
+    "Goal directedness": 4,
+    "Resolution level": 4,
+    "Securing rate": 4,
+    "Selection threshold": 4,
+  };
+  const defaultFfm = {
+    Agreeableness: 4,
+    Conscientiousness: 4,
+    Extraversion: 4,
+    Neuroticism: 4,
+    Openness: 4,
+  };
+  const defaultSpiralDynamics = {
+    Absolutistic: 4,
+    Egocentric: 4,
+    Holistic: 4,
+    Multiplistic: 4,
+    Relativistic: 4,
+    Survival: 4,
+    Systemic: 4,
+    Tribalistic: 4,
   };
 
-  createSliders(sliders, defaultPsiTheory);
+  if (selectedTheory === "Dorners Psi Theory") {
+    createSliders(sliders, defaultPsiTheory);
+  } else if (selectedTheory === "Five Factor Model") {
+    createSliders(sliders, defaultFfm);
+  } else if (selectedTheory === "Spiral Dynamics") {
+    createSliders(sliders, defaultSpiralDynamics);
+  }
 }
 
 // creates the sliders and appends them to the container
@@ -122,6 +150,7 @@ function createSliders(container, params) {
       // Calculate position based on slider value
       const percent = ((value - min) / (max - min)) * 100;
       valueDisplay.style.left = `calc(${percent}% - 10px)`; // Adjust -10px to center above the thumb
+      valueDisplay.style.top = "35px";
 
       // Update color based on slider thumb
       valueDisplay.style.color = "white"; // Change to the same color as the slider if needed
@@ -131,14 +160,11 @@ function createSliders(container, params) {
 
 //Updates slider values based on data received from the backend
 function updateSliders(data) {
-  createSliders(sliders, data.psi_theory_slider_params);
-  document.querySelectorAll("input[type='range']").forEach((slider) => {
-    slider.style.setProperty("appearance", "none");
-    slider.style.setProperty("webkit-appearance", "none");
-    slider.style.setProperty("moz-appearance", "none");
-    slider.style.setProperty("ms-appearance", "none");
-    slider.style.background = "#363942";
-    slider.style.borderRadius = "5px";
-    slider.style.outline = "none";
-  });
+  if (selectedTheory === "Dorners Psi Theory") {
+    createSliders(sliders, data.psi_theory_slider_params);
+  } else if (selectedTheory === "Five Factor Model") {
+    createSliders(sliders, data.ffm_slider_params);
+  } else if (selectedTheory === "Spiral Dynamics") {
+    createSliders(sliders, data.spiral_dynamics_slider_params);
+  }
 }

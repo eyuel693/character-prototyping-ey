@@ -96,14 +96,10 @@
         <label for="theories">Select a Theory</label>
         <div class="search-bar">
           <select name="theories" id="theories">
-            <option value="" disabled selected>
-              Select Psychological Theory
-            </option>
             {% for theory in psychological_theories %}
             <option value="{{ theory }}">{{ theory }}</option>
             {% endfor %}
           </select>
-          <button class="apply-button">Apply</button>
         </div>
         <div class="chat-area" id="chatArea">
           <div class="message sent">

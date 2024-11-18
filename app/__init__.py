@@ -20,6 +20,16 @@ def create_app():
                 "Extraversion": 4,
                 "Agreeableness": 2,
                 "Neuroticism": 6
+            },      
+            'spiral_dynamics_slider_params': {
+                "Survival": 4,
+                "Tribalistic": 4,
+                "Egocentric": 4,
+                "Absolutistic": 4,
+                "Multiplistic": 4,
+                "Relativistic": 4,
+                "Systemic": 4,
+                "Holistic": 4
             }
         },
         'CN': {
@@ -37,6 +47,16 @@ def create_app():
                 "Extraversion": 4,
                 "Agreeableness": 4,
                 "Neuroticism": 6
+            },            
+            'spiral_dynamics_slider_params': {
+                "Survival": 4,
+                "Tribalistic": 4,
+                "Egocentric": 4,
+                "Absolutistic": 4,
+                "Multiplistic": 4,
+                "Relativistic": 4,
+                "Systemic": 4,
+                "Holistic": 4
             }
         },
         'SBL': {
@@ -54,6 +74,16 @@ def create_app():
                 "Extraversion": 4,
                 "Agreeableness": 2,
                 "Neuroticism": 4
+            },            
+            'spiral_dynamics_slider_params': {
+                "Survival": 4,
+                "Tribalistic": 4,
+                "Egocentric": 4,
+                "Absolutistic": 4,
+                "Multiplistic": 4,
+                "Relativistic": 4,
+                "Systemic": 4,
+                "Holistic": 4
             }
         }
     }
