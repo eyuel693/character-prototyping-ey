@@ -16,7 +16,13 @@
           <label for="llms">Select a Subpersonality</label>
           <div class="llms" id="llms">
             <div>
-              <input type="radio" id="theory1" name="llms" value="theory1" />
+              <input
+                type="radio"
+                id="theory1"
+                name="llms"
+                value="theory1"
+                checked
+              />
               <label for="theory1">Custom</label>
             </div>
             {% for personality in subpersonality_options %}
@@ -44,78 +50,7 @@
 
           <hr />
           <div class="slidecontainer">
-            <div class="slider-group">
-              <label for="slider1">Confidence</label>
-              <input
-                type="range"
-                min="1"
-                max="7"
-                value="3"
-                class="slider"
-                id="slider1"
-              />
-              <span class="slider-value" id="slider1-value"></span>
-            </div>
-            <div class="slider-group">
-              <label for="slider2">Tone</label>
-              <input
-                type="range"
-                min="1"
-                max="7"
-                value="3"
-                class="slider"
-                id="slider2"
-              />
-              <span class="slider-value" id="slider2-value"></span>
-            </div>
-            <div class="slider-group">
-              <label for="slider3">Creativity</label>
-              <input
-                type="range"
-                min="1"
-                max="7"
-                value="3"
-                class="slider"
-                id="slider3"
-              />
-              <span class="slider-value" id="slider3-value"></span>
-            </div>
-            <div class="slider-group">
-              <label for="slider4">Formality</label>
-              <input
-                type="range"
-                min="1"
-                max="7"
-                value="3"
-                class="slider"
-                id="slider4"
-              />
-              <span class="slider-value" id="slider4-value"></span>
-            </div>
-            <div class="slider-group">
-              <label for="slider5">Detail</label>
-              <input
-                type="range"
-                min="1"
-                max="7"
-                value="3"
-                class="slider"
-                id="slider5"
-              />
-              <span class="slider-value" id="slider5-value"></span>
-            </div>
-            <div class="slider-group">
-              <label for="slider6">Length</label>
-              <input
-                type="range"
-                min="1"
-                max="7"
-                value="3"
-                class="slider"
-                id="slider6"
-              />
-              <span class="slider-value" id="slider6-value"></span>
-            </div>
+            <!--Slider values will be displayed here dynamically based on chocie !-->
           </div>
           <button class="initialize-button">Initialize Chat</button>
         </div>

@@ -1,7 +1,63 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
 
 def create_app():
     app = Flask(__name__)
+
+    # Dictionary to store initial slider values for each subpersonality
+    subpersonality_params = {
+        'CGA': {
+            'psi_theory_slider_params': {
+                "Emotional valence": 6,
+                "Arousal level": 7,
+                "Selection threshold": 7,
+                "Resolution level": 2,
+                "Goal directedness": 2,
+                "Securing rate": 4
+            },
+            'ffm_slider_params': {
+                "Openness": 6,
+                "Conscientiousness": 2,
+                "Extraversion": 4,
+                "Agreeableness": 2,
+                "Neuroticism": 6
+            }
+        },
+        'CN': {
+            'psi_theory_slider_params': {
+                "Emotional valence": 4,
+                "Arousal level": 4,
+                "Selection threshold": 4,
+                "Resolution level": 4,
+                "Goal directedness": 4,
+                "Securing rate": 4
+            },
+            'ffm_slider_params': {
+                "Openness": 6,
+                "Conscientiousness": 4,
+                "Extraversion": 4,
+                "Agreeableness": 4,
+                "Neuroticism": 6
+            }
+        },
+        'SBL': {
+            'psi_theory_slider_params': {
+                "Emotional valence": 3,
+                "Arousal level": 4,
+                "Selection threshold": 6,
+                "Resolution level": 6,
+                "Goal directedness": 7,
+                "Securing rate": 3
+            },
+            'ffm_slider_params': {
+                "Openness": 6,
+                "Conscientiousness": 7,
+                "Extraversion": 4,
+                "Agreeableness": 2,
+                "Neuroticism": 4
+            }
+        }
+    }
+ 
 
     @app.route('/')
     def index():
@@ -15,11 +71,17 @@ def create_app():
             'Llama3.1 Meta-Llama-3.1-70B-Instruct', 'Llama3.1 Meta-Llama-3.1-405B-Instruct'
         ]
         subpersonality_options = ['Crazy goth artist', 'Curious nerd', 'Serious business lady']
-        
+
         return render_template('index.html', psychological_theories=psychological_theories, subpersonality_options=subpersonality_options, llm_options=llm_options)
 
     @app.route('/initialize', methods=['POST'])
     def initialize():
         return "Chat initialized"
+
+    @app.route('/get_params', methods=['POST'])
+    def get_params():
+        subpersonality = request.json.get('subpersonality')
+        params = subpersonality_params.get(subpersonality, {})
+        return jsonify(params)
 
     return app
