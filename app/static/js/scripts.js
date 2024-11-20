@@ -1,6 +1,7 @@
 const llmsContainer = document.getElementById("llms");
 const sliders = document.querySelector(".slidecontainer");
 let selectedTheory = document.getElementById("theories").value;
+let selectedSubpersonality = "";
 
 function sendMessage() {
   const input = document.getElementById("messageInput");
@@ -27,12 +28,6 @@ document
 // Initialize sliders for the default value ('Custom') when the page loads
 initializeSlidersWithDefaultValues();
 
-// Event listener for select theories
-document.getElementById("theories").addEventListener("change", function () {
-  selectedTheory = this.value;
-  initializeSlidersWithDefaultValues();
-});
-
 // Event listener for the radio buttons
 llmsContainer.addEventListener("change", function (event) {
   selectedSubpersonality = event.target.value;
@@ -47,6 +42,23 @@ llmsContainer.addEventListener("change", function (event) {
     initializeSlidersWithDefaultValues();
     sliders.classList.remove("disabled-slider");
   }
+});
+
+// Event listener for select theories
+document.getElementById("theories").addEventListener("change", function () {
+  selectedTheory = this.value;
+  if (selectedSubpersonality) {
+    const subpersonalityShortRep = getSubpersonalityShortRep(
+      selectedSubpersonality
+    );
+
+    if (subpersonalityShortRep) {
+      fetchParams(subpersonalityShortRep);
+      return;
+    }
+  }
+
+  initializeSlidersWithDefaultValues();
 });
 
 //Sets the subpersonality in the form the backend expects
