@@ -478,4 +478,4 @@ html {
 .right-panel .expressions-text {
   flex-grow: 1; /* Allows these elements to fill available space */
   overflow-y: auto; /* Adds scroll if content overflows */
-}z
+}
