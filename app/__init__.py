@@ -155,4 +155,10 @@ def create_app():
     def initialize():
         return "Chat initialized"
 
+    @app.route('/get_params', methods=['POST'])
+    def get_params():
+        subpersonality = request.json.get('subpersonality')
+        params = subpersonality_params.get(subpersonality, {})
+        return jsonify(params)
+
     return app
