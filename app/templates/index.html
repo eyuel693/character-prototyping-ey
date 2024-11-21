@@ -13,40 +13,28 @@
     <div class="container">
       <div class="sidebar">
         <div class="chat-item">
-          <label for="llms">Select a Subpersonality</label>
-          <div class="llms" id="llms">
-            <div>
-              <input
-                type="radio"
-                id="theory1"
-                name="llms"
-                value="theory1"
-                checked
-              />
-              <label for="theory1">Custom</label>
+            <label for="subpersonalities">Select a Subpersonality</label>
+            <div class="subpersonalities" id="subpersonalities">
+                <div>
+                    <input type="radio" id="theory1" name="subpersonalities" value="theory1" checked/>
+                    <label for="theory1">Custom</label>
+                </div>
+                {% for personality in subpersonality_options %}
+                <div>
+                    <input type="radio" id="personality_{{ loop.index }}" name="subpersonalities"
+                           value="{{ personality }}"/>
+                    <label for="personality_{{ loop.index }}">{{ personality }}</label><br/>
+                </div>
+                {% endfor %}
             </div>
-            {% for personality in subpersonality_options %}
-            <div>
-              <input
-                type="radio"
-                id="personality_{{ loop.index }}"
-                name="llms"
-                value="{{ personality }}"
-              />
-              <label for="personality_{{ loop.index }}">{{ personality }}</label
-              ><br />
-            </div>
-            {% endfor %}
-          </div>
 
-          <hr />
-          <label for="subpersonalities">Select a LLM</label>
-          <select name="subpersonalities" id="subpersonalities">
-<!--            <option value="" disabled selected>Select LLM</option>-->
-            {% for llm in llm_options %}
-            <option value="{{ llm }}">{{ llm }}</option>
-            {% endfor %}
-          </select>
+            <hr/>
+            <label for="llms">Select a LLM</label>
+            <select name="llms" id="llms" required>
+                {% for llm in llm_options %}
+                <option value="{{ llm }}">{{ llm }}</option>
+                {% endfor %}
+            </select>
 
           <hr />
           <div class="slidecontainer">
