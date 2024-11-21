@@ -132,7 +132,6 @@ function createSliders(container, params) {
     for (const [label, value] of Object.entries(params)) {
         const sliderId = label.toLowerCase().replace(/\s+/g, "-");
 
-
         container.innerHTML += `
       <div class="slider-group">
         <label for="${sliderId}">${label}</label>
@@ -180,4 +179,86 @@ function updateSliders(data) {
     } else if (selectedTheory === "Spiral Dynamics") {
         createSliders(sliders, data.spiral_dynamics_slider_params);
     }
+}
+
+// send data to initialize chat when the initialize button is clicked
+document.querySelector('.initialize-button').addEventListener('click', function () {
+    const spinner = document.getElementById('spinner');
+    const characterParams = document.getElementById('characterParams');
+    const characterParamsBody = document.getElementById('characterParamsBody');
+
+    // Show spinner and hide character params
+    spinner.style.display = 'inline-block';
+    characterParams.style.display = 'none';
+
+    const selectedTheory = document.getElementById('theories').value;
+    const selectedSubpersonality = document.querySelector('input[name="llms"]:checked').value;
+    const selectedLLM = document.getElementById('subpersonalities').value;
+
+    const sliders = document.querySelectorAll('.slider');
+    const sliderValues = {};
+    sliders.forEach(slider => {
+        sliderValues[slider.previousElementSibling.textContent] = slider.value;
+    });
+
+    const data = {
+        theory: selectedTheory,
+        subpersonality: selectedSubpersonality,
+        llm: selectedLLM,
+        sliders: sliderValues
+    };
+
+    fetch('/initialize', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                console.log('Chat initialized successfully:', data.character_state);
+
+                // Populate character parameters
+                characterParamsBody.innerHTML = '';
+                for (const [param, value] of Object.entries(data.character_state)) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${param}</td><td>${value}</td>`;
+                    characterParamsBody.appendChild(row);
+                }
+
+                // Show character params and success toast
+                characterParams.style.display = 'block';
+                showToast('Chat initialized successfully!', 'success');
+            } else {
+                console.error('Failed to initialize chat');
+                showToast('Failed to initialize chat', 'failure');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Error initializing chat', 'failure');
+        })
+        .finally(() => {
+            // Hide spinner
+            spinner.style.display = 'none';
+        });
+});
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    if (type === 'success') {
+        toast.classList.add('success');
+    } else if (type === 'failure') {
+        toast.classList.add('failure');
+    }
+    document.body.appendChild(toast);
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+        document.body.removeChild(toast);
+    }, 3000);
 }

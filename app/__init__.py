@@ -4,9 +4,23 @@ import os
 from dotenv import load_dotenv
 from flask_executor import Executor
 
+from app.chatbot.prompts.prompt1 import Prompt1
+from app.chatbot.prompts.prompt2 import Prompt2
+from app.chatbot.prompts.prompt3 import Prompt3
+from app.chatbot.prompts.prompt6 import Prompt6
+from app.chatbot.prompts.text_prompt import TextPrompt
+from app.chatbot.utils import setup_logging
+
 load_dotenv()
+setup_logging()
+
 download_status = {'complete': False}
 
+credential_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
+drive_manager = DriveManager(service_account_file=credential_file,
+                             scopes=['https://www.googleapis.com/auth/drive'])
+prompts = drive_manager.load_prompts()
+text_prompt = TextPrompt(prompts=prompts)
 
 def create_app():
     app = Flask(__name__)
@@ -137,9 +151,6 @@ def create_app():
         return render_template('download_prompts.html')
 
     def download_prompts_task():
-        credential_file = os.getenv('GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH')
-        drive_manager = DriveManager(service_account_file=credential_file,
-                                     scopes=['https://www.googleapis.com/auth/drive'])
         drive_manager.download_folder_by_name('Character_prompts', 'Character_prompts')
 
         # Set the global variable to indicate the download is complete
@@ -153,7 +164,47 @@ def create_app():
 
     @app.route('/initialize', methods=['POST'])
     def initialize():
-        return "Chat initialized"
+        try:
+            data = request.get_json()
+            theory = data.get('theory')
+            if theory == 'Five Factor Model':
+                prompts['psych_theory'] = prompts['five_factor_model']
+            elif theory == 'Spiral Dynamics':
+                prompts['psych_theory'] = prompts['spiral_dynamics_theory']
+
+            subpersonality = data.get('subpersonality')
+            llm_model = data.get('llm')
+            slider_params = data.get('sliders')
+            if subpersonality == "custom":
+                prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
+            else:
+                # Get the first letter of each word in subpersonality and concatenate them
+                subpersonality_short = ''.join(word[0] for word in subpersonality.split())
+                prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
+
+            # Instantiate each prompt with the same TextPrompt instance
+            prompt1 = Prompt1(prompts=prompts, text_prompt=text_prompt)
+            prompt2 = Prompt2(prompts=prompts, text_prompt=text_prompt)
+            prompt3 = Prompt3(prompts=prompts, text_prompt=text_prompt)
+            prompt6 = Prompt6(prompts=prompts, text_prompt=text_prompt)
+
+            text_prompt.initialize_llm(*llm_model.split())
+            text_prompt.initialize_llm_chains(text_prompt=text_prompt)
+
+            if not text_prompt.check_initialization():
+                raise RuntimeError("Some prompts or chains are not properly initialized.")
+
+            text_prompt.update_character_state(slider_params, text_prompt=text_prompt)
+
+            return jsonify(
+                {
+                    'status': 'success',
+                    'character_state': text_prompt.character_state,
+                }
+            )
+        except Exception as e:
+            print(f"Initialization failed: {e}")
+            return jsonify({'status': 'error'})
 
     @app.route('/get_params', methods=['POST'])
     def get_params():

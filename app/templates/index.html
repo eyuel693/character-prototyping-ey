@@ -20,7 +20,7 @@
                             type="radio"
                             id="theory1"
                             name="llms"
-                            value="theory1"
+                            value="custom"
                             checked
                     />
                     <label for="theory1">Custom</label>
@@ -51,9 +51,14 @@
             <div class="slidecontainer">
                 <!--Slider values will be displayed here dynamically based on chocie !-->
             </div>
-            <button class="initialize-button">Initialize Chat</button>
+            <div style="display: flex">
+                <button class="initialize-button">
+                    <div class="spinner" id="spinner" style="display: none;"></div>
+                    Initialize Chat
+                </button>
+            </div>
         </div>
-        <div class="chat-item1">
+        <div class="chat-item1" id="characterParams" style="display: none;">
             <h3>Updated Character Parameters</h3>
             <table class="parameter-table">
                 <thead>
@@ -62,31 +67,8 @@
                     <th>Value</th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr>
-                    <td>Confidence</td>
-                    <td>High</td>
-                </tr>
-                <tr>
-                    <td>Tone</td>
-                    <td>Friendly</td>
-                </tr>
-                <tr>
-                    <td>Creativity</td>
-                    <td>Moderate</td>
-                </tr>
-                <tr>
-                    <td>Formality</td>
-                    <td>Casual</td>
-                </tr>
-                <tr>
-                    <td>Detail</td>
-                    <td>High</td>
-                </tr>
-                <tr>
-                    <td>Length</td>
-                    <td>Medium</td>
-                </tr>
+                <tbody id="characterParamsBody">
+                <!-- Character parameters will be populated here -->
                 </tbody>
             </table>
         </div>
