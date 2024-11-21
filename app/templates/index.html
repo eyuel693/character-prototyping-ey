@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Chat Interface</title>
     <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
+            rel="stylesheet"
+            href="{{ url_for('static', filename='css/style.css') }}"
     />
-  </head>
-  <body>
-    <div class="container">
-      <div class="sidebar">
+</head>
+<body>
+<div class="container">
+    <div class="sidebar">
         <div class="chat-item">
             <label for="subpersonalities">Select a Subpersonality</label>
             <div class="subpersonalities" id="subpersonalities">
@@ -36,139 +36,139 @@
                 {% endfor %}
             </select>
 
-          <hr />
-          <div class="slidecontainer">
-            <!--Slider values will be displayed here dynamically based on chocie !-->
-          </div>
-          <button class="initialize-button">Initialize Chat</button>
+            <hr/>
+            <div class="slidecontainer">
+                <!--Slider values will be displayed here dynamically based on chocie !-->
+            </div>
+            <button class="initialize-button">Initialize Chat</button>
         </div>
         <div class="chat-item1">
-          <h3>Updated Character Parameters</h3>
-          <table class="parameter-table">
-            <thead>
-              <tr>
-                <th>Parameter</th>
-                <th>Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Confidence</td>
-                <td>High</td>
-              </tr>
-              <tr>
-                <td>Tone</td>
-                <td>Friendly</td>
-              </tr>
-              <tr>
-                <td>Creativity</td>
-                <td>Moderate</td>
-              </tr>
-              <tr>
-                <td>Formality</td>
-                <td>Casual</td>
-              </tr>
-              <tr>
-                <td>Detail</td>
-                <td>High</td>
-              </tr>
-              <tr>
-                <td>Length</td>
-                <td>Medium</td>
-              </tr>
-            </tbody>
-          </table>
+            <h3>Updated Character Parameters</h3>
+            <table class="parameter-table">
+                <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Confidence</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td>Tone</td>
+                    <td>Friendly</td>
+                </tr>
+                <tr>
+                    <td>Creativity</td>
+                    <td>Moderate</td>
+                </tr>
+                <tr>
+                    <td>Formality</td>
+                    <td>Casual</td>
+                </tr>
+                <tr>
+                    <td>Detail</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td>Length</td>
+                    <td>Medium</td>
+                </tr>
+                </tbody>
+            </table>
         </div>
-      </div>
-      <div class="main-content">
+    </div>
+    <div class="main-content">
         <label for="theories">Select a Theory</label>
         <div class="search-bar">
-          <select name="theories" id="theories">
-            {% for theory in psychological_theories %}
-            <option value="{{ theory }}">{{ theory }}</option>
-            {% endfor %}
-          </select>
-          <button class="apply-button">Apply</button>
+            <select name="theories" id="theories">
+                {% for theory in psychological_theories %}
+                <option value="{{ theory }}">{{ theory }}</option>
+                {% endfor %}
+            </select>
+            <button class="apply-button">Apply</button>
         </div>
         <div class="chat-area" id="chatArea">
-          <div class="message sent">
-            Lorem Ipsum is simply dummy text of the
-          </div>
-          <div class="message received">
-            Lorem Ipsum is simply dummy text of the printing and typesetting
-            industry.
-          </div>
-          <div class="message received">
-            Lorem Ipsum is simply dummy text of the printing and typesetting
-            industry.
-          </div>
-          <div class="message sent">
-            Lorem Ipsum is simply dummy text of the printing and typesetting
-            industry.
-          </div>
+            <div class="message sent">
+                Lorem Ipsum is simply dummy text of the
+            </div>
+            <div class="message received">
+                Lorem Ipsum is simply dummy text of the printing and typesetting
+                industry.
+            </div>
+            <div class="message received">
+                Lorem Ipsum is simply dummy text of the printing and typesetting
+                industry.
+            </div>
+            <div class="message sent">
+                Lorem Ipsum is simply dummy text of the printing and typesetting
+                industry.
+            </div>
         </div>
         <div class="input-area">
           <textarea
-            id="messageInput"
-            placeholder="Type your message here"
-            rows="2"
-            style="width: 100%; padding: 8px"
+                  id="messageInput"
+                  placeholder="Type your message here"
+                  rows="2"
+                  style="width: 100%; padding: 8px"
           ></textarea>
-          <button class="send-button" onclick="sendMessage()">➤</button>
+            <button class="send-button" onclick="sendMessage()">➤</button>
         </div>
-      </div>
-      <div class="right-panel">
+    </div>
+    <div class="right-panel">
         <label for="logFileName">Save Logs</label>
         <input
-          type="text"
-          class="log-file-name"
-          id="logFileName"
-          placeholder="Enter log file name"
-          rows="2"
-          style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+                type="text"
+                class="log-file-name"
+                id="logFileName"
+                placeholder="Enter log file name"
+                rows="2"
+                style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
         />
         <script>
-          const now = new Date();
-          const formattedDate = `${now.getFullYear()}_${String(
-            now.getMonth() + 1
-          ).padStart(2, "0")}_${String(now.getDate()).padStart(
-            2,
-            "0"
-          )}_${String(now.getHours()).padStart(2, "0")}_${String(
-            now.getMinutes()
-          ).padStart(2, "0")}`;
-          document.getElementById("logFileName").value = formattedDate;
+            const now = new Date();
+            const formattedDate = `${now.getFullYear()}_${String(
+                now.getMonth() + 1
+            ).padStart(2, "0")}_${String(now.getDate()).padStart(
+                2,
+                "0"
+            )}_${String(now.getHours()).padStart(2, "0")}_${String(
+                now.getMinutes()
+            ).padStart(2, "0")}`;
+            document.getElementById("logFileName").value = formattedDate;
         </script>
         <button class="save-button">Save</button>
-        <br />
+        <br/>
         <label for="expressionsText">Expressions</label>
         <textarea
-          disabled
-          class="expressions-text"
-          id="expressionsText"
-          rows="5"
-          style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+                disabled
+                class="expressions-text"
+                id="expressionsText"
+                rows="5"
+                style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
         ></textarea>
         <label for="rationaleText">Rationale</label>
         <textarea
-          disabled
-          class="expressions-text"
-          id="rationaleText"
-          rows="8"
-          style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+                disabled
+                class="expressions-text"
+                id="rationaleText"
+                rows="8"
+                style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
         ></textarea>
         <div class="three-buttons" id="threeButtons">
-          <button id="restart-button" onclick="clear()">
-            Restart Interface
-          </button>
-          <button id="force-button" onclick="save()">Force Parameters</button>
-          <button id="evaluate-button" onclick="info()">
-            Evaluate Characteristics
-          </button>
+            <button id="restart-button" onclick="clear()">
+                Restart Interface
+            </button>
+            <button id="force-button" onclick="save()">Force Parameters</button>
+            <button id="evaluate-button" onclick="info()">
+                Evaluate Characteristics
+            </button>
         </div>
-      </div>
     </div>
+</div>
 
-    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
-  </body>
+<script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
 </html>
