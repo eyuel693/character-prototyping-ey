@@ -81,19 +81,20 @@
                 <option value="{{ theory }}">{{ theory }}</option>
                 {% endfor %}
             </select>
-            <button class="apply-button" disabled>Apply</button>
+			<button class="apply-button" disabled style="cursor: not-allowed;">Apply</button>
         </div>
         <div class="chat-area" id="chatArea">
         </div>
         <div class="input-area">
 
           <textarea
+		  		  disabled style="cursor: not-allowed;"
                   id="messageInput"
                   placeholder="Type your message here"
                   rows="2"
                   style="width: 100%; padding: 8px"
           ></textarea>
-            <button class="send-button" onclick="sendMessage()" disabled>➤</button>
+			<button class="send-button" onclick="sendMessage()" disabled style="cursor: not-allowed;">➤</button>
         </div>
     </div>
     <div class="right-panel">
@@ -118,11 +119,11 @@
             ).padStart(2, "0")}`;
             document.getElementById("logFileName").value = formattedDate;
         </script>
-        <button class="save-button" disabled>Save</button>
+        <button class="save-button" disabled style="cursor: not-allowed;">Save</button>
         <br/>
         <label for="expressionsText">Expressions</label>
         <textarea
-                disabled
+                disabled style="cursor: not-allowed;"
                 class="expressions-text"
                 id="expressionsText"
                 rows="5"
@@ -130,18 +131,18 @@
         ></textarea>
         <label for="rationaleText">Rationale</label>
         <textarea
-                disabled
+                disabled style="cursor: not-allowed;"
                 class="expressions-text"
                 id="rationaleText"
                 rows="8"
                 style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
         ></textarea>
         <div class="three-buttons" id="threeButtons">
-            <button id="restart-button" onclick="clear()" disabled>
+            <button id="restart-button" onclick="clear()" disabled style="cursor: not-allowed;">
                 Restart Interface
             </button>
-            <button id="force-button" onclick="save()" disabled>Force Parameters</button>
-            <button id="evaluate-button" onclick="info()" disabled>
+            <button id="force-button" onclick="save()" disabled style="cursor: not-allowed;">Force Parameters</button>
+            <button id="evaluate-button" onclick="info()" disabled  style="cursor: not-allowed;">
                 Evaluate Characteristics
             </button>
         </div>
