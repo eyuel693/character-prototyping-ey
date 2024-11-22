@@ -165,7 +165,6 @@ class TextPrompt(ABC):
 
         # Add user message to history
         self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
-        session["stored_chat_history"] = self.get_by_session_id(self.session_id).messages
 
         # Generate character response using prompt 2
         try:

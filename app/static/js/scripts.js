@@ -14,8 +14,49 @@ function sendMessage() {
         chatArea.appendChild(messageElement);
         input.value = "";
         chatArea.scrollTop = chatArea.scrollHeight;
+
+        // Send user message to the /chat route
+        fetch('/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ user_message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.response) {
+                const botMessageElement = document.createElement("div");
+                botMessageElement.className = "message received";
+                botMessageElement.textContent = data.response;
+                chatArea.appendChild(botMessageElement);
+
+                // Update rationale and expressions text fields
+                document.getElementById("rationaleText").value = data.rationale;
+
+                // Format expressions in a readable way
+                const expressions = data.expressions;
+                const formattedExpressions = `
+                    Facial Pose: ${expressions.facial_pose}
+                    Facial Animation: ${expressions.facial_animation}
+                    Arm Animation: ${expressions.arm_animation}
+                `;
+                document.getElementById("expressionsText").value = formattedExpressions;
+
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
     }
 }
+
+document.getElementById("messageInput").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
 
 document
     .getElementById("messageInput")

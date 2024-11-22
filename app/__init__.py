@@ -178,7 +178,6 @@ def create_app():
             if subpersonality == "custom":
                 prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
             else:
-                # Get the first letter of each word in subpersonality and concatenate them
                 subpersonality_short = ''.join(word[0] for word in subpersonality.split())
                 prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
 
@@ -196,6 +195,9 @@ def create_app():
 
             text_prompt.update_character_state(slider_params, text_prompt=text_prompt)
 
+            # Store the initialized TextPrompt instance in the Flask application context
+            app.config['text_prompt'] = text_prompt
+
             return jsonify(
                 {
                     'status': 'success',
@@ -211,5 +213,28 @@ def create_app():
         subpersonality = request.json.get('subpersonality')
         params = subpersonality_params.get(subpersonality, {})
         return jsonify(params)
+
+    @app.route('/chat', methods=['POST'])
+    def chat():
+        try:
+            data = request.get_json()
+            user_message = data['user_message']
+
+            # Access the stored TextPrompt instance
+            text_prompt = app.config.get('text_prompt')
+            if not text_prompt:
+                raise RuntimeError("TextPrompt instance is not initialized.")
+
+            # Get a response from the LLM
+            response, rationale, expressions = text_prompt.generate_response(user_message)
+            print(expressions)
+            return jsonify({
+                'response': response,
+                'rationale': rationale,
+                'expressions': expressions
+            })
+        except Exception as e:
+            print(f"Chat failed: {e}")
+            return jsonify({'response': 'An error occurred. Please try again.'}), 500
 
     return app
