@@ -58,41 +58,39 @@ html {
 .llms {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-bottom: 10px;
     margin-top: 5px;
 }
 
 .slidecontainer {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    row-gap: 10px;
+    row-gap: 5px;
     column-gap: 20px;
-    margin-top: 0px;
-    margin-bottom: 20px;
 }
 
-/* Disabled slider container styles */
 .disabled-slider {
 	pointer-events: none;
-	color: #818080;
+	color: #ffffff;
+	margin-bottom: 10px;
 }
 
-/* .disabled-slider input[type="range"] {
-	/* appearance: none; */
-	/* -webkit-appearance: none;
+.disabled-slider input[type="range"] {
+	appearance: none;
+	-webkit-appearance: none;
 	-moz-appearance: none;
 	-ms-appearance: none;
-	background: #a0a4af;
+	background: #007bff;
 	border-radius: 5px;
 	outline: none;
-	height: 10px;
+	height: 8px;
 	width: 100%;
-} */
+	margin-top: 5px;
+}
 
 .disabled-slider input[type="range"]::-webkit-slider-thumb {
     appearance: none;
     -webkit-appearance: none;
-    background: #007bff;
+    background: #4a4a4a;
     border: none;
     border-radius: 50%;
     width: 15px;
@@ -101,7 +99,7 @@ html {
 }
 
 .disabled-slider input[type="range"]::-moz-range-thumb {
-    background: #007bff;
+    background: #555656;
     border: none;
     border-radius: 50%;
     width: 15px;
@@ -112,7 +110,6 @@ html {
 .slider-group {
     display: flex;
     flex-direction: column;
-    /* margin-bottom: 20px; */
     position: relative;
 }
 
@@ -125,14 +122,6 @@ html {
     justify-content: space-between;
     font-size: 14px;
     color: #fff;
-}
-
-.slider-value {
-	position: absolute;
-	top: 30px; /* Position it above the slider */
-	transform: translateX(-50%);
-	font-size: 14px;
-	color: #ffffff; /* Adjust to the same color as the slider */
 }
 
 .main-content {
