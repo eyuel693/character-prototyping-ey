@@ -81,7 +81,7 @@
                 <option value="{{ theory }}">{{ theory }}</option>
                 {% endfor %}
             </select>
-            <button class="apply-button">Apply</button>
+            <button class="apply-button" disabled>Apply</button>
         </div>
         <div class="chat-area" id="chatArea">
             <div class="message sent">
@@ -108,7 +108,7 @@
                   rows="2"
                   style="width: 100%; padding: 8px"
           ></textarea>
-            <button class="send-button" onclick="sendMessage()">➤</button>
+            <button class="send-button" onclick="sendMessage()" disabled>➤</button>
         </div>
     </div>
     <div class="right-panel">
@@ -133,7 +133,7 @@
             ).padStart(2, "0")}`;
             document.getElementById("logFileName").value = formattedDate;
         </script>
-        <button class="save-button">Save</button>
+        <button class="save-button" disabled>Save</button>
         <br/>
         <label for="expressionsText">Expressions</label>
         <textarea
@@ -152,11 +152,11 @@
                 style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
         ></textarea>
         <div class="three-buttons" id="threeButtons">
-            <button id="restart-button" onclick="clear()">
+            <button id="restart-button" onclick="clear()" disabled>
                 Restart Interface
             </button>
-            <button id="force-button" onclick="save()">Force Parameters</button>
-            <button id="evaluate-button" onclick="info()">
+            <button id="force-button" onclick="save()" disabled>Force Parameters</button>
+            <button id="evaluate-button" onclick="info()" disabled>
                 Evaluate Characteristics
             </button>
         </div>
