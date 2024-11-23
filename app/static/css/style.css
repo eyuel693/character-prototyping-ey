@@ -25,6 +25,14 @@ html {
     height: 100%;
 }
 
+button:disabled {
+	cursor: not-allowed;
+}
+
+textarea:disabled {
+	cursor: not-allowed;
+}
+
 .sidebar {
 	width: 25%;
 	background-color: #2a2a2a;
@@ -79,7 +87,7 @@ html {
 	-webkit-appearance: none;
 	-moz-appearance: none;
 	-ms-appearance: none;
-	background: #007bff;
+	background: #4a4a4a;
 	border-radius: 5px;
 	outline: none;
 	height: 8px;
@@ -90,7 +98,7 @@ html {
 .disabled-slider input[type="range"]::-webkit-slider-thumb {
     appearance: none;
     -webkit-appearance: none;
-    background: #4a4a4a;
+    background: #9a9a9a;
     border: none;
     border-radius: 50%;
     width: 15px;
@@ -99,7 +107,7 @@ html {
 }
 
 .disabled-slider input[type="range"]::-moz-range-thumb {
-    background: #555656;
+    background: #9a9a9a;
     border: none;
     border-radius: 50%;
     width: 15px;
@@ -234,6 +242,9 @@ html {
     padding: 10px;
     cursor: pointer;
 }
+#restart-button:disabled {
+    cursor: not-allowed;
+}
 
 #force-button {
     background-color: #666565;
@@ -242,6 +253,9 @@ html {
     border-radius: 5px;
     padding: 10px;
     cursor: pointer;
+}
+#force-button:disabled {
+    cursor: not-allowed;
 }
 
 #evaluate-button {
@@ -257,6 +271,9 @@ html {
 	border-radius: 5px;
 	padding: 10px;
 	cursor: pointer;
+}
+#evaluate-button:disabled {
+    cursor: not-allowed;
 }
 
 .saved,
