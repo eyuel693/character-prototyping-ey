@@ -303,3 +303,13 @@ function showToast(message, type) {
         document.body.removeChild(toast);
     }, 3000);
 }
+
+document.querySelector('.initialize-button').addEventListener('click', function() {
+    document.getElementById('messageInput').disabled = false;
+    document.querySelector('.send-button').disabled = false;
+    document.querySelector('.save-button').disabled = false;
+    document.querySelector('.restart-button').disabled = false;
+    document.querySelector('.force-button').disabled = false;
+    document.querySelector('.evaluate-button').disabled = false;
+
+    });

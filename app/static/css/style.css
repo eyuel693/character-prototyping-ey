@@ -25,6 +25,14 @@ html {
     height: 100%;
 }
 
+button:disabled {
+	cursor: not-allowed;
+}
+
+textarea:disabled {
+	cursor: not-allowed;
+}
+
 .sidebar {
 	width: 25%;
 	background-color: #2a2a2a;
@@ -234,6 +242,9 @@ html {
     padding: 10px;
     cursor: pointer;
 }
+#restart-button:disabled {
+    cursor: not-allowed;
+}
 
 #force-button {
     background-color: #666565;
@@ -242,6 +253,9 @@ html {
     border-radius: 5px;
     padding: 10px;
     cursor: pointer;
+}
+#force-button:disabled {
+    cursor: not-allowed;
 }
 
 #evaluate-button {
@@ -257,6 +271,9 @@ html {
 	border-radius: 5px;
 	padding: 10px;
 	cursor: pointer;
+}
+#evaluate-button:disabled {
+    cursor: not-allowed;
 }
 
 .saved,
