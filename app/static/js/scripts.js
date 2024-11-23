@@ -272,6 +272,12 @@ document.querySelector('.initialize-button').addEventListener('click', function 
                 // Show character params and success toast
                 characterParams.style.display = 'block';
                 showToast('Chat initialized successfully!', 'success');
+                document.getElementById('messageInput').disabled = false;
+                document.querySelector('.send-button').disabled = false;
+                document.querySelector('.save-button').disabled = false;
+                document.querySelector('.restart-button').disabled = false;
+                document.querySelector('.force-button').disabled = false;
+                document.querySelector('.evaluate-button').disabled = false;
             } else {
                 console.error('Failed to initialize chat');
                 showToast('Failed to initialize chat', 'failure');
@@ -304,12 +310,4 @@ function showToast(message, type) {
     }, 3000);
 }
 
-document.querySelector('.initialize-button').addEventListener('click', function() {
-    document.getElementById('messageInput').disabled = false;
-    document.querySelector('.send-button').disabled = false;
-    document.querySelector('.save-button').disabled = false;
-    document.querySelector('.restart-button').disabled = false;
-    document.querySelector('.force-button').disabled = false;
-    document.querySelector('.evaluate-button').disabled = false;
 
-    });
