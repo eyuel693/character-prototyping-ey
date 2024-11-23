@@ -87,7 +87,7 @@ textarea:disabled {
 	-webkit-appearance: none;
 	-moz-appearance: none;
 	-ms-appearance: none;
-	background: #007bff;
+	background: #4a4a4a;
 	border-radius: 5px;
 	outline: none;
 	height: 8px;
@@ -98,7 +98,7 @@ textarea:disabled {
 .disabled-slider input[type="range"]::-webkit-slider-thumb {
     appearance: none;
     -webkit-appearance: none;
-    background: #4a4a4a;
+    background: #9a9a9a;
     border: none;
     border-radius: 50%;
     width: 15px;
@@ -107,7 +107,7 @@ textarea:disabled {
 }
 
 .disabled-slider input[type="range"]::-moz-range-thumb {
-    background: #555656;
+    background: #9a9a9a;
     border: none;
     border-radius: 50%;
     width: 15px;
