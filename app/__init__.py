@@ -227,7 +227,6 @@ def create_app():
 
             # Get a response from the LLM
             response, rationale, expressions = text_prompt.generate_response(user_message)
-            print(expressions)
             return jsonify({
                 'response': response,
                 'rationale': rationale,
