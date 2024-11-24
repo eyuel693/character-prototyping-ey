@@ -85,15 +85,7 @@
             Apply
           </button>
         </div>
-        <div class="chat-area" id="chatArea">
-          <div
-            class="spinner-overlay"
-            id="spinner-overlay"
-            style="display: none"
-          >
-            <div class="spinner" id="spinner"></div>
-          </div>
-        </div>
+        <div class="chat-area" id="chatArea"></div>
         <div class="input-area">
           <textarea
             id="messageInput"
@@ -132,22 +124,21 @@
         <button class="save-button" disabled>Save</button>
         <br />
         <label for="expressionsText">Expressions</label>
-        <textarea
-          disabled
-          style="cursor: not-allowed"
-          class="expressions-text"
-          id="expressionsText"
-          rows="5"
-          style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
-        ></textarea>
+        <div id="expressionsText" class="expressions-text">
+          <table id="expressionsTable" class="expressions-table">
+            <tbody>
+              <!-- Rows will be populated here -->
+            </tbody>
+          </table>
+        </div>
         <label for="rationaleText">Rationale</label>
         <textarea
           disabled
           style="cursor: not-allowed"
           class="expressions-text"
           id="rationaleText"
-          rows="8"
           style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+          oninput="adjustTextareaHeight()"
         ></textarea>
         <div class="three-buttons" id="threeButtons">
           <button

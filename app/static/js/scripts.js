@@ -6,7 +6,6 @@ let selectedSubpersonality = "";
 function sendMessage() {
   const input = document.getElementById("messageInput");
   const message = input.value.trim();
-  const spinnerOverlay = document.getElementById("spinner-overlay");
 
   if (message) {
     const chatArea = document.getElementById("chatArea");
@@ -17,7 +16,18 @@ function sendMessage() {
     input.value = "";
     chatArea.scrollTop = chatArea.scrollHeight;
 
-    spinnerOverlay.style.display = "block";
+    // Create the spinner element dynamically
+    const spinnerElement = document.createElement("div");
+    spinnerElement.className = "chatSpinner";
+    spinnerElement.id = "chatSpinner";
+    spinnerElement.innerHTML = `
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    `;
+    chatArea.appendChild(spinnerElement);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
     // Send user message to the /chat route
     fetch("/chat", {
       method: "POST",
@@ -28,7 +38,7 @@ function sendMessage() {
     })
       .then((response) => response.json())
       .then((data) => {
-        spinnerOverlay.style.display = "none";
+        spinnerElement.style.display = "none";
         if (data.response) {
           const botMessageElement = document.createElement("div");
           botMessageElement.className = "message received";
@@ -42,11 +52,13 @@ function sendMessage() {
           const expressions = data.expressions;
           updateExpressionsTable(expressions);
 
+          adjustTextareaHeight();
+
           chatArea.scrollTop = chatArea.scrollHeight;
         }
       })
       .catch((error) => {
-        spinnerOverlay.style.display = "none";
+        spinnerElement.style.display = "none";
         console.error("Error:", error);
       });
   }
@@ -312,38 +324,45 @@ function showToast(message, type) {
   }, 3000);
 }
 
-// displays expressions in a table
+// Displays expressions in a table
 function updateExpressionsTable(expressions) {
-  const textarea = document.getElementById("expressionsText");
-  const div = document.createElement("div");
+  if (!expressions || typeof expressions !== "object") {
+    console.error("Invalid expressions object:", expressions);
+    return;
+  }
 
-  div.className = textarea.className;
-  div.style.cssText = textarea.style.cssText;
-  div.id = textarea.id;
-  div.disabled = textarea.disabled;
+  const expressionsTableBody = document
+    .getElementById("expressionsTable")
+    .getElementsByTagName("tbody")[0];
 
-  // Replace the textarea with the div
-  textarea.parentNode.replaceChild(div, textarea);
-  const expressionsContainer = document.getElementById("expressionsText");
-  const table = document.createElement("table");
-  table.className = "expressions-table";
+  // Clear the existing rows
+  expressionsTableBody.innerHTML = "";
 
-  // Create table rows for each expression
+  // Create a row for each expression
   for (const [key, value] of Object.entries(expressions)) {
     const row = document.createElement("tr");
-    const keyCell = document.createElement("td");
-    const valueCell = document.createElement("td");
 
+    const keyCell = document.createElement("td");
     keyCell.textContent = key;
+
+    const valueCell = document.createElement("td");
     valueCell.textContent = value;
 
     row.appendChild(keyCell);
     row.appendChild(valueCell);
-    table.appendChild(row);
+    expressionsTableBody.appendChild(row);
   }
+}
 
-  expressionsContainer.innerHTML = "";
-  expressionsContainer.appendChild(table);
+function adjustTextareaHeight() {
+  const textarea = document.getElementById("rationaleText");
+  textarea.style.height = "auto";
+  textarea.style.height = `${textarea.scrollHeight}px`;
+
+  const maxHeight = 200;
+  if (textarea.scrollHeight > maxHeight) {
+    textarea.style.height = `${maxHeight}px`;
+  }
 }
 
 document
@@ -355,15 +374,10 @@ document
 
     document.getElementById("messageInput").value = "";
     document.getElementById("rationaleText").value = "";
-    // Restore the textarea in place of the table for expressions
-    const expressionsContainer = document.getElementById("expressionsText");
-    const textarea = document.createElement("textarea");
-    textarea.id = expressionsContainer.id;
-    textarea.className = expressionsContainer.className;
-    textarea.style.cssText = expressionsContainer.style.cssText;
-    textarea.disabled = expressionsContainer.disabled;
-
-    expressionsContainer.replaceWith(textarea);
+    document
+      .getElementById("expressionsTable")
+      .getElementsByTagName("tbody")[0].innerHTML = "";
+    document.getElementById("expressionsText").style.height = "100px";
 
     document.getElementById("messageInput").disabled = true;
     document.querySelector(".send-button").disabled = true;
