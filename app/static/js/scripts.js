@@ -5,6 +5,7 @@ let selectedSubpersonality = "";
 
 function sendMessage() {
   const input = document.getElementById("messageInput");
+  const sendBtn = document.querySelectorAll(".send-button");
   const message = input.value.trim();
 
   if (message) {
@@ -28,6 +29,9 @@ function sendMessage() {
     chatArea.appendChild(spinnerElement);
     chatArea.scrollTop = chatArea.scrollHeight;
 
+    input.disabled = true;
+    sendBtn.disabled = true;
+
     // Send user message to the /chat route
     fetch("/chat", {
       method: "POST",
@@ -44,6 +48,9 @@ function sendMessage() {
           botMessageElement.className = "message received";
           botMessageElement.textContent = data.response;
           chatArea.appendChild(botMessageElement);
+
+          input.disabled = false;
+          sendBtn.disabled = false;
 
           // Update rationale and expressions text fields
           document.getElementById("rationaleText").value = data.rationale;
