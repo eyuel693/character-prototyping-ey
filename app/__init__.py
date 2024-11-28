@@ -236,4 +236,30 @@ def create_app():
             print(f"Chat failed: {e}")
             return jsonify({'response': 'An error occurred. Please try again.'}), 500
 
+    @app.route('/evaluate_character', methods=['POST'])
+    def handle_evaluate_character_button():
+        try:
+            data = request.get_json()
+            theory = data.get('theory')
+
+            # Access the stored TextPrompt instance
+            text_prompt = app.config.get('text_prompt')
+            if not text_prompt:
+                raise RuntimeError("TextPrompt instance is not initialized.")
+
+            # Evaluate the character
+            evaluated_param = text_prompt.evaluate_character(theory)
+
+            text_prompt.update_character_state(evaluated_param, text_prompt=text_prompt)
+
+            return jsonify({
+                'status':'success',
+                'params': evaluated_param,
+                'characters_params': text_prompt.character_state,
+                'rationale' : text_prompt.prompt1_rationale
+                })
+        except Exception as e:
+            print(f"Evaluation failed: {e}")
+            return jsonify({'status': 'error'})
+
     return app

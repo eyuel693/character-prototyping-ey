@@ -102,11 +102,11 @@ class TextPrompt(ABC):
         """Update character personality with params"""
         try:
             # Update character state
-            self.character_state = self.prompt1_chain.invoke({"psi_theory_parameters": str(character_params)})
+            text_prompt.character_state = self.prompt1_chain.invoke({"psi_theory_parameters": str(character_params)})
             self.logger.debug(f"Updated character state: {self.character_state}")
 
-            self.prompt1_rationale = self.character_state.pop("rationale")
-            self.initialize_llm_chains(text_prompt=text_prompt)  # Re-initialize chains based on updated state
+            text_prompt.prompt1_rationale = text_prompt.character_state.pop("rationale")
+            text_prompt.initialize_llm_chains(text_prompt=text_prompt)  # Re-initialize chains based on updated state
         except Exception as e:
             self.logger.error(f"Error updating character: {e}", exc_info=True)
 
@@ -228,6 +228,7 @@ class TextPrompt(ABC):
     def evaluate_character(self, theory):
         """Evaluate the current character parameters based on the conversation"""
         inferred_params = None
+        print(theory)
         if theory == "Dorners Psi Theory":
             inferred_params = self.prompt6_chain.invoke(
                 {
