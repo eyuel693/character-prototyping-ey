@@ -388,3 +388,46 @@ document
 
         showToast("Interface restarted successfully!", "success");
     });
+
+document.querySelector(".save-button").addEventListener("click", function () {
+    const spinner = document.createElement("div");
+    spinner.className = "spinner";
+    spinner.id = "saveSpinner";
+
+    // Insert the spinner before the "Save" text
+    this.insertBefore(spinner, this.firstChild);
+    spinner.style.display = "inline-block";
+
+    const logFileName = document.getElementById("logFileName").value;
+    const selectedTheory = document.getElementById("theories").value;
+    const selectedLLM = document.getElementById("subpersonalities").value;
+
+    const data = {
+        log_filename: logFileName,
+        psychological_theory: selectedTheory,
+        model: selectedLLM
+    };
+
+    fetch("/save_logs", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+    })
+    .then((response) => response.json())
+    .then((data) => {
+        if (data.status === "success") {
+            showToast("Logs saved successfully!", "success");
+        } else {
+            showToast("Failed to save logs", "failure");
+        }
+    })
+    .catch((error) => {
+        console.error("Error:", error);
+        showToast("Error saving logs", "failure");
+    })
+    .finally(() => {
+        spinner.style.display = "none";
+    });
+});
