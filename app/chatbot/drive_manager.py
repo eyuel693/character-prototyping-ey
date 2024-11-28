@@ -66,7 +66,7 @@ class DriveManager:
                       log_content,
                       log_filename,
                       parent_folder_name,
-                      model, rationale, expressions,
+                      model,
                       psychological_theory):
         """Save a log file in the 'Character_prompts/logs' folder."""
         try:

@@ -1,3 +1,4 @@
+from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from app.chatbot.drive_manager import DriveManager
 import os
@@ -21,6 +22,7 @@ drive_manager = DriveManager(service_account_file=credential_file,
                              scopes=['https://www.googleapis.com/auth/drive'])
 prompts = drive_manager.load_prompts()
 text_prompt = TextPrompt(prompts=prompts)
+
 
 def create_app():
     app = Flask(__name__)
@@ -116,6 +118,8 @@ def create_app():
     def index():
         if not session.get('authenticated'):
             return redirect(url_for('login'))
+
+        session['interaction_log'] = ''
 
         psychological_theories = ['Dorners Psi Theory', 'Five Factor Model', 'Spiral Dynamics']
         llm_options = [
@@ -227,6 +231,26 @@ def create_app():
 
             # Get a response from the LLM
             response, rationale, expressions = text_prompt.generate_response(user_message)
+
+            # Store rationale and expressions for each interaction
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            char_state = text_prompt.character_state
+            interaction_log_entry = (f'TIMESTAMP: {timestamp}\n'
+                                     f'USER: {user_message}\n'
+                                     f'------------------------\n'
+                                     f'CHARACTER: {response}\n'
+                                     f'------------------------\n'
+                                     f'RATIONALE: {rationale}\n'
+                                     f'------------------------\n'
+                                     f'EXPRESSIONS: {expressions}\n'
+                                     f'------------------------\n'
+                                     f'CHARACTER STATE: {char_state}\n')
+            # Append to session state interaction log
+            session['interaction_log'] += interaction_log_entry
+            session['interaction_log'] += (
+                '=====================================\n'
+                '======================================\n')
+
             return jsonify({
                 'response': response,
                 'rationale': rationale,
@@ -261,5 +285,26 @@ def create_app():
         except Exception as e:
             print(f"Evaluation failed: {e}")
             return jsonify({'status': 'error'})
+
+    @app.route('/save_logs', methods=['POST'])
+    def save_logs():
+        try:
+            data = request.get_json()
+            model = data.get('model')
+            psychological_theory = data.get('psychological_theory')
+            log_filename = data.get('log_filename')
+
+            drive_manager.save_log_file(
+                session['interaction_log'],
+                log_filename,  # Corrected this line
+                "Character_prompts",
+                model,
+                psychological_theory=psychological_theory
+            )
+
+            return jsonify({'status': 'success'})
+        except Exception as e:
+            app.logger.error(f"Failed to save logs: {e}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
 
     return app

@@ -6,6 +6,7 @@ let selectedSubpersonality = "";
 function sendMessage() {
 	const input = document.getElementById("messageInput");
 	const message = input.value.trim();
+
 	if (message) {
 		const chatArea = document.getElementById("chatArea");
 		const messageElement = document.createElement("div");
@@ -13,6 +14,18 @@ function sendMessage() {
 		messageElement.textContent = message;
 		chatArea.appendChild(messageElement);
 		input.value = "";
+		chatArea.scrollTop = chatArea.scrollHeight;
+
+		// Create the spinner element dynamically
+		const spinnerElement = document.createElement("div");
+		spinnerElement.className = "chatSpinner";
+		spinnerElement.id = "chatSpinner";
+		spinnerElement.innerHTML = `
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    `;
+		chatArea.appendChild(spinnerElement);
 		chatArea.scrollTop = chatArea.scrollHeight;
 
 		// Send user message to the /chat route
@@ -25,6 +38,7 @@ function sendMessage() {
 		})
 			.then((response) => response.json())
 			.then((data) => {
+				spinnerElement.style.display = "none";
 				if (data.response) {
 					const botMessageElement = document.createElement("div");
 					botMessageElement.className = "message received";
@@ -36,18 +50,15 @@ function sendMessage() {
 
 					// Format expressions in a readable way
 					const expressions = data.expressions;
-					const formattedExpressions = `
-                    Facial Pose: ${expressions.facial_pose}
-                    Facial Animation: ${expressions.facial_animation}
-                    Arm Animation: ${expressions.arm_animation}
-                `;
-					document.getElementById("expressionsText").value =
-						formattedExpressions;
+					updateExpressionsTable(expressions);
+
+					adjustTextareaHeight();
 
 					chatArea.scrollTop = chatArea.scrollHeight;
 				}
 			})
 			.catch((error) => {
+				spinnerElement.style.display = "none";
 				console.error("Error:", error);
 			});
 	}
@@ -56,16 +67,12 @@ function sendMessage() {
 document
 	.getElementById("messageInput")
 	.addEventListener("keypress", function (e) {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
 			sendMessage();
-		}
-	});
-
-document
-	.getElementById("messageInput")
-	.addEventListener("keypress", function (e) {
-		if (e.key === "Enter") {
-			sendMessage();
+		} else if (e.key === "Enter" && e.shiftKey) {
+			e.preventDefault();
+			this.value += "\n";
 		}
 	});
 
@@ -228,7 +235,12 @@ function updateSliders(data) {
 //Changes the slider values to the evaluated slider values
 function updateSlidersWithEvaluatedValues(sliders, data) {
 	for (const slider of sliders) {
-        slider.value = data[slider.previousElementSibling.textContent.toLowerCase().replace(/\s+/g, "_")];
+		slider.value =
+			data[
+				slider.previousElementSibling.textContent
+					.toLowerCase()
+					.replace(/\s+/g, "_")
+			];
 		const event = new Event("input", { bubbles: true });
 		slider.dispatchEvent(event);
 	}
@@ -326,6 +338,114 @@ function showToast(message, type) {
 	}, 3000);
 }
 
+// Displays expressions in a table
+function updateExpressionsTable(expressions) {
+	if (!expressions || typeof expressions !== "object") {
+		console.error("Invalid expressions object:", expressions);
+		return;
+	}
+
+	const expressionsTableBody = document
+		.getElementById("expressionsTable")
+		.getElementsByTagName("tbody")[0];
+
+	// Clear the existing rows
+	expressionsTableBody.innerHTML = "";
+
+	// Create a row for each expression
+	for (const [key, value] of Object.entries(expressions)) {
+		const row = document.createElement("tr");
+
+		const keyCell = document.createElement("td");
+		keyCell.textContent = key;
+
+		const valueCell = document.createElement("td");
+		valueCell.textContent = value;
+
+		row.appendChild(keyCell);
+		row.appendChild(valueCell);
+		expressionsTableBody.appendChild(row);
+	}
+}
+
+function adjustTextareaHeight() {
+	const textarea = document.getElementById("rationaleText");
+	textarea.style.height = "auto";
+	textarea.style.height = `${textarea.scrollHeight}px`;
+
+	const maxHeight = 200;
+	if (textarea.scrollHeight > maxHeight) {
+		textarea.style.height = `${maxHeight}px`;
+	}
+}
+
+document
+	.getElementById("restart-button")
+	.addEventListener("click", function () {
+		const chatArea = document.getElementById("chatArea");
+		chatArea.innerHTML = "";
+		chatArea.scrollTop = 0;
+
+		document.getElementById("messageInput").value = "";
+		document.getElementById("rationaleText").value = "";
+		document
+			.getElementById("expressionsTable")
+			.getElementsByTagName("tbody")[0].innerHTML = "";
+		document.getElementById("expressionsText").style.height = "100px";
+
+		document.getElementById("messageInput").disabled = true;
+		document.querySelector(".send-button").disabled = true;
+		document.querySelector(".save-button").disabled = true;
+		document.querySelector(".restart-button").disabled = true;
+		document.querySelector(".force-button").disabled = true;
+		document.querySelector(".evaluate-button").disabled = true;
+
+		showToast("Interface restarted successfully!", "success");
+	});
+
+document.querySelector(".save-button").addEventListener("click", function () {
+	const spinner = document.createElement("div");
+	spinner.className = "spinner";
+	spinner.id = "saveSpinner";
+
+	// Insert the spinner before the "Save" text
+	this.insertBefore(spinner, this.firstChild);
+	spinner.style.display = "inline-block";
+
+	const logFileName = document.getElementById("logFileName").value;
+	const selectedTheory = document.getElementById("theories").value;
+	const selectedLLM = document.getElementById("subpersonalities").value;
+
+	const data = {
+		log_filename: logFileName,
+		psychological_theory: selectedTheory,
+		model: selectedLLM,
+	};
+
+	fetch("/save_logs", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify(data),
+	})
+		.then((response) => response.json())
+		.then((data) => {
+			if (data.status === "success") {
+				showToast("Logs saved successfully!", "success");
+			} else {
+				showToast("Failed to save logs", "failure");
+			}
+		})
+		.catch((error) => {
+			console.error("Error:", error);
+			showToast("Error saving logs", "failure");
+		})
+		.finally(() => {
+			spinner.style.display = "none";
+		});
+});
+
 document
 	.querySelector(".evaluate-button")
 	.addEventListener("click", function () {
@@ -368,16 +488,16 @@ document
 				// console.log("data")
 				if (data.status === "success") {
 					console.log(data);
-                    // update sliders with evaluated values
+					// update sliders with evaluated values
 					updateSlidersWithEvaluatedValues(sliders, data.params);
 
-                    // update character params
-                    characterParamsBody.innerHTML = "";
-                    for (const [param, value] of Object.entries(data.characters_params)) {
-                        const row = document.createElement("tr");
-                        row.innerHTML = `<td>${param}</td><td>${value}</td>`;
-                        characterParamsBody.appendChild(row);
-                    }
+					// update character params
+					characterParamsBody.innerHTML = "";
+					for (const [param, value] of Object.entries(data.characters_params)) {
+						const row = document.createElement("tr");
+						row.innerHTML = `<td>${param}</td><td>${value}</td>`;
+						characterParamsBody.appendChild(row);
+					}
 
 					// show rationale
 					document.getElementById("rationaleText").value = data.rationale;

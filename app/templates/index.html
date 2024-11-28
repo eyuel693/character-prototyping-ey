@@ -1,155 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chat Interface</title>
     <link
-            rel="stylesheet"
-            href="{{ url_for('static', filename='css/style.css') }}"
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
     />
-</head>
-<body>
-<div class="container">
-    <div class="sidebar">
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
         <div class="chat-item">
-            <label for="llms">Select a Subpersonality</label>
-            <div class="llms" id="llms">
-                <div>
-                    <input
-                            type="radio"
-                            id="theory1"
-                            name="llms"
-                            value="custom"
-                            checked
-                    />
-                    <label for="theory1">Custom</label>
-                </div>
-                {% for personality in subpersonality_options %}
-                <div>
-                    <input
-                            type="radio"
-                            id="personality_{{ loop.index }}"
-                            name="llms"
-                            value="{{ personality }}"
-                    />
-                    <label for="personality_{{ loop.index }}">{{ personality }}</label
-                    ><br/>
-                </div>
-                {% endfor %}
+          <label for="llms">Select a Subpersonality</label>
+          <div class="llms" id="llms">
+            <div>
+              <input
+                type="radio"
+                id="theory1"
+                name="llms"
+                value="custom"
+                checked
+              />
+              <label for="theory1">Custom</label>
             </div>
+            {% for personality in subpersonality_options %}
+            <div>
+              <input
+                type="radio"
+                id="personality_{{ loop.index }}"
+                name="llms"
+                value="{{ personality }}"
+              />
+              <label for="personality_{{ loop.index }}">{{ personality }}</label
+              ><br />
+            </div>
+            {% endfor %}
+          </div>
 
-            <hr/>
-            <label for="subpersonalities">Select a LLM</label>
-            <select name="subpersonalities" id="subpersonalities">
-                {% for llm in llm_options %}
-                <option value="{{ llm }}">{{ llm }}</option>
-                {% endfor %}
-            </select>
+          <hr />
+          <label for="subpersonalities">Select a LLM</label>
+          <select name="subpersonalities" id="subpersonalities">
+            {% for llm in llm_options %}
+            <option value="{{ llm }}">{{ llm }}</option>
+            {% endfor %}
+          </select>
 
-            <hr/>
-            <div class="slidecontainer">
-                <!--Slider values will be displayed here dynamically based on chocie !-->
-            </div>
-            <div style="display: flex">
-                <button class="initialize-button">
-                    <div class="spinner" id="spinner" style="display: none;"></div>
-                    Initialize Chat
-                </button>
-            </div>
+          <hr />
+          <div class="slidecontainer">
+            <!--Slider values will be displayed here dynamically based on chocie !-->
+          </div>
+          <div style="display: flex">
+            <button class="initialize-button">
+              <div class="spinner" id="spinner" style="display: none"></div>
+              Initialize Chat
+            </button>
+          </div>
         </div>
-        <div class="chat-item1" id="characterParams" style="display: none;">
-            <h3>Updated Character Parameters</h3>
-            <table class="parameter-table">
-                <thead>
-                <tr>
-                    <th>Parameter</th>
-                    <th>Value</th>
-                </tr>
-                </thead>
-                <tbody id="characterParamsBody">
-                <!-- Character parameters will be populated here -->
-                </tbody>
-            </table>
+        <div class="chat-item1" id="characterParams" style="display: none">
+          <h3>Updated Character Parameters</h3>
+          <table class="parameter-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody id="characterParamsBody">
+              <!-- Character parameters will be populated here -->
+            </tbody>
+          </table>
         </div>
-    </div>
-    <div class="main-content">
+      </div>
+      <div class="main-content">
         <label for="theories">Select a Theory</label>
         <div class="search-bar">
-            <select name="theories" id="theories">
-                {% for theory in psychological_theories %}
-                <option value="{{ theory }}">{{ theory }}</option>
-                {% endfor %}
-            </select>
-			<button class="apply-button" disabled style="cursor: not-allowed;">Apply</button>
+          <select name="theories" id="theories">
+            {% for theory in psychological_theories %}
+            <option value="{{ theory }}">{{ theory }}</option>
+            {% endfor %}
+          </select>
+          <button class="apply-button" disabled style="cursor: not-allowed">
+            Apply
+          </button>
         </div>
-        <div class="chat-area" id="chatArea">
+        <div class="chat-area" id="chatArea"></div>
+        <div class="input-area">
+          <textarea
+            id="messageInput"
+            placeholder="Type your message here"
+            rows="2"
+            style="width: 100%; padding: 8px"
+            disabled
+          ></textarea>
+          <button class="send-button" onclick="sendMessage()" disabled>
+            ➤
+          </button>
         </div>
-		<div class="input-area">
-		  <textarea
-			  id="messageInput"
-			  placeholder="Type your message here"
-			  rows="2"
-			  style="width: 100%; padding: 8px"
-			  disabled
-		  ></textarea>
-		  <button class="send-button" onclick="sendMessage()" disabled>➤</button>
-		</div>
-
-    </div>
-    <div class="right-panel">
+      </div>
+      <div class="right-panel">
         <label for="logFileName">Save Logs</label>
         <input
-                type="text"
-                class="log-file-name"
-                id="logFileName"
-                placeholder="Enter log file name"
-                rows="2"
-                style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+          type="text"
+          class="log-file-name"
+          id="logFileName"
+          placeholder="Enter log file name"
+          rows="2"
+          style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
         />
         <script>
-            const now = new Date();
-            const formattedDate = `${now.getFullYear()}_${String(
-                now.getMonth() + 1
-            ).padStart(2, "0")}_${String(now.getDate()).padStart(
-                2,
-                "0"
-            )}_${String(now.getHours()).padStart(2, "0")}_${String(
-                now.getMinutes()
-            ).padStart(2, "0")}`;
-            document.getElementById("logFileName").value = formattedDate;
+          const now = new Date();
+          const formattedDate = `${now.getFullYear()}_${String(
+            now.getMonth() + 1
+          ).padStart(2, "0")}_${String(now.getDate()).padStart(
+            2,
+            "0"
+          )}_${String(now.getHours()).padStart(2, "0")}_${String(
+            now.getMinutes()
+          ).padStart(2, "0")}`;
+          document.getElementById("logFileName").value = formattedDate;
         </script>
-        <button class="save-button" disabled >Save</button>
-        <br/>
+        <button class="save-button" disabled>Save</button>
+        <br />
         <label for="expressionsText">Expressions</label>
-        <textarea
-                disabled style="cursor: not-allowed;"
-                class="expressions-text"
-                id="expressionsText"
-                rows="5"
-                style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
-        ></textarea>
+        <div id="expressionsText" class="expressions-text">
+          <table id="expressionsTable" class="expressions-table">
+            <tbody>
+              <!-- Rows will be populated here -->
+            </tbody>
+          </table>
+        </div>
         <label for="rationaleText">Rationale</label>
         <textarea
-                disabled style="cursor: not-allowed;"
-                class="expressions-text"
-                id="rationaleText"
-                rows="8"
-                style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+          disabled
+          style="cursor: not-allowed"
+          class="expressions-text"
+          id="rationaleText"
+          style="width: 100%; margin-top: 5px; padding: 8px; resize: none"
+          oninput="adjustTextareaHeight()"
         ></textarea>
         <div class="three-buttons" id="threeButtons">
-			<button class="restart-button" id="restart-button" onclick="clear()" disabled>
-				Restart Interface
-			</button>
-			<button class="force-button" id="force-button" onclick="save()" disabled>Force Parameters</button>
-			<button class="evaluate-button" id="evaluate-button" onclick="info()" disabled>
-				Evaluate Characteristics
-			</button>
-
+          <button
+            class="restart-button"
+            id="restart-button"
+            onclick="clear()"
+            disabled
+          >
+            Restart Interface
+          </button>
+          <button
+            class="force-button"
+            id="force-button"
+            onclick="save()"
+            disabled
+          >
+            Force Parameters
+          </button>
+          <button
+            class="evaluate-button"
+            id="evaluate-button"
+            onclick="info()"
+            disabled
+          >
+            Evaluate Characteristics
+          </button>
         </div>
+      </div>
     </div>
-</div>
 
-<script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
-</body>
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+  </body>
 </html>
