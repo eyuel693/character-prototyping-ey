@@ -2,6 +2,21 @@ const llmsContainer = document.getElementById("llms");
 const sliders = document.querySelector(".slidecontainer");
 let selectedTheory = document.getElementById("theories").value;
 let selectedSubpersonality = "";
+let initialized = 0;
+
+// Function to update button visibility based on `initialized` value
+function updateButtonVisibility() {
+  if (initialized === 0) {
+    document.querySelector(".initialize-button").style.display = "flex";
+    document.querySelector(".force-button").style.display = "none";
+  } else {
+    document.querySelector(".initialize-button").style.display = "none";
+    document.querySelector(".force-button").style.display = "flex";
+  }
+}
+
+// Call the function to set the initial state
+updateButtonVisibility();
 
 function sendMessage() {
   const input = document.getElementById("messageInput");
@@ -281,7 +296,6 @@ document
       .then((data) => {
         if (data.status === "success") {
           console.log("Chat initialized successfully:", data.character_state);
-
           // Populate character parameters
           characterParamsBody.innerHTML = "";
           for (const [param, value] of Object.entries(data.character_state)) {
@@ -290,6 +304,9 @@ document
             characterParamsBody.appendChild(row);
           }
 
+          // Update initialized state and button visibility
+          initialized = 1;
+          updateButtonVisibility();
           // Show character params and success toast
           characterParams.style.display = "block";
           showToast("Chat initialized successfully!", "success");
@@ -395,6 +412,9 @@ document
     document.querySelector(".force-button").disabled = true;
     document.querySelector(".evaluate-button").disabled = true;
 
+    initialized = 0;
+    updateButtonVisibility();
+
     showToast("Interface restarted successfully!", "success");
   });
 
@@ -445,6 +465,7 @@ document.querySelector(".save-button").addEventListener("click", function () {
 document.querySelector(".force-button").addEventListener("click", function () {
   const characterParams = document.getElementById("characterParams");
   const characterParamsBody = document.getElementById("characterParamsBody");
+  const forceSpinner = document.getElementById("forceSpinner");
 
   const sliders = document.querySelectorAll(".slider");
   const sliderValues = {};
@@ -464,6 +485,8 @@ document.querySelector(".force-button").addEventListener("click", function () {
   document.querySelector(".restart-button").disabled = true;
   document.querySelector(".force-button").disabled = true;
   document.querySelector(".evaluate-button").disabled = true;
+
+  forceSpinner.style.display = "inline-block";
 
   fetch("/force_parameters", {
     method: "POST",
@@ -498,6 +521,8 @@ document.querySelector(".force-button").addEventListener("click", function () {
       showToast("Error applying force parameters", "failure");
     })
     .finally(() => {
+      // Hide spinner
+      forceSpinner.style.display = "none";
       document.getElementById("messageInput").disabled = false;
       document.querySelector(".apply-button").disabled = false;
       document.querySelector(".apply-button").style.cursor = "pointer";
@@ -510,19 +535,23 @@ document.querySelector(".force-button").addEventListener("click", function () {
     });
 });
 
-//Event handler for the apply button
+// Event handler for the apply button
 document.querySelector(".apply-button").addEventListener("click", function () {
   const selectedTheory = document.getElementById("theories").value;
+  const applySpinner = document.getElementById("applySpinner");
 
   // Disable buttons immediately
   document.getElementById("messageInput").disabled = true;
-  document.querySelector(".apply-button").disabled = true;
-  document.querySelector(".initialize-button").disabled = true;
-  document.querySelector(".send-button").disabled = true;
-  document.querySelector(".save-button").disabled = true;
-  document.querySelector(".restart-button").disabled = true;
-  document.querySelector(".force-button").disabled = true;
-  document.querySelector(".evaluate-button").disabled = true;
+  const buttons = document.querySelectorAll(
+    ".apply-button, .initialize-button, .send-button, .save-button, .restart-button, .force-button, .evaluate-button"
+  );
+  buttons.forEach((button) => {
+    button.disabled = true;
+    button.style.cursor = "not-allowed";
+  });
+
+  // Show spinner
+  applySpinner.style.display = "inline-block";
 
   // Send the selected theory to the backend to apply
   fetch("/apply_theory", {
@@ -533,9 +562,10 @@ document.querySelector(".apply-button").addEventListener("click", function () {
     body: JSON.stringify({ selected_theory: selectedTheory }),
   })
     .then((response) => response.json())
-    .then((data) => {
-      if (data.status === "success") {
-        console.log(data);
+    .then((initializeData) => {
+      if (initializeData.status === "success") {
+        console.log(initializeData);
+
         // Call the initialize function
         const selectedSubpersonality = document.querySelector(
           'input[name="llms"]:checked'
@@ -548,7 +578,7 @@ document.querySelector(".apply-button").addEventListener("click", function () {
             slider.value;
         });
 
-        const initializeData = {
+        const data = {
           theory: selectedTheory,
           subpersonality: selectedSubpersonality,
           llm: document.getElementById("subpersonalities").value,
@@ -556,57 +586,48 @@ document.querySelector(".apply-button").addEventListener("click", function () {
         };
 
         return fetch("/initialize", {
-          // Return the fetch promise
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(initializeData),
+          body: JSON.stringify(data),
         });
       } else {
-        console.error("Failed to apply theory:", data.message);
-        showToast("Failed to change theory!", "failure");
-        throw new Error("Failed to apply theory");
+        throw new Error(initializeData.message || "Failed to apply theory");
       }
     })
-    .then((initData) => {
-      if (initData.status === "success") {
-        console.log(
-          "Chat reinitialized successfully:",
-          initData.character_state
-        );
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.status === "success") {
+        console.log("Chat reinitialized successfully:", data.character_state);
 
-        // Populate the character parameters
-        const characterParamsBody = document.getElementById(
-          "characterParamsBody"
-        );
+        // Populate character parameters
         characterParamsBody.innerHTML = "";
-        for (const [param, value] of Object.entries(initData.character_state)) {
+        for (const [param, value] of Object.entries(data.character_state)) {
           const row = document.createElement("tr");
           row.innerHTML = `<td>${param}</td><td>${value}</td>`;
           characterParamsBody.appendChild(row);
         }
 
-        console.log("Theory applied successfully:", data.message);
+        // Show character params and success toast
+        console.log("Theory applied successfully");
         showToast("Theory changed successfully!", "success");
+        characterParams.style.display = "block";
       } else {
-        console.error("Failed to reinitialize chat");
+        throw new Error("Failed to reinitialize chat");
       }
     })
     .catch((error) => {
       console.error("Error:", error);
-      showToast("Error applying theory", "failure");
+      showToast(error.message || "Error processing request", "failure");
     })
     .finally(() => {
-      // Re-enable buttons after all fetch calls are done
+      // Always hide the spinner and re-enable buttons
+      applySpinner.style.display = "none";
       document.getElementById("messageInput").disabled = false;
-      document.querySelector(".apply-button").disabled = false;
-      document.querySelector(".apply-button").style.cursor = "pointer";
-      document.querySelector(".initialize-button").disabled = false;
-      document.querySelector(".send-button").disabled = false;
-      document.querySelector(".save-button").disabled = false;
-      document.querySelector(".restart-button").disabled = false;
-      document.querySelector(".force-button").disabled = false;
-      document.querySelector(".evaluate-button").disabled = false;
+      buttons.forEach((button) => {
+        button.disabled = false;
+        button.style.cursor = "pointer";
+      });
     });
 });
