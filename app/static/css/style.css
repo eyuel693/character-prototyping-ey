@@ -211,13 +211,14 @@ textarea:disabled {
 }
 
 .send-button {
-  padding: 10px;
+    align-self: end;
+  padding: 18px;
   background-color: #85cd6f;
   border: none;
   color: #fff;
   border-radius: 0 5px 5px 0;
   cursor: pointer;
-  height: 100%;
+  max-height: 60px; /* Limit the height of the button */
   width: 60px; /* Increase the width a little bit */
 }
 

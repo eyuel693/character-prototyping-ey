@@ -254,6 +254,20 @@ function updateSliders(data) {
   }
 }
 
+//Changes the slider values to the evaluated slider values
+function updateSlidersWithEvaluatedValues(sliders, data) {
+  for (const slider of sliders) {
+    slider.value =
+      data[
+        slider.previousElementSibling.textContent
+          .toLowerCase()
+          .replace(/\s+/g, "_")
+      ];
+    const event = new Event("input", { bubbles: true });
+    slider.dispatchEvent(event);
+  }
+}
+
 // send data to initialize chat when the initialize button is clicked
 document
   .querySelector(".initialize-button")
@@ -459,6 +473,99 @@ document.querySelector(".save-button").addEventListener("click", function () {
     .finally(() => {
       spinner.style.display = "none";
     });
+});
+
+document
+  .querySelector(".evaluate-button")
+  .addEventListener("click", function () {
+    const characterParamsBody = document.getElementById("characterParamsBody");
+    const spinner = document.createElement("div");
+    spinner.className = "spinner";
+    spinner.id = "saveSpinner";
+
+    // Insert the spinner before the "Save" text
+    this.insertBefore(spinner, this.firstChild);
+    spinner.style.display = "inline-block";
+
+    const selectedTheory = document.getElementById("theories").value;
+    const selectedSubpersonality = document.querySelector(
+      'input[name="llms"]:checked'
+    ).value;
+    //const selectedLLM = document.getElementById('subpersonalities').value;
+
+    const sliders = document.querySelectorAll(".slider");
+    const sliderValues = {};
+    sliders.forEach((slider) => {
+      sliderValues[slider.previousElementSibling.textContent] = slider.value;
+    });
+
+    const data = {
+      theory: selectedTheory,
+      subpersonality: selectedSubpersonality,
+      sliders: sliderValues,
+    };
+
+    fetch("/evaluate_character", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        // console.log("data")
+        if (data.status === "success") {
+          console.log(data);
+          // update sliders with evaluated values
+          updateSlidersWithEvaluatedValues(sliders, data.params);
+
+          // update character params
+          characterParamsBody.innerHTML = "";
+          for (const [param, value] of Object.entries(data.characters_params)) {
+            const row = document.createElement("tr");
+            row.innerHTML = `<td>${param}</td><td>${value}</td>`;
+            characterParamsBody.appendChild(row);
+          }
+
+          // show rationale
+          document.getElementById("rationaleText").value = data.rationale;
+
+          showToast("Evaluation completed successfully!", "success");
+        } else {
+          console.error("Failed to complete evaluation");
+          showToast("Failed to complete evaluation", "failure");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        showToast("Error completing evaluation", "failure");
+      })
+      .finally(() => {
+        // Hide spinner
+        spinner.style.display = "none";
+      });
+  });
+
+// Send the currently selected theory to the backend when the page loads
+fetch("/set_theory", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ theory: selectedTheory }),
+});
+
+document.getElementById("theories").addEventListener("change", function () {
+  selectedTheory = this.value;
+  // Send the selected theory to the backend
+  fetch("/set_theory", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ theory: selectedTheory }),
+  });
 });
 
 // send data to force_parameters when the force parameters is clicked
