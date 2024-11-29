@@ -92,6 +92,7 @@
             placeholder="Type your message here"
             rows="2"
             style="width: 100%; padding: 8px"
+            oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 8 * 24) + 'px';"
             disabled
           ></textarea>
           <button class="send-button" onclick="sendMessage()" disabled>
@@ -163,7 +164,7 @@
             onclick="info()"
             disabled
           >
-            Evaluate Characteristics
+            Evaluate Character state
           </button>
         </div>
       </div>

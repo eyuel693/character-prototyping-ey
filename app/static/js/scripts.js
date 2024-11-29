@@ -4,186 +4,186 @@ let selectedTheory = document.getElementById("theories").value;
 let selectedSubpersonality = "";
 
 function sendMessage() {
-    const input = document.getElementById("messageInput");
-    const message = input.value.trim();
+	const input = document.getElementById("messageInput");
+	const message = input.value.trim();
 
-    if (message) {
-        const chatArea = document.getElementById("chatArea");
-        const messageElement = document.createElement("div");
-        messageElement.className = "message sent";
-        messageElement.textContent = message;
-        chatArea.appendChild(messageElement);
-        input.value = "";
-        chatArea.scrollTop = chatArea.scrollHeight;
+	if (message) {
+		const chatArea = document.getElementById("chatArea");
+		const messageElement = document.createElement("div");
+		messageElement.className = "message sent";
+		messageElement.textContent = message;
+		chatArea.appendChild(messageElement);
+		input.value = "";
+		chatArea.scrollTop = chatArea.scrollHeight;
 
-        // Create the spinner element dynamically
-        const spinnerElement = document.createElement("div");
-        spinnerElement.className = "chatSpinner";
-        spinnerElement.id = "chatSpinner";
-        spinnerElement.innerHTML = `
+		// Create the spinner element dynamically
+		const spinnerElement = document.createElement("div");
+		spinnerElement.className = "chatSpinner";
+		spinnerElement.id = "chatSpinner";
+		spinnerElement.innerHTML = `
       <div class="dot"></div>
       <div class="dot"></div>
       <div class="dot"></div>
     `;
-        chatArea.appendChild(spinnerElement);
-        chatArea.scrollTop = chatArea.scrollHeight;
+		chatArea.appendChild(spinnerElement);
+		chatArea.scrollTop = chatArea.scrollHeight;
 
-        // Send user message to the /chat route
-        fetch("/chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({user_message: message}),
-        })
-            .then((response) => response.json())
-            .then((data) => {
-                spinnerElement.style.display = "none";
-                if (data.response) {
-                    const botMessageElement = document.createElement("div");
-                    botMessageElement.className = "message received";
-                    botMessageElement.textContent = data.response;
-                    chatArea.appendChild(botMessageElement);
+		// Send user message to the /chat route
+		fetch("/chat", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ user_message: message }),
+		})
+			.then((response) => response.json())
+			.then((data) => {
+				spinnerElement.style.display = "none";
+				if (data.response) {
+					const botMessageElement = document.createElement("div");
+					botMessageElement.className = "message received";
+					botMessageElement.textContent = data.response;
+					chatArea.appendChild(botMessageElement);
 
-                    // Update rationale and expressions text fields
-                    document.getElementById("rationaleText").value = data.rationale;
+					// Update rationale and expressions text fields
+					document.getElementById("rationaleText").value = data.rationale;
 
-                    // Format expressions in a readable way
-                    const expressions = data.expressions;
-                    updateExpressionsTable(expressions);
+					// Format expressions in a readable way
+					const expressions = data.expressions;
+					updateExpressionsTable(expressions);
 
-                    adjustTextareaHeight();
+					adjustTextareaHeight();
 
-                    chatArea.scrollTop = chatArea.scrollHeight;
-                }
-            })
-            .catch((error) => {
-                spinnerElement.style.display = "none";
-                console.error("Error:", error);
-            });
-    }
+					chatArea.scrollTop = chatArea.scrollHeight;
+				}
+			})
+			.catch((error) => {
+				spinnerElement.style.display = "none";
+				console.error("Error:", error);
+			});
+	}
 }
 
 document
-    .getElementById("messageInput")
-    .addEventListener("keypress", function (e) {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-        } else if (e.key === "Enter" && e.shiftKey) {
-            e.preventDefault();
-            this.value += "\n";
-        }
-    });
+	.getElementById("messageInput")
+	.addEventListener("keypress", function (e) {
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
+			sendMessage();
+		} else if (e.key === "Enter" && e.shiftKey) {
+			e.preventDefault();
+			this.value += "\n";
+		}
+	});
 
 // Initialize sliders for the default value ('Custom') when the page loads
 initializeSlidersWithDefaultValues();
 
 // Event listener for the radio buttons
 llmsContainer.addEventListener("change", function (event) {
-    selectedSubpersonality = event.target.value;
-    const subpersonalityShortRep = getSubpersonalityShortRep(
-        selectedSubpersonality
-    );
+	selectedSubpersonality = event.target.value;
+	const subpersonalityShortRep = getSubpersonalityShortRep(
+		selectedSubpersonality
+	);
 
-    if (subpersonalityShortRep) {
-        fetchParams(subpersonalityShortRep);
-        sliders.classList.add("disabled-slider");
-    } else {
-        initializeSlidersWithDefaultValues();
-        sliders.classList.remove("disabled-slider");
-    }
+	if (subpersonalityShortRep) {
+		fetchParams(subpersonalityShortRep);
+		sliders.classList.add("disabled-slider");
+	} else {
+		initializeSlidersWithDefaultValues();
+		sliders.classList.remove("disabled-slider");
+	}
 });
 
 // Event listener for select theories
 document.getElementById("theories").addEventListener("change", function () {
-    selectedTheory = this.value;
-    if (selectedSubpersonality) {
-        const subpersonalityShortRep = getSubpersonalityShortRep(
-            selectedSubpersonality
-        );
+	selectedTheory = this.value;
+	if (selectedSubpersonality) {
+		const subpersonalityShortRep = getSubpersonalityShortRep(
+			selectedSubpersonality
+		);
 
-        if (subpersonalityShortRep) {
-            fetchParams(subpersonalityShortRep);
-            return;
-        }
-    }
+		if (subpersonalityShortRep) {
+			fetchParams(subpersonalityShortRep);
+			return;
+		}
+	}
 
-    initializeSlidersWithDefaultValues();
+	initializeSlidersWithDefaultValues();
 });
 
 //Sets the subpersonality in the form the backend expects
 function getSubpersonalityShortRep(subpersonality) {
-    const mapping = {
-        "Crazy goth artist": "CGA",
-        "Curious nerd": "CN",
-        "Serious business lady": "SBL",
-    };
-    return mapping[subpersonality] || "";
+	const mapping = {
+		"Crazy goth artist": "CGA",
+		"Curious nerd": "CN",
+		"Serious business lady": "SBL",
+	};
+	return mapping[subpersonality] || "";
 }
 
 //Sends a request to fetch slider values based on the selected subpersonality
 function fetchParams(subpersonalityShortRep) {
-    fetch("/get_params", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({subpersonality: subpersonalityShortRep}),
-    })
-        .then((response) =>
-            response.ok
-                ? response.json()
-                : Promise.reject("Error fetching parameters")
-        )
-        .then((data) => updateSliders(data))
-        .catch((error) => console.error("Error:", error));
+	fetch("/get_params", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ subpersonality: subpersonalityShortRep }),
+	})
+		.then((response) =>
+			response.ok
+				? response.json()
+				: Promise.reject("Error fetching parameters")
+		)
+		.then((data) => updateSliders(data))
+		.catch((error) => console.error("Error:", error));
 }
 
 // Initializes sliders to default values if custom subpersonality is selected
 function initializeSlidersWithDefaultValues() {
-    const defaultPsiTheory = {
-        "Arousal level": 4,
-        "Emotional valence": 4,
-        "Goal directedness": 4,
-        "Resolution level": 4,
-        "Securing rate": 4,
-        "Selection threshold": 4,
-    };
-    const defaultFfm = {
-        Agreeableness: 4,
-        Conscientiousness: 4,
-        Extraversion: 4,
-        Neuroticism: 4,
-        Openness: 4,
-    };
-    const defaultSpiralDynamics = {
-        Absolutistic: 4,
-        Egocentric: 4,
-        Holistic: 4,
-        Multiplistic: 4,
-        Relativistic: 4,
-        Survival: 4,
-        Systemic: 4,
-        Tribalistic: 4,
-    };
+	const defaultPsiTheory = {
+		"Arousal level": 4,
+		"Emotional valence": 4,
+		"Goal directedness": 4,
+		"Resolution level": 4,
+		"Securing rate": 4,
+		"Selection threshold": 4,
+	};
+	const defaultFfm = {
+		Agreeableness: 4,
+		Conscientiousness: 4,
+		Extraversion: 4,
+		Neuroticism: 4,
+		Openness: 4,
+	};
+	const defaultSpiralDynamics = {
+		Absolutistic: 4,
+		Egocentric: 4,
+		Holistic: 4,
+		Multiplistic: 4,
+		Relativistic: 4,
+		Survival: 4,
+		Systemic: 4,
+		Tribalistic: 4,
+	};
 
-    if (selectedTheory === "Dorners Psi Theory") {
-        createSliders(sliders, defaultPsiTheory);
-    } else if (selectedTheory === "Five Factor Model") {
-        createSliders(sliders, defaultFfm);
-    } else if (selectedTheory === "Spiral Dynamics") {
-        createSliders(sliders, defaultSpiralDynamics);
-    }
+	if (selectedTheory === "Dorners Psi Theory") {
+		createSliders(sliders, defaultPsiTheory);
+	} else if (selectedTheory === "Five Factor Model") {
+		createSliders(sliders, defaultFfm);
+	} else if (selectedTheory === "Spiral Dynamics") {
+		createSliders(sliders, defaultSpiralDynamics);
+	}
 }
 
 // creates the sliders and appends them to the container
 function createSliders(container, params) {
-    container.innerHTML = "";
+	container.innerHTML = "";
 
-    // Loop through each parameter to create a slider
-    for (const [label, value] of Object.entries(params)) {
-        const sliderId = label.toLowerCase().replace(/\s+/g, "-");
+	// Loop through each parameter to create a slider
+	for (const [label, value] of Object.entries(params)) {
+		const sliderId = label.toLowerCase().replace(/\s+/g, "-");
 
-        container.innerHTML += `
+		container.innerHTML += `
       <div class="slider-group">
         <label for="${sliderId}">${label}</label>
         <input
@@ -197,237 +197,346 @@ function createSliders(container, params) {
         <span class="slider-value" id="${sliderId}-value">${value}</span>
       </div>
     `;
-    }
+	}
 
-    document.querySelectorAll(".slider").forEach((slider) => {
-        const valueDisplay = document.getElementById(`${slider.id}-value`);
+	document.querySelectorAll(".slider").forEach((slider) => {
+		const valueDisplay = document.getElementById(`${slider.id}-value`);
 
-        slider.addEventListener("input", function () {
-            const min = slider.min;
-            const max = slider.max;
-            const value = slider.value;
+		slider.addEventListener("input", function () {
+			const min = slider.min;
+			const max = slider.max;
+			const value = slider.value;
 
-            // Update the displayed value
-            valueDisplay.textContent = value;
+			// Update the displayed value
+			valueDisplay.textContent = value;
 
-            // Calculate position based on slider value
-            const percent = ((value - min) / (max - min)) * 100;
-            valueDisplay.style.left = `calc(${percent}% - 10px)`; // Adjust -10px to center above the thumb
-            valueDisplay.style.top = "35px";
+			// Calculate position based on slider value
+			const percent = ((value - min) / (max - min)) * 100;
+			valueDisplay.style.left = `calc(${percent}% - 10px)`; // Adjust -10px to center above the thumb
+			valueDisplay.style.top = "35px";
 
-            // Update color based on slider thumb
-            valueDisplay.style.color = "white"; // Change to the same color as the slider if needed
-        });
-    });
+			// Update color based on slider thumb
+			valueDisplay.style.color = "white"; // Change to the same color as the slider if needed
+		});
+	});
 }
 
 //Updates slider values based on data received from the backend
 function updateSliders(data) {
-    if (selectedTheory === "Dorners Psi Theory") {
-        createSliders(sliders, data.psi_theory_slider_params);
-    } else if (selectedTheory === "Five Factor Model") {
-        createSliders(sliders, data.ffm_slider_params);
-    } else if (selectedTheory === "Spiral Dynamics") {
-        createSliders(sliders, data.spiral_dynamics_slider_params);
-    }
+	if (selectedTheory === "Dorners Psi Theory") {
+		createSliders(sliders, data.psi_theory_slider_params);
+	} else if (selectedTheory === "Five Factor Model") {
+		createSliders(sliders, data.ffm_slider_params);
+	} else if (selectedTheory === "Spiral Dynamics") {
+		createSliders(sliders, data.spiral_dynamics_slider_params);
+	}
+}
+
+//Changes the slider values to the evaluated slider values
+function updateSlidersWithEvaluatedValues(sliders, data) {
+	for (const slider of sliders) {
+		slider.value =
+			data[
+				slider.previousElementSibling.textContent
+					.toLowerCase()
+					.replace(/\s+/g, "_")
+			];
+		const event = new Event("input", { bubbles: true });
+		slider.dispatchEvent(event);
+	}
 }
 
 // send data to initialize chat when the initialize button is clicked
 document
-    .querySelector(".initialize-button")
-    .addEventListener("click", function () {
-        const spinner = document.getElementById("spinner");
-        const characterParams = document.getElementById("characterParams");
-        const characterParamsBody = document.getElementById("characterParamsBody");
+	.querySelector(".initialize-button")
+	.addEventListener("click", function () {
+		const spinner = document.getElementById("spinner");
+		const characterParams = document.getElementById("characterParams");
+		const characterParamsBody = document.getElementById("characterParamsBody");
 
-        // Show spinner and hide character params
-        spinner.style.display = "inline-block";
-        characterParams.style.display = "none";
+		// Show spinner and hide character params
+		spinner.style.display = "inline-block";
+		characterParams.style.display = "none";
 
-        const selectedTheory = document.getElementById("theories").value;
-        const selectedSubpersonality = document.querySelector(
-            'input[name="llms"]:checked'
-        ).value;
-        const selectedLLM = document.getElementById("subpersonalities").value;
+		const selectedTheory = document.getElementById("theories").value;
+		const selectedSubpersonality = document.querySelector(
+			'input[name="llms"]:checked'
+		).value;
+		const selectedLLM = document.getElementById("subpersonalities").value;
 
-        const sliders = document.querySelectorAll(".slider");
-        const sliderValues = {};
-        sliders.forEach((slider) => {
-            sliderValues[slider.previousElementSibling.textContent] = slider.value;
-        });
+		const sliders = document.querySelectorAll(".slider");
+		const sliderValues = {};
+		sliders.forEach((slider) => {
+			sliderValues[slider.previousElementSibling.textContent] = slider.value;
+		});
 
-        const data = {
-            theory: selectedTheory,
-            subpersonality: selectedSubpersonality,
-            llm: selectedLLM,
-            sliders: sliderValues,
-        };
+		const data = {
+			theory: selectedTheory,
+			subpersonality: selectedSubpersonality,
+			llm: selectedLLM,
+			sliders: sliderValues,
+		};
 
-        fetch("/initialize", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        })
-            .then((response) => response.json())
-            .then((data) => {
-                if (data.status === "success") {
-                    console.log("Chat initialized successfully:", data.character_state);
+		fetch("/initialize", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(data),
+		})
+			.then((response) => response.json())
+			.then((data) => {
+				if (data.status === "success") {
+					console.log("Chat initialized successfully:", data.character_state);
 
-                    // Populate character parameters
-                    characterParamsBody.innerHTML = "";
-                    for (const [param, value] of Object.entries(data.character_state)) {
-                        const row = document.createElement("tr");
-                        row.innerHTML = `<td>${param}</td><td>${value}</td>`;
-                        characterParamsBody.appendChild(row);
-                    }
+					// Populate character parameters
+					characterParamsBody.innerHTML = "";
+					for (const [param, value] of Object.entries(data.character_state)) {
+						const row = document.createElement("tr");
+						row.innerHTML = `<td>${param}</td><td>${value}</td>`;
+						characterParamsBody.appendChild(row);
+					}
 
-                    // Show character params and success toast
-                    characterParams.style.display = "block";
-                    showToast("Chat initialized successfully!", "success");
-                    document.getElementById("messageInput").disabled = false;
-                    document.querySelector(".send-button").disabled = false;
-                    document.querySelector(".save-button").disabled = false;
-                    document.querySelector(".restart-button").disabled = false;
-                    document.querySelector(".force-button").disabled = false;
-                    document.querySelector(".evaluate-button").disabled = false;
-                } else {
-                    console.error("Failed to initialize chat");
-                    showToast("Failed to initialize chat", "failure");
-                }
-            })
-            .catch((error) => {
-                console.error("Error:", error);
-                showToast("Error initializing chat", "failure");
-            })
-            .finally(() => {
-                // Hide spinner
-                spinner.style.display = "none";
-            });
-    });
+					// Show character params and success toast
+					characterParams.style.display = "block";
+					showToast("Chat initialized successfully!", "success");
+					document.getElementById("messageInput").disabled = false;
+					document.querySelector(".send-button").disabled = false;
+					document.querySelector(".save-button").disabled = false;
+					document.querySelector(".restart-button").disabled = false;
+					document.querySelector(".force-button").disabled = false;
+					document.querySelector(".evaluate-button").disabled = false;
+				} else {
+					console.error("Failed to initialize chat");
+					showToast("Failed to initialize chat", "failure");
+				}
+			})
+			.catch((error) => {
+				console.error("Error:", error);
+				showToast("Error initializing chat", "failure");
+			})
+			.finally(() => {
+				// Hide spinner
+				spinner.style.display = "none";
+			});
+	});
 
 function showToast(message, type) {
-    const toast = document.createElement("div");
-    toast.className = "toast";
-    toast.textContent = message;
-    if (type === "success") {
-        toast.classList.add("success");
-    } else if (type === "failure") {
-        toast.classList.add("failure");
-    }
-    document.body.appendChild(toast);
-    toast.classList.add("show");
-    setTimeout(() => {
-        toast.classList.remove("show");
-        document.body.removeChild(toast);
-    }, 3000);
+	const toast = document.createElement("div");
+	toast.className = "toast";
+	toast.textContent = message;
+	if (type === "success") {
+		toast.classList.add("success");
+	} else if (type === "failure") {
+		toast.classList.add("failure");
+	}
+	document.body.appendChild(toast);
+	toast.classList.add("show");
+	setTimeout(() => {
+		toast.classList.remove("show");
+		document.body.removeChild(toast);
+	}, 3000);
 }
 
 // Displays expressions in a table
 function updateExpressionsTable(expressions) {
-    if (!expressions || typeof expressions !== "object") {
-        console.error("Invalid expressions object:", expressions);
-        return;
-    }
+	if (!expressions || typeof expressions !== "object") {
+		console.error("Invalid expressions object:", expressions);
+		return;
+	}
 
-    const expressionsTableBody = document
-        .getElementById("expressionsTable")
-        .getElementsByTagName("tbody")[0];
+	const expressionsTableBody = document
+		.getElementById("expressionsTable")
+		.getElementsByTagName("tbody")[0];
 
-    // Clear the existing rows
-    expressionsTableBody.innerHTML = "";
+	// Clear the existing rows
+	expressionsTableBody.innerHTML = "";
 
-    // Create a row for each expression
-    for (const [key, value] of Object.entries(expressions)) {
-        const row = document.createElement("tr");
+	// Create a row for each expression
+	for (const [key, value] of Object.entries(expressions)) {
+		const row = document.createElement("tr");
 
-        const keyCell = document.createElement("td");
-        keyCell.textContent = key;
+		const keyCell = document.createElement("td");
+		keyCell.textContent = key;
 
-        const valueCell = document.createElement("td");
-        valueCell.textContent = value;
+		const valueCell = document.createElement("td");
+		valueCell.textContent = value;
 
-        row.appendChild(keyCell);
-        row.appendChild(valueCell);
-        expressionsTableBody.appendChild(row);
-    }
+		row.appendChild(keyCell);
+		row.appendChild(valueCell);
+		expressionsTableBody.appendChild(row);
+	}
 }
 
 function adjustTextareaHeight() {
-    const textarea = document.getElementById("rationaleText");
-    textarea.style.height = "auto";
-    textarea.style.height = `${textarea.scrollHeight}px`;
+	const textarea = document.getElementById("rationaleText");
+	textarea.style.height = "auto";
+	textarea.style.height = `${textarea.scrollHeight}px`;
 
-    const maxHeight = 200;
-    if (textarea.scrollHeight > maxHeight) {
-        textarea.style.height = `${maxHeight}px`;
-    }
+	const maxHeight = 200;
+	if (textarea.scrollHeight > maxHeight) {
+		textarea.style.height = `${maxHeight}px`;
+	}
 }
 
 document
-    .getElementById("restart-button")
-    .addEventListener("click", function () {
-        const chatArea = document.getElementById("chatArea");
-        chatArea.innerHTML = "";
-        chatArea.scrollTop = 0;
+	.getElementById("restart-button")
+	.addEventListener("click", function () {
+		const chatArea = document.getElementById("chatArea");
+		chatArea.innerHTML = "";
+		chatArea.scrollTop = 0;
 
-        document.getElementById("messageInput").value = "";
-        document.getElementById("rationaleText").value = "";
-        document
-            .getElementById("expressionsTable")
-            .getElementsByTagName("tbody")[0].innerHTML = "";
-        document.getElementById("expressionsText").style.height = "100px";
+		document.getElementById("messageInput").value = "";
+		document.getElementById("rationaleText").value = "";
+		document
+			.getElementById("expressionsTable")
+			.getElementsByTagName("tbody")[0].innerHTML = "";
+		document.getElementById("expressionsText").style.height = "100px";
 
-        document.getElementById("messageInput").disabled = true;
-        document.querySelector(".send-button").disabled = true;
-        document.querySelector(".save-button").disabled = true;
-        document.querySelector(".restart-button").disabled = true;
-        document.querySelector(".force-button").disabled = true;
-        document.querySelector(".evaluate-button").disabled = true;
+		document.getElementById("messageInput").disabled = true;
+		document.querySelector(".send-button").disabled = true;
+		document.querySelector(".save-button").disabled = true;
+		document.querySelector(".restart-button").disabled = true;
+		document.querySelector(".force-button").disabled = true;
+		document.querySelector(".evaluate-button").disabled = true;
 
-        showToast("Interface restarted successfully!", "success");
-    });
+		showToast("Interface restarted successfully!", "success");
+	});
 
 document.querySelector(".save-button").addEventListener("click", function () {
-    const spinner = document.createElement("div");
-    spinner.className = "spinner";
-    spinner.id = "saveSpinner";
+	const spinner = document.createElement("div");
+	spinner.className = "spinner";
+	spinner.id = "saveSpinner";
 
-    // Insert the spinner before the "Save" text
-    this.insertBefore(spinner, this.firstChild);
-    spinner.style.display = "inline-block";
+	// Insert the spinner before the "Save" text
+	this.insertBefore(spinner, this.firstChild);
+	spinner.style.display = "inline-block";
 
-    const logFileName = document.getElementById("logFileName").value;
-    const selectedTheory = document.getElementById("theories").value;
-    const selectedLLM = document.getElementById("subpersonalities").value;
+	const logFileName = document.getElementById("logFileName").value;
+	const selectedTheory = document.getElementById("theories").value;
+	const selectedLLM = document.getElementById("subpersonalities").value;
 
-    const data = {
-        log_filename: logFileName,
-        psychological_theory: selectedTheory,
-        model: selectedLLM
-    };
+	const data = {
+		log_filename: logFileName,
+		psychological_theory: selectedTheory,
+		model: selectedLLM,
+	};
 
-    fetch("/save_logs", {
-        method: "POST",
+	fetch("/save_logs", {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify(data),
+	})
+		.then((response) => response.json())
+		.then((data) => {
+			if (data.status === "success") {
+				showToast("Logs saved successfully!", "success");
+			} else {
+				showToast("Failed to save logs", "failure");
+			}
+		})
+		.catch((error) => {
+			console.error("Error:", error);
+			showToast("Error saving logs", "failure");
+		})
+		.finally(() => {
+			spinner.style.display = "none";
+		});
+});
+
+document
+	.querySelector(".evaluate-button")
+	.addEventListener("click", function () {
+		const characterParamsBody = document.getElementById("characterParamsBody");
+        const spinner = document.createElement("div");
+        spinner.className = "spinner";
+        spinner.id = "saveSpinner";
+
+        // Insert the spinner before the "Save" text
+        this.insertBefore(spinner, this.firstChild);
+        spinner.style.display = "inline-block";
+
+		const selectedTheory = document.getElementById("theories").value;
+		const selectedSubpersonality = document.querySelector(
+			'input[name="llms"]:checked'
+		).value;
+		//const selectedLLM = document.getElementById('subpersonalities').value;
+
+		const sliders = document.querySelectorAll(".slider");
+		const sliderValues = {};
+		sliders.forEach((slider) => {
+			sliderValues[slider.previousElementSibling.textContent] = slider.value;
+		});
+
+		const data = {
+			theory: selectedTheory,
+			subpersonality: selectedSubpersonality,
+			sliders: sliderValues,
+		};
+
+		fetch("/evaluate_character", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(data),
+		})
+			.then((response) => response.json())
+			.then((data) => {
+				// console.log("data")
+				if (data.status === "success") {
+					console.log(data);
+					// update sliders with evaluated values
+					updateSlidersWithEvaluatedValues(sliders, data.params);
+
+					// update character params
+					characterParamsBody.innerHTML = "";
+					for (const [param, value] of Object.entries(data.characters_params)) {
+						const row = document.createElement("tr");
+						row.innerHTML = `<td>${param}</td><td>${value}</td>`;
+						characterParamsBody.appendChild(row);
+					}
+
+					// show rationale
+					document.getElementById("rationaleText").value = data.rationale;
+
+					showToast("Evaluation completed successfully!", "success");
+				} else {
+					console.error("Failed to complete evaluation");
+					showToast("Failed to complete evaluation", "failure");
+				}
+			})
+			.catch((error) => {
+				console.error("Error:", error);
+				showToast("Error completing evaluation", "failure");
+			})
+			.finally(() => {
+				// Hide spinner
+				spinner.style.display = "none";
+			});
+	});
+
+// Send the currently selected theory to the backend when the page loads
+fetch('/set_theory', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ theory: selectedTheory }),
+});
+
+document.getElementById("theories").addEventListener("change", function() {
+    selectedTheory = this.value;
+    // Send the selected theory to the backend
+    fetch('/set_theory', {
+        method: 'POST',
         headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
-    })
-    .then((response) => response.json())
-    .then((data) => {
-        if (data.status === "success") {
-            showToast("Logs saved successfully!", "success");
-        } else {
-            showToast("Failed to save logs", "failure");
-        }
-    })
-    .catch((error) => {
-        console.error("Error:", error);
-        showToast("Error saving logs", "failure");
-    })
-    .finally(() => {
-        spinner.style.display = "none";
+        body: JSON.stringify({ theory: selectedTheory }),
     });
 });
+
+
