@@ -449,14 +449,14 @@ document.querySelector(".save-button").addEventListener("click", function () {
 document
 	.querySelector(".evaluate-button")
 	.addEventListener("click", function () {
-		const spinner = document.getElementById("evaluate-buttons");
-		// const characterParams = document.getElementById('characterParams');
 		const characterParamsBody = document.getElementById("characterParamsBody");
+        const spinner = document.createElement("div");
+        spinner.className = "spinner";
+        spinner.id = "saveSpinner";
 
-		// // Show spinner and hide evaluation params
-		spinner.style.display = "inline-block";
-		//characterParams.style.display = 'none';
-		// evaluationParams.style.display = 'none';
+        // Insert the spinner before the "Save" text
+        this.insertBefore(spinner, this.firstChild);
+        spinner.style.display = "inline-block";
 
 		const selectedTheory = document.getElementById("theories").value;
 		const selectedSubpersonality = document.querySelector(
@@ -517,3 +517,26 @@ document
 				spinner.style.display = "none";
 			});
 	});
+
+// Send the currently selected theory to the backend when the page loads
+fetch('/set_theory', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ theory: selectedTheory }),
+});
+
+document.getElementById("theories").addEventListener("change", function() {
+    selectedTheory = this.value;
+    // Send the selected theory to the backend
+    fetch('/set_theory', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ theory: selectedTheory }),
+    });
+});
+
+

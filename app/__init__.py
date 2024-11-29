@@ -306,5 +306,13 @@ def create_app():
         except Exception as e:
             app.logger.error(f"Failed to save logs: {e}")
             return jsonify({'status': 'error', 'message': str(e)}), 500
+        
+    @app.route('/set_theory', methods=['POST'])
+    def set_theory():
+        data = request.get_json()
+        session['selected_theory'] = data.get('theory')
+        return jsonify({'status': 'success'})
+    
+    
 
     return app
