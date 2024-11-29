@@ -242,8 +242,7 @@ class TextPrompt(ABC):
                 {
                     "chat_log": self.get_by_session_id(self.session_id).messages,
                     "sliding_scale": self.prompts["sliding_scale"],
-                    "ffm_theory_parameters": str(self.character_state),
-                    "psi_theory_parameters": str(self.character_state),
+                    "five_factor_model": str(self.character_state),
                 }
             )
         elif theory == "Spiral Dynamics":
@@ -252,7 +251,7 @@ class TextPrompt(ABC):
                     "chat_log": self.get_by_session_id(self.session_id).messages,
                     "sliding_scale": self.prompts["sliding_scale"],
                     "spiral_dynamics_theory": str(self.character_state),
-                    "psi_theory_parameters": str(self.character_state),
+                    "spiral_dynamics_theory_parameters": str(self.character_state),
                 }
             )
 
