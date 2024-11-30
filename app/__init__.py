@@ -286,6 +286,81 @@ def create_app():
             print(f"Evaluation failed: {e}")
             return jsonify({'status': 'error'})
 
+    @app.route('/force_parameters', methods = ['POST'])
+    def force_parameters():
+        """Handle the Force Parameters button click event."""
+        try:
+            data = request.get_json()
+            slider_params = data.get('sliders')
+
+            # Access the stored TextPrompt instance
+            text_prompt = app.config.get('text_prompt')
+            if not text_prompt:
+                raise RuntimeError("TextPrompt instance is not initialized.")
+            
+            text_prompt.update_character_state(slider_params, text_prompt=text_prompt)
+
+            return jsonify({
+                "status": "success",
+                "message": "Character parameters updated successfully!",
+                'character_state': text_prompt.character_state,
+            })
+        except Exception as e:
+            print(f"Failed to update character parameters: {e}")
+            return jsonify({
+                "status": "error",
+                "message": "Failed to update character parameters!"
+            }), 500
+
+
+    @app.route('/apply_theory', methods=['POST'])
+    def apply_theory():
+        """
+        Handle the Apply button functionality to change the psychological theory.
+        """
+        try:
+            data = request.get_json()
+
+            # Retrieve the selected psychological theory
+            selected_theory = data.get('selected_theory')
+
+            # Add a system message indicating the theory change
+            theory_change_message = {
+                "role": "system",
+                "content": f"The psychological theory has been changed to {selected_theory}. If you encounter factual questions that may be conflicting between the chat history and the current theory, please prioritize facts or behaviours in the current theory."
+            }
+
+            # Update prompts and psychological theory
+            if selected_theory == 'Dorners Psi Theory':
+                prompts['prompt6'] = prompts.get('prompt6')
+            elif selected_theory == 'Five Factor Model':
+                prompts['prompt6'] = prompts.get('prompt7_5')
+            elif selected_theory == 'Spiral Dynamics':
+                prompts['prompt6'] = prompts.get('prompt8_5')
+
+            # Access the TextPrompt instance stored in the Flask app config
+            text_prompt = app.config.get('text_prompt')
+            if not text_prompt:
+                raise RuntimeError("TextPrompt instance is not initialized.")
+
+            # Add the theory change message to the TextPrompt instance
+            try:
+                text_prompt.get_by_session_id(text_prompt.session_id).add_message(theory_change_message)
+            except Exception as e:
+                print(f"Failed to add theory change message: {e}")
+
+            return jsonify({
+                "status": "success",
+                "message": "Psychological theory changed successfully!",
+            })
+
+        except Exception as e:
+            print(f"Failed to apply theory: {e}")
+            return jsonify({
+                "status": "error",
+                "message": "Failed to change psychological theory."
+            }), 500
+        
     @app.route('/save_logs', methods=['POST'])
     def save_logs():
         try:
