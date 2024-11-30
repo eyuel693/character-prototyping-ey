@@ -223,6 +223,7 @@ def create_app():
         try:
             data = request.get_json()
             user_message = data['user_message']
+            slider_params = data['sliders']
 
             # Access the stored TextPrompt instance
             text_prompt = app.config.get('text_prompt')
@@ -230,7 +231,7 @@ def create_app():
                 raise RuntimeError("TextPrompt instance is not initialized.")
 
             # Get a response from the LLM
-            response, rationale, expressions = text_prompt.generate_response(user_message)
+            response, rationale, expressions = text_prompt.generate_response(user_message, slider_params)
 
             # Store rationale and expressions for each interaction
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
