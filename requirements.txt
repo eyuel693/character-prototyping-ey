@@ -47,3 +47,4 @@ notebook~=7.0.8
 google-auth~=2.20.0
 google-api-python-client~=2.70.0
 langsmith
+flask_executor
