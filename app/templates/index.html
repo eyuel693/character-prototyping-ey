@@ -56,6 +56,19 @@
               <div class="spinner" id="spinner" style="display: none"></div>
               Initialize Chat
             </button>
+            <button
+              class="force-button"
+              id="force-button"
+              onclick="save()"
+              disabled
+            >
+              <div
+                class="spinner"
+                id="forceSpinner"
+                style="display: none"
+              ></div>
+              Force Parameters
+            </button>
           </div>
         </div>
         <div class="chat-item1" id="characterParams" style="display: none">
@@ -82,6 +95,7 @@
             {% endfor %}
           </select>
           <button class="apply-button" disabled style="cursor: not-allowed">
+            <div class="spinner" id="applySpinner" style="display: none"></div>
             Apply
           </button>
         </div>
@@ -149,14 +163,6 @@
             disabled
           >
             Restart Interface
-          </button>
-          <button
-            class="force-button"
-            id="force-button"
-            onclick="save()"
-            disabled
-          >
-            Force Parameters
           </button>
           <button
             class="evaluate-button"
