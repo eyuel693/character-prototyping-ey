@@ -277,11 +277,18 @@ def create_app():
 
             text_prompt.update_character_state(evaluated_param, text_prompt=text_prompt)
 
+            # Store the evaluation info in the session
+            session['last_evaluation'] = {
+                'status': 'Character state evaluated',
+                'evaluated_params': evaluated_param,
+                'character_state': text_prompt.character_state
+            }
+
             return jsonify({
                 'status':'success',
                 'params': evaluated_param,
                 'characters_params': text_prompt.character_state,
-                'rationale' : text_prompt.prompt1_rationale
+                'rationale': text_prompt.prompt1_rationale
                 })
         except Exception as e:
             print(f"Evaluation failed: {e}")
@@ -370,13 +377,25 @@ def create_app():
             psychological_theory = data.get('psychological_theory')
             log_filename = data.get('log_filename')
 
+            # Get the evaluation info from session if it exists
+            evaluation_info = session.get('last_evaluation', {})
+            
+            # Create a combined log that includes both conversation and evaluation info
+            combined_log = {
+                'interaction_log': session['interaction_log'],
+                'evaluation_info': evaluation_info
+            }
+
             drive_manager.save_log_file(
-                session['interaction_log'],
-                log_filename,  # Corrected this line
+                combined_log,
+                log_filename,
                 "Character_prompts",
                 model,
                 psychological_theory=psychological_theory
             )
+
+            # Clear the evaluation info from session after saving
+            session.pop('last_evaluation', None)
 
             return jsonify({'status': 'success'})
         except Exception as e:

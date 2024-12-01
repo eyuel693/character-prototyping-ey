@@ -104,9 +104,9 @@
           <textarea
             id="messageInput"
             placeholder="Type your message here"
-            rows="2"
-            style="width: 100%; padding: 8px"
-            oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 8 * 24) + 'px';"
+            rows="1"
+            style="width: 100%; padding: 8px; resize: none"
+            oninput="if(this.scrollHeight > this.offsetHeight) this.rows += 1;"
             disabled
           ></textarea>
           <button class="send-button" onclick="sendMessage()" disabled>
