@@ -204,8 +204,30 @@ textarea:disabled {
   border: none;
   background-color: #3a3a3a;
   color: #fff;
-  border-radius: 5px 0 0 5px;
+  border-radius: 20px 20px 20px 20px;
   font: 1em sans-serif;
+  min-height: 40px;
+  max-height: calc(1em * 7 + 20px); /* 7 rows of text plus padding */
+  margin-right: 5px;
+  overflow-y: auto;
+}
+
+.input-area textarea::-webkit-scrollbar {
+  width: 8px;
+}
+
+.input-area textarea::-webkit-scrollbar-track {
+  background: #2a2a2a;
+  border-radius: 10px;
+}
+
+.input-area textarea::-webkit-scrollbar-thumb {
+  background: #4a4a4a;
+  border-radius: 10px;
+}
+
+.input-area textarea::-webkit-scrollbar-thumb:hover {
+  background: #5a5a5a;
 }
 
 .send-button {
@@ -214,7 +236,7 @@ textarea:disabled {
   background-color: #85cd6f;
   border: none;
   color: #fff;
-  border-radius: 0 5px 5px 0;
+  border-radius: 40px 40px 40px 40px;
   cursor: pointer;
   max-height: 60px; /* Limit the height of the button */
   width: 60px; /* Increase the width a little bit */
