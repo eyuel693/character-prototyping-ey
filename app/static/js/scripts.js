@@ -22,6 +22,11 @@ function sendMessage() {
   const input = document.getElementById("messageInput");
   const sendBtn = document.querySelectorAll(".send-button");
   const message = input.value.trim();
+  const sliders = document.querySelectorAll(".slider");
+  const sliderValues = {};
+  sliders.forEach((slider) => {
+    sliderValues[slider.previousElementSibling.textContent] = slider.value;
+  });
 
   if (message) {
     const chatArea = document.getElementById("chatArea");
@@ -47,13 +52,17 @@ function sendMessage() {
     input.disabled = true;
     sendBtn.disabled = true;
 
+    const initData = {
+      user_message: message,
+      sliders: sliderValues,
+    };
     // Send user message to the /chat route
     fetch("/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ user_message: message }),
+      body: JSON.stringify(initData),
     })
       .then((response) => response.json())
       .then((data) => {
