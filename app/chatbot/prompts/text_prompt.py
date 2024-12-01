@@ -158,13 +158,36 @@ class TextPrompt(ABC):
             return True
 
     @traceable
-    def generate_response(self, user_message):
+    def generate_response(self, user_message, slider_params):
         """Generate various response modes: textual, facial, arm movement"""
         prompt2_answer = None
         animations = None
 
         # Add user message to history
         self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
+
+        # Remove any previous system message with the same content
+        messages = self.get_by_session_id(self.session_id).messages
+        self.get_by_session_id(self.session_id).messages = [
+            message for message in messages
+            if not (
+                    isinstance(message, dict) and  # Ensure it's a dictionary
+                    message.get('role') == 'system' and
+                    "These are theory parameters and their values for reference" in message.get('content', '')
+            )
+        ]
+
+        # Add the new system message
+        slider_params_message = {
+            "role": "system",
+            "content": f"These are theory parameters and their values for reference "
+                       f"{slider_params}"
+                       f"\n\n If you are asked about your psychological parameters and values, "
+                       f"Use these given theory parameters and values for your response."
+                       f" But if you are asked about theory parameters not given here, "
+                       f"reply that you don't use(have) the asked parameters."
+        }
+        self.get_by_session_id(self.session_id).add_message(slider_params_message)
 
         # Generate character response using prompt 2
         try:
