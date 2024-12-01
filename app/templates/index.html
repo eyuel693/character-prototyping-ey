@@ -105,11 +105,12 @@
             id="messageInput"
             placeholder="Type your message here"
             rows="1"
-            style="width: 100%; padding: 8px; resize: none"
+            style="width: 100%; padding: 8px"
             oninput="if(this.scrollHeight > this.offsetHeight) this.rows += 1;"
+            onkeydown="if(event.keyCode === 13 && !event.shiftKey) { event.preventDefault(); sendMessage(); this.rows=1; }"
             disabled
           ></textarea>
-          <button class="send-button" onclick="sendMessage()" disabled>
+          <button class="send-button" onclick="sendMessage(), messageInput.rows=1;" disabled>
             ➤
           </button>
         </div>

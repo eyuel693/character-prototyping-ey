@@ -193,6 +193,9 @@ textarea:disabled {
   align-self: flex-end;
   margin-left: auto;
   max-width: 80%; /* Limit the width to 80% of the container */
+  word-wrap: break-word; /* Break long words onto next line */
+  overflow-wrap: break-word; /* Modern browsers */
+  word-break: break-all; /* For very long strings without spaces */
 }
 
 .input-area {
@@ -208,10 +211,10 @@ textarea:disabled {
   color: #fff;
   border-radius: 20px 20px 20px 20px;
   font: 1em sans-serif;
-  min-height: 40px;
+  min-height: calc(1em + 20px); /* Default 1 row height */
   max-height: calc(1em * 7 + 20px); /* 7 rows of text plus padding */
   margin-right: 5px;
-  overflow-y: auto;
+  overflow-y: auto; 
 }
 
 .input-area textarea::-webkit-scrollbar {
