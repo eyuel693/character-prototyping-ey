@@ -368,7 +368,7 @@ def create_app():
                 "status": "error",
                 "message": "Failed to change psychological theory."
             }), 500
-        
+
     @app.route('/save_logs', methods=['POST'])
     def save_logs():
         try:
@@ -377,25 +377,13 @@ def create_app():
             psychological_theory = data.get('psychological_theory')
             log_filename = data.get('log_filename')
 
-            # Get the evaluation info from session if it exists
-            evaluation_info = session.get('last_evaluation', {})
-            
-            # Create a combined log that includes both conversation and evaluation info
-            combined_log = {
-                'interaction_log': session['interaction_log'],
-                'evaluation_info': evaluation_info
-            }
-
             drive_manager.save_log_file(
-                combined_log,
-                log_filename,
+                session['interaction_log'],
+                log_filename,  # Corrected this line
                 "Character_prompts",
                 model,
                 psychological_theory=psychological_theory
             )
-
-            # Clear the evaluation info from session after saving
-            session.pop('last_evaluation', None)
 
             return jsonify({'status': 'success'})
         except Exception as e:
