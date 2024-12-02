@@ -1,8 +1,57 @@
 const llmsContainer = document.getElementById("llms");
 const sliders = document.querySelector(".slidecontainer");
+const buttons = document.querySelectorAll(
+  ".apply-button, .initialize-button, .send-button, .save-button, .restart-button, .force-button, .evaluate-button"
+);
 let selectedTheory = document.getElementById("theories").value;
 let selectedSubpersonality = "";
 let initialized = 0;
+
+//function to disable all buttons and input elements
+function disableElements() {
+  document.getElementById("messageInput").disabled = true;
+  document.getElementById("subpersonalities").disabled = true;
+  document.getElementById("subpersonalities").style.cursor = "not-allowed";
+  document.getElementById("theories").disabled = true;
+  document.getElementById("theories").style.cursor = "not-allowed";
+  document.getElementById("logFileName").disabled = true;
+  document.getElementById("logFileName").style.cursor = "not-allowed";
+
+  document.getElementsByName("llms").forEach((radio) => {
+    radio.disabled = true;
+    radio.style.cursor = "not-allowed";
+  });
+
+  sliders.classList.add("disabled-slider");
+
+  buttons.forEach((button) => {
+    button.disabled = true;
+    button.style.cursor = "not-allowed";
+  });
+}
+
+//function to enable all buttons and input elements
+function enableElements() {
+  document.getElementById("messageInput").disabled = false;
+  document.getElementById("subpersonalities").disabled = false;
+  document.getElementById("subpersonalities").style.cursor = "auto";
+  document.getElementById("theories").disabled = false;
+  document.getElementById("theories").style.cursor = "auto";
+  document.getElementById("logFileName").disabled = false;
+  document.getElementById("logFileName").style.cursor = "auto";
+
+  document.getElementsByName("llms").forEach((radio) => {
+    radio.disabled = false;
+    radio.style.cursor = "auto";
+  });
+
+  sliders.classList.remove("disabled-slider");
+
+  buttons.forEach((button) => {
+    button.disabled = false;
+    button.style.cursor = "pointer";
+  });
+}
 
 // Function to update button visibility based on `initialized` value
 function updateButtonVisibility() {
@@ -56,6 +105,10 @@ function sendMessage() {
       user_message: message,
       sliders: sliderValues,
     };
+
+    // Disable all elements
+    disableElements();
+
     // Send user message to the /chat route
     fetch("/chat", {
       method: "POST",
@@ -91,6 +144,10 @@ function sendMessage() {
       .catch((error) => {
         spinnerElement.style.display = "none";
         console.error("Error:", error);
+      })
+      .finally(() => {
+        // Enable all elements
+        enableElements();
       });
   }
 }
@@ -308,6 +365,9 @@ document
       sliders: sliderValues,
     };
 
+    // Disable all elements
+    disableElements();
+
     fetch("/initialize", {
       method: "POST",
       headers: {
@@ -333,14 +393,6 @@ document
           // Show character params and success toast
           characterParams.style.display = "block";
           showToast("Chat initialized successfully!", "success");
-          document.getElementById("messageInput").disabled = false;
-          document.querySelector(".apply-button").disabled = false;
-          document.querySelector(".apply-button").style.cursor = "pointer";
-          document.querySelector(".send-button").disabled = false;
-          document.querySelector(".save-button").disabled = false;
-          document.querySelector(".restart-button").disabled = false;
-          document.querySelector(".force-button").disabled = false;
-          document.querySelector(".evaluate-button").disabled = false;
         } else {
           console.error("Failed to initialize chat");
           showToast("Failed to initialize chat", "failure");
@@ -353,6 +405,8 @@ document
       .finally(() => {
         // Hide spinner
         spinner.style.display = "none";
+        // Enable all elements
+        enableElements();
       });
   });
 
@@ -429,11 +483,17 @@ document
     document.getElementById("expressionsText").style.height = "100px";
 
     document.getElementById("messageInput").disabled = true;
+    document.getElementById("messageInput").style.cursor = "not-allowed";
     document.querySelector(".send-button").disabled = true;
+    document.querySelector(".send-button").style.cursor = "not-allowed";
     document.querySelector(".save-button").disabled = true;
+    document.querySelector(".save-button").style.cursor = "not-allowed";
     document.querySelector(".restart-button").disabled = true;
+    document.querySelector(".restart-button").style.cursor = "not-allowed";
     document.querySelector(".force-button").disabled = true;
+    document.querySelector(".force-button").style.cursor = "not-allowed";
     document.querySelector(".evaluate-button").disabled = true;
+    document.querySelector(".evaluate-button").style.cursor = "not-allowed";
 
     initialized = 0;
     updateButtonVisibility();
@@ -460,6 +520,9 @@ document.querySelector(".save-button").addEventListener("click", function () {
     model: selectedLLM,
   };
 
+  // Disable all elements
+  disableElements();
+
   fetch("/save_logs", {
     method: "POST",
     headers: {
@@ -481,6 +544,8 @@ document.querySelector(".save-button").addEventListener("click", function () {
     })
     .finally(() => {
       spinner.style.display = "none";
+      // Enable all elements
+      enableElements();
     });
 });
 
@@ -513,6 +578,9 @@ document
       subpersonality: selectedSubpersonality,
       sliders: sliderValues,
     };
+
+    // Disable all elements
+    disableElements();
 
     fetch("/evaluate_character", {
       method: "POST",
@@ -553,6 +621,8 @@ document
       .finally(() => {
         // Hide spinner
         spinner.style.display = "none";
+        // Enable all elements
+        enableElements();
       });
   });
 
@@ -593,14 +663,8 @@ document.querySelector(".force-button").addEventListener("click", function () {
     sliders: sliderValues,
   };
 
-  document.getElementById("messageInput").disabled = true;
-  document.querySelector(".apply-button").disabled = true;
-  document.querySelector(".initialize-button").disabled = true;
-  document.querySelector(".send-button").disabled = true;
-  document.querySelector(".save-button").disabled = true;
-  document.querySelector(".restart-button").disabled = true;
-  document.querySelector(".force-button").disabled = true;
-  document.querySelector(".evaluate-button").disabled = true;
+  // Disable all elements
+  disableElements();
 
   forceSpinner.style.display = "inline-block";
 
@@ -639,15 +703,8 @@ document.querySelector(".force-button").addEventListener("click", function () {
     .finally(() => {
       // Hide spinner
       forceSpinner.style.display = "none";
-      document.getElementById("messageInput").disabled = false;
-      document.querySelector(".apply-button").disabled = false;
-      document.querySelector(".apply-button").style.cursor = "pointer";
-      document.querySelector(".initialize-button").disabled = false;
-      document.querySelector(".send-button").disabled = false;
-      document.querySelector(".save-button").disabled = false;
-      document.querySelector(".restart-button").disabled = false;
-      document.querySelector(".force-button").disabled = false;
-      document.querySelector(".evaluate-button").disabled = false;
+      // Enable all elements
+      enableElements();
     });
 });
 
@@ -656,15 +713,8 @@ document.querySelector(".apply-button").addEventListener("click", function () {
   const selectedTheory = document.getElementById("theories").value;
   const applySpinner = document.getElementById("applySpinner");
 
-  // Disable buttons immediately
-  document.getElementById("messageInput").disabled = true;
-  const buttons = document.querySelectorAll(
-    ".apply-button, .initialize-button, .send-button, .save-button, .restart-button, .force-button, .evaluate-button"
-  );
-  buttons.forEach((button) => {
-    button.disabled = true;
-    button.style.cursor = "not-allowed";
-  });
+  // Disable all elements
+  disableElements();
 
   // Show spinner
   applySpinner.style.display = "inline-block";
@@ -738,12 +788,9 @@ document.querySelector(".apply-button").addEventListener("click", function () {
       showToast(error.message || "Error processing request", "failure");
     })
     .finally(() => {
-      // Always hide the spinner and re-enable buttons
+      // Always hide the spinner
       applySpinner.style.display = "none";
-      document.getElementById("messageInput").disabled = false;
-      buttons.forEach((button) => {
-        button.disabled = false;
-        button.style.cursor = "pointer";
-      });
+      // Enable all elements
+      enableElements();
     });
 });
