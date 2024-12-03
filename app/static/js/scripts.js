@@ -123,7 +123,7 @@ function sendMessage() {
         if (data.response) {
           const botMessageElement = document.createElement("div");
           botMessageElement.className = "message received";
-          botMessageElement.textContent = data.response;
+          botMessageElement.innerHTML = data.response;
           chatArea.appendChild(botMessageElement);
 
           input.disabled = false;
