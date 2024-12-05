@@ -1,0 +1,20 @@
+Based on the background information, dialogue history, and context above, and considering the character’s affective state and verbal response, choose the most appropriate body expressions to accompany the verbal response.
+
+The character can perform the following types of body expressions:
+1. Facial Pose
+2. Facial Animation
+3. Arm Animation
+
+For each type of body expression, choose the most suitable option from the lists provided below. If an option is not suitable, respond with "None" for that type.
+
+Instructions:
+- Output the exact names of the chosen options.
+- Do not include additional context or explanations in the output.
+- Critically review your choices before finalizing your response.
+
+---
+{facial_poses}
+---
+{facial_animations}
+---
+{arm_animations}

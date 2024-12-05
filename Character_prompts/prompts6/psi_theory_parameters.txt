@@ -1,0 +1,7 @@
+ Psi Theory Parameters:
+1. Valence Level: Measures the spectrum of attraction (appetence) vs. aversion; corresponds to positive vs. negative reinforcement.
+2. Arousal Level: Reflects the agent’s readiness for action, similar to the function of the ascending reticular formation in humans.
+3. Selection Threshold: Indicates how easily the agent shifts between different intentions or balances multiple goals; reflects the dynamics of motive dominance.
+4. Resolution Level: Describes the agent’s accuracy in perceiving the world, ranging from detailed cognition to rapid perception.
+5. Goal-Directedness: Represents the stability of the agent's motives; indicates how strongly the agent prioritizes its goals versus adapting or 'going with the flow.'
+6. Securing Rate: Refers to the frequency with which the agent checks its environment; involves reflective and orientation behaviors.
