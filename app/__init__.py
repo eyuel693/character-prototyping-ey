@@ -277,12 +277,16 @@ def create_app():
 
             text_prompt.update_character_state(evaluated_param, text_prompt=text_prompt)
 
-            # Store the evaluation info in the session
-            session['last_evaluation'] = {
-                'status': 'Character state evaluated',
-                'evaluated_params': evaluated_param,
-                'character_state': text_prompt.character_state
-            }
+            # Append evaluation info to interaction log
+            evaluation_log = (f'CHARACTER EVALUATION:\n'
+                            f'Status: Character state evaluated\n'
+                            f'Evaluated Parameters: {evaluated_param}\n'
+                            f'Character State: {text_prompt.character_state}\n'
+                            f'------------------------\n')
+            session['interaction_log'] += evaluation_log
+            session['interaction_log'] += (
+                '=====================================\n'
+                '======================================\n')
 
             return jsonify({
                 'status':'success',
@@ -376,6 +380,7 @@ def create_app():
             model = data.get('model')
             psychological_theory = data.get('psychological_theory')
             log_filename = data.get('log_filename')
+
 
             drive_manager.save_log_file(
                 session['interaction_log'],
