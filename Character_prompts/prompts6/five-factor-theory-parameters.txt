@@ -1,0 +1,6 @@
+Five-Factor Theory Parameters:
+1. Openness: Reflects the extent of creativity, curiosity, and appreciation for new ideas and experiences.
+2. Conscientiousness: Indicates the level of organization, diligence, reliability, and attention to detail.
+3. Extraversion: Measures sociability, assertiveness, energy, and enthusiasm in social contexts.
+4. Agreeableness: Represents the degree of empathy, cooperation, trust, and altruism toward others.
+5. Neuroticism: Describes emotional stability, anxiety levels, and general responsiveness to stress.

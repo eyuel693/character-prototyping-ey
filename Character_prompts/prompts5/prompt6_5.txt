@@ -1,0 +1,6 @@
+Given that that character is exhibiting that particular subpersonality in this setting, and given the description of that same subpersonality above (paying special attention to how it manifests in terms of the five-factor personality model), use the relationship between the five-factor personality model and the theory-parameters of the Psi model of motivated action (described below) to best guess what will be the values of the Psi theory-parameters for the character at this point in time. Use the sliding scale below. Only output the sliding-scale-based answers for each state parameter; do not output context or explanation. Critically review your answer against the question prior to responding.
+
+{sliding_scale}
+
+{psych_theory}
+{format_instructions}

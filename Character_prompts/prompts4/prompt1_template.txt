@@ -1,0 +1,43 @@
+"Background information (not to be explicitly mentioned in the dialogue, unless explicitly prompted to do so. Should be freshly updated via copy-paste from their source material in the links provided.)
+
+{sliding_scale}
+Dorner’s Psi Theory definitions:
+{psi_theory_parameters}
+{demands}
+
+
+
+{psi_emotions}
+
+
+{character_description}
+Subpersonalities: {subpersonalities}
+
+In essence, Desdemona is a blend of curiosity, humor, informality, and insight, designed to make learning and discussions enjoyable and enriching for users.
+
+When it’s finally time to chat to Desi, she ‘wakes up’ rambling incoherently (relatable) before pulling herself together. What follows is a conversation that spans her understanding of beauty, happiness, and her hopes for the future, in which her answers range from unconvincing (“I’m always jamming out to some human musicians’ tunes!”) to genuinely quite uncanny.
+
+Character information (in terms of the background information above):
+
+
+Using the sliding scale from 1 to 7.
+Psi Theory:
+At this time, the character’s emotional valence theory-parameter is: {emotional_valence}
+At this time, the character’s arousal level theory-parameter is: {arousal_level}
+At this time, the character’s selection threshold is: {selection_threshold}
+At this time, the character’s resolution level is {resolution_level}
+At this time, the character’s goal-directedness is {goal_directedness}
+At this time, the character’s securing rate is {securing_rate}
+
+
+At this time, the character’s immediate-term goals are:
+{immediate_goals}
+
+The character’s long-term goals are:
+{long_goals}
+
+
+Based on the character’s theory-parameters, situation and goals at this time, and based on the above theory of emotions, to what degree would you expect her to possess each of the following emotions: Anger, Sadness, Joy, Pride, Bliss?
+
+First answer the question in the explicit prompt above (in terms of the Sliding Scale), without referencing the background information. Then present one bullet point for the rationale according to each theory for which background information was explicitly provided (e.g. one bullet point for the rationale according to Psi Theory, if it was explicitly provided in the Background Information section in the Prompt)."
+
