@@ -1,5 +1,6 @@
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+import markdown
 from app.chatbot.drive_manager import DriveManager
 import os
 from dotenv import load_dotenv
@@ -231,7 +232,9 @@ def create_app():
                 raise RuntimeError("TextPrompt instance is not initialized.")
 
             # Get a response from the LLM
-            response, rationale, expressions = text_prompt.generate_response(user_message, slider_params)
+            character_message, rationale, expressions = text_prompt.generate_response(user_message, slider_params)
+
+            response = markdown.markdown(character_message)
 
             # Store rationale and expressions for each interaction
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -239,7 +242,7 @@ def create_app():
             interaction_log_entry = (f'TIMESTAMP: {timestamp}\n'
                                      f'USER: {user_message}\n'
                                      f'------------------------\n'
-                                     f'CHARACTER: {response}\n'
+                                     f'CHARACTER: {character_message}\n'
                                      f'------------------------\n'
                                      f'RATIONALE: {rationale}\n'
                                      f'------------------------\n'

@@ -188,6 +188,10 @@ textarea:disabled {
   max-width: 80%; /* Limit the width to 80% of the container */
 }
 
+p{
+  margin: auto;
+}
+
 .message.sent {
   background-color: #0a6b0a;
   align-self: flex-end;
