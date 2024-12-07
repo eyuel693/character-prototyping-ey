@@ -39,7 +39,6 @@ class Prompt6(TextPrompt):
 
     def initialize_prompt(self, text_prompt=None):
         selected_theory = session.get('selected_theory')
-        print(selected_theory)
 
         if selected_theory == 'Dorners Psi Theory':
             text_prompt.prompt6_parser = JsonOutputParser(pydantic_object=Prompt6.PsiTheoryAnswer)
