@@ -251,7 +251,6 @@ class TextPrompt(ABC):
     def evaluate_character(self, theory):
         """Evaluate the current character parameters based on the conversation"""
         inferred_params = None
-        print(theory)
         if theory == "Dorners Psi Theory":
             inferred_params = self.prompt6_chain.invoke(
                 {
