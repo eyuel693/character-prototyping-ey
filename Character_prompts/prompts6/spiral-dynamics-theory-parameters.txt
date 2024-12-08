@@ -1,9 +1,0 @@
-Spiral Dynamics Theory parameters:
-1. Survival: Focuses on basic survival needs and adaptability in harsh environments.
-2. Tribalistic: Emphasizes group loyalty, adherence to tradition, and belief in higher powers.
-3. Egocentric: Centers on assertiveness, power-seeking behavior, and a tendency to break rules.
-4. Absolutistic: Prioritizes law compliance, moral rigidity, and strict adherence to societal roles.
-5. Multiplistic: Driven by ambition, materialism, and strategic planning in achieving goals.
-6. Relativistic: Focuses on community engagement, social equality, and environmental awareness.
-7. Systemic: Adopts systems thinking, a global perspective, and awareness of interconnectedness.
-8. Holistic: Embraces a broad worldview, spiritual focus, and pursuit of harmony with existence.

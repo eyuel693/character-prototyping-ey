@@ -1,2 +1,0 @@
-Based on the background information and dialogue history and context above, given the character’s affective state at this time, and her verbal response, which of the following gestures should she make? Only output the exact name of the facial expression; do not output context or explanation. Critically review your answer against the question prior to responding.
-{gestures}

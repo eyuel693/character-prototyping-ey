@@ -1,7 +1,0 @@
- Demands:
-- Energy
-- Nutrition (specific to the entity or life form)
-- Integrity (homeostatic, structural, and functional)
-- Affiliation
-- Certainty
-- Competence
