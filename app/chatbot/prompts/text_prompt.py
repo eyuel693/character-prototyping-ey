@@ -251,10 +251,20 @@ class TextPrompt(ABC):
     def evaluate_character(self, theory):
         """Evaluate the current character parameters based on the conversation"""
         inferred_params = None
+
+        messages = self.get_by_session_id(self.session_id).messages
+        # Remove system messages that are not relevant to the evaluation
+        filtered_messages = [
+            message for message in messages
+            if not (isinstance(message, dict) and
+                    message.get('role') == 'system' and
+                    message.get('content', '').startswith("These are theory parameters and their values for reference"))
+        ]
+
         if theory == "Dorners Psi Theory":
             inferred_params = self.prompt6_chain.invoke(
                 {
-                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "chat_log": filtered_messages,
                     "sliding_scale": self.prompts["sliding_scale"],
                     "psi_theory_parameters": str(self.character_state),
                 }
@@ -262,7 +272,7 @@ class TextPrompt(ABC):
         elif theory == "Five Factor Model":
             inferred_params = self.prompt6_chain.invoke(
                 {
-                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "chat_log": filtered_messages,
                     "sliding_scale": self.prompts["sliding_scale"],
                     "five_factor_model": str(self.character_state),
                 }
@@ -270,7 +280,7 @@ class TextPrompt(ABC):
         elif theory == "Spiral Dynamics":
             inferred_params = self.prompt6_chain.invoke(
                 {
-                    "chat_log": self.get_by_session_id(self.session_id).messages,
+                    "chat_log": filtered_messages,
                     "sliding_scale": self.prompts["sliding_scale"],
                     "spiral_dynamics_theory": str(self.character_state),
                     "spiral_dynamics_theory_parameters": str(self.character_state),
