@@ -69,7 +69,7 @@ Make sure to share the `Character_prompts` folder on Google Drive with the **cli
 After everything is set up, you can start the server by running the following command:
 
 ```bash
-streamlit run main.py
+flask run (--debug)
 ```
 
 This will start the application, and you can access it in your browser.
