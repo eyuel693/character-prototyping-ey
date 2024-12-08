@@ -189,8 +189,6 @@ class DriveManager:
             "prompt2": os.path.join(base_path, 'prompts6/prompt2_6.txt'),
             "prompt3": os.path.join(base_path, 'prompts6/prompt3_5.txt'),
             "prompt6": os.path.join(base_path, 'prompts6/prompt6_5.txt'),
-            "prompt7_5": os.path.join(base_path, 'prompts6/prompt7_5.txt'),
-            "prompt8_5": os.path.join(base_path, 'prompts6/prompt8_5.txt'),
             "sliding_scale": os.path.join(base_path, 'prompts6/sliding_scale.txt'),
             "psych_theory": os.path.join(base_path, 'prompts6/psi_theory.txt'),
             "character_description": os.path.join(base_path, 'prompts6/character_description.txt'),
@@ -200,14 +198,10 @@ class DriveManager:
             "cn_subpersonality": os.path.join(base_path, 'prompts6/cn_subpersonality.txt'),
             "sbl_subpersonality": os.path.join(base_path, 'prompts6/sbl_subpersonality.txt'),
             'arm_animations': os.path.join(base_path, 'prompts6/arm_animations.txt'),
-            'demands': os.path.join(base_path, 'prompts6/demands.txt'),
             'facial_animations': os.path.join(base_path, 'prompts6/facial_animations.txt'),
             'facial_poses': os.path.join(base_path, 'prompts6/facial_poses.txt'),
             'five_factor_model': os.path.join(base_path, 'prompts6/five_factor_model.txt'),
-            'psi_emotions': os.path.join(base_path, 'prompts6/psi_emotions.txt'),
             'psi_theory_parameters': os.path.join(base_path, 'prompts6/psi_theory_parameters.txt'),
-            'ffm_theory_parameters': os.path.join(base_path, 'prompts6/five-factor-theory-parameters.txt'),
-            "spiral_dynamics_theory_parameters": os.path.join(base_path, 'prompts6/spiral-dynamics-theory-parameters.txt'),
             'spiral_dynamics_theory': os.path.join(base_path, 'prompts6/spiral_dynamics_theory.txt'),
         }
 
