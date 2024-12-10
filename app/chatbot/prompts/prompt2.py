@@ -19,8 +19,16 @@ class Prompt2(TextPrompt):
         # Create the prompt2_template using ChatPromptTemplate
         text_prompt.prompt2_template = ChatPromptTemplate.from_messages(
             [
-                SystemMessagePromptTemplate.from_template(
-                    "Theory Parameters: {psi_theory_parameters}\n\n"
+                SystemMessagePromptTemplate.from_template("""
+Theory Parameters:
+{psi_theory_parameters}
+                                                          
+Character State:
+{character_state}
+
+Refer to the above when asked about particular psychological parameters and values.
+If you are asked about theory parameters not given here, reply that you don't have a reference for that.
+"""
                 ),
                 MessagesPlaceholder(variable_name="chat_log"),
                 HumanMessagePromptTemplate.from_template(
