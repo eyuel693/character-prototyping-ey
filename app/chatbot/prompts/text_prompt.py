@@ -82,7 +82,7 @@ class TextPrompt(ABC):
                 MessagesPlaceholder(variable_name="chat_history"),
                 (
                     "user",
-                    "Distill the above chat messages into a single summary message. "
+                    "Distill the above chat messages into a single summary message."
                     "Include as many specific details as you can. Start your response with 'Previous conversation summary'.",
                 ),
             ]
@@ -96,7 +96,7 @@ class TextPrompt(ABC):
         self.store[self.session_id].add_message(summary_message)
         self.store[self.session_id].add_messages(conserved_messages)
 
-        return summary_message.content  # Access the content attribute
+        return summary_message.content  # Return only the content
 
     def update_character_state(self, character_params, text_prompt=None):
         """Update character personality with params"""
@@ -164,11 +164,11 @@ class TextPrompt(ABC):
         animations = None
 
         # Add user message to history
-        self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
+        #self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
 
         # Generate character response using prompt 2
         try:
-            # Manage the history and get the summary
+            # Manage history and summarize if needed
             summary_text = self.manage_history(chain_input={"user_message": user_message})
 
             # Proceed with passing it into prompt2_summarization
@@ -206,9 +206,9 @@ class TextPrompt(ABC):
             self.logger.error(f"Failed to generate animations: {str(e)}", exc_info=True)
 
         # Add generated response to history
-        if prompt2_answer:
-            self.get_by_session_id(self.session_id).add_message(
-                {"role": "assistant", "content": prompt2_answer["response"]})
+        # if prompt2_answer:
+            # self.get_by_session_id(self.session_id).add_message(
+                # {"role": "assistant", "content": prompt2_answer["response"]})
 
         # Check if prompt2_answer and animations were generated successfully
         if prompt2_answer and animations:
