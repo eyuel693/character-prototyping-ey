@@ -69,7 +69,7 @@ class TextPrompt(ABC):
             self.store[session_id] = ChatMessageHistory()
         return self.store[session_id]
 
-    def manage_history(self, chain_input, log_size=10):
+    def manage_history(self, log_size=10):
         """Manage message history: Trim history and summarize"""
         stored_messages = self.get_by_session_id(self.session_id).messages
         if len(stored_messages) <= log_size:
@@ -91,12 +91,12 @@ class TextPrompt(ABC):
 
         summary_message = summarization_chain.invoke({"chat_history": summarized_messages})
 
-        # Clear old history and replace with summary and last `log_size` messages
+        # Clear old history and replace with summary and conserved messages
         self.store[self.session_id].clear()
         self.store[self.session_id].add_message(summary_message)
         self.store[self.session_id].add_messages(conserved_messages)
 
-        return summary_message.content  # Return only the content
+        return summary_message.content  # Return only the summary content
 
     def update_character_state(self, character_params, text_prompt=None):
         """Update character personality with params"""
@@ -134,6 +134,7 @@ class TextPrompt(ABC):
         # Define summarization pipeline
         self.prompt2_summarization = RunnablePassthrough.assign(
             messages_summarized=self.manage_history) | prompt2_memory
+        self.logger.info(f"LLM chains initialized.")
         print(f"[INFO] LLM chains Initialized.")
 
     def initialize_llm_templates(self, text_prompt=None):
@@ -159,19 +160,15 @@ class TextPrompt(ABC):
             self.logger.info("All prompts and chains are properly initialized.")
             return True
 
-    @traceable
     def generate_response(self, user_message, slider_params):
         """Generate various response modes: textual, facial, arm movement"""
         prompt2_answer = None
         animations = None
 
-        # Add user message to history
-        #self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
-
         # Generate character response using prompt 2
         try:
             # Manage history and summarize if needed
-            summary_text = self.manage_history(chain_input={"user_message": user_message})
+            summary_text = self.manage_history()
 
             # Proceed with passing it into prompt2_summarization
             prompt2_answer = self.prompt2_summarization.invoke(
@@ -206,11 +203,6 @@ class TextPrompt(ABC):
         except Exception as e:
             self.logger.error(f"Failed to generate animations: {str(e)}", exc_info=True)
 
-        # Add generated response to history
-        # if prompt2_answer:
-            # self.get_by_session_id(self.session_id).add_message(
-                # {"role": "assistant", "content": prompt2_answer["response"]})
-
         # Check if prompt2_answer and animations were generated successfully
         if prompt2_answer and animations:
             response_data = {
@@ -227,7 +219,7 @@ class TextPrompt(ABC):
         else:
             raise ValueError("Failed to generate response or animations.")
 
-    def evaluate_character(self, theory, slider_params):
+    def evaluate_character(self, theory):
         """Evaluate the current character parameters based on the conversation"""
         inferred_params = None
 

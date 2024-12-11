@@ -277,7 +277,7 @@ def create_app():
                 raise RuntimeError("TextPrompt instance is not initialized.")
 
             # Evaluate the character
-            evaluated_param = text_prompt.evaluate_character(theory, slider_params)
+            evaluated_param = text_prompt.evaluate_character(theory)
 
             text_prompt.update_character_state(evaluated_param, text_prompt=text_prompt)
 
