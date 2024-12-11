@@ -34,14 +34,11 @@ If you are asked about theory parameters not given here, reply that you don't ha
                 HumanMessagePromptTemplate.from_template(
                     self.prompts["prompt2"],
                     partial_variables={
-                        "character_state": str(text_prompt.character_state),
                         "sliding_scale": self.prompts["sliding_scale"],
-                        "psych_theory": self.prompts["psych_theory"],
                         "character_description": self.prompts["character_description"],
                         "immediate_goals": self.prompts["immediate_goals"],
                         "long_goals": self.prompts["long_goals"],
                         "format_instructions": text_prompt.prompt2_parser.get_format_instructions(),
-                        "subpersonality": self.prompts["subpersonality"],
                     },
                 ),
             ]

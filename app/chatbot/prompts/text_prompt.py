@@ -104,9 +104,7 @@ class TextPrompt(ABC):
             # Update character state
             text_prompt.character_state = self.prompt1_chain.invoke(
                 {"psi_theory_parameters": str(character_params),
-                 "psych_theory ": self.prompts["psych_theory"],
-                 "subpersonality": self.prompts["subpersonality"]
-                })
+                 "psych_theory": self.prompts["psych_theory"],})
             self.logger.debug(f"Updated character state: {self.character_state}")
 
             text_prompt.prompt1_rationale = text_prompt.character_state.pop("rationale")
@@ -181,9 +179,10 @@ class TextPrompt(ABC):
                     "user_message": user_message,
                     "messages_summarized": summary_text if summary_text else "",  # Use the actual summary text
                     "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "psi_theory_parameters": str(slider_params),
+                    "psych_theory": self.prompts["psych_theory"],
                     "character_state": str(self.character_state),
-                    "formatting_instructions": "Please format your response using correct Markdown. Include headers, lists, and bold text where necessary"
+                    "subpersonality": self.prompts["subpersonality"],
+                    "psi_theory_parameters": str(slider_params),
                 },
                 {
                     "configurable": {
@@ -243,27 +242,14 @@ class TextPrompt(ABC):
                     message.get('content', '').startswith("These are theory parameters and their values for reference"))
         ]
 
-        if theory == "Dorners Psi Theory":
-            inferred_params = self.prompt6_chain.invoke(
-                {
-                    "chat_log": filtered_messages,
-                    "affective_state": str(self.character_state),
-                }
-            )
-        elif theory == "Five Factor Model":
-            inferred_params = self.prompt6_chain.invoke(
-                {
-                    "chat_log": filtered_messages,
-                    "affective_state": str(self.character_state),
-                }
-            )
-        elif theory == "Spiral Dynamics":
-            inferred_params = self.prompt6_chain.invoke(
-                {
-                    "chat_log": filtered_messages,
-                    "affective_state": str(self.character_state),
-                }
-            )
+        inferred_params = self.prompt6_chain.invoke(
+            {
+                "chat_log": filtered_messages,
+                "affective_state": str(self.character_state),
+                "psych_theory": self.prompts["psych_theory"],
+                "subpersonality": self.prompts["subpersonality"],
+            }
+        )
 
         # Ensure the keys match the expected keys in the update_sliders method
         psi_keys = ["emotional_valence", "arousal_level", "selection_threshold", "resolution_level",
