@@ -102,7 +102,11 @@ class TextPrompt(ABC):
         """Update character personality with params"""
         try:
             # Update character state
-            text_prompt.character_state = self.prompt1_chain.invoke({"psi_theory_parameters": str(character_params)})
+            text_prompt.character_state = self.prompt1_chain.invoke(
+                {"psi_theory_parameters": str(character_params),
+                 "psych_theory ": self.prompts["psych_theory"],
+                 "subpersonality": self.prompts["subpersonality"]
+                })
             self.logger.debug(f"Updated character state: {self.character_state}")
 
             text_prompt.prompt1_rationale = text_prompt.character_state.pop("rationale")
