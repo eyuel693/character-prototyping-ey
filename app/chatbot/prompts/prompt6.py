@@ -55,9 +55,9 @@ class Prompt6(TextPrompt):
                     self.prompts["prompt6"],
                     partial_variables={
                         "format_instructions": text_prompt.prompt6_parser.get_format_instructions(),
+                        "sliding_scale": self.prompts["sliding_scale"],
+                        "personality": self.prompts["personality"],
                         "subpersonality": self.prompts["subpersonality"],
-                        "five_factor_model": self.prompts["five_factor_model"],
-                        "spiral_dynamics_theory": self.prompts["spiral_dynamics_theory"],
                     }
                 ),
             ]

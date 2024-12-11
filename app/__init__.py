@@ -269,6 +269,7 @@ def create_app():
         try:
             data = request.get_json()
             theory = data.get('theory')
+            slider_params = data.get('sliders')
 
             # Access the stored TextPrompt instance
             text_prompt = app.config.get('text_prompt')
@@ -276,7 +277,7 @@ def create_app():
                 raise RuntimeError("TextPrompt instance is not initialized.")
 
             # Evaluate the character
-            evaluated_param = text_prompt.evaluate_character(theory)
+            evaluated_param = text_prompt.evaluate_character(theory, slider_params)
 
             text_prompt.update_character_state(evaluated_param, text_prompt=text_prompt)
 

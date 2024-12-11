@@ -226,7 +226,7 @@ class TextPrompt(ABC):
         else:
             raise ValueError("Failed to generate response or animations.")
 
-    def evaluate_character(self, theory):
+    def evaluate_character(self, theory, slider_params):
         """Evaluate the current character parameters based on the conversation"""
         inferred_params = None
 
@@ -243,25 +243,24 @@ class TextPrompt(ABC):
             inferred_params = self.prompt6_chain.invoke(
                 {
                     "chat_log": filtered_messages,
-                    "sliding_scale": self.prompts["sliding_scale"],
-                    "psi_theory_parameters": str(self.character_state),
+                    "psych_theory": str(slider_params),
+                    "affective_state": str(self.character_state),
                 }
             )
         elif theory == "Five Factor Model":
             inferred_params = self.prompt6_chain.invoke(
                 {
                     "chat_log": filtered_messages,
-                    "sliding_scale": self.prompts["sliding_scale"],
-                    "five_factor_model": str(self.character_state),
+                    "psych_theory": str(slider_params),
+                    "affective_state": str(self.character_state),
                 }
             )
         elif theory == "Spiral Dynamics":
             inferred_params = self.prompt6_chain.invoke(
                 {
                     "chat_log": filtered_messages,
-                    "sliding_scale": self.prompts["sliding_scale"],
-                    "spiral_dynamics_theory": str(self.character_state),
-                    "spiral_dynamics_theory_parameters": str(self.character_state),
+                    "psych_theory": str(slider_params),
+                    "affective_state": str(self.character_state),
                 }
             )
 
