@@ -224,17 +224,10 @@ class TextPrompt(ABC):
         inferred_params = None
 
         messages = self.get_by_session_id(self.session_id).messages
-        # Remove system messages that are not relevant to the evaluation
-        filtered_messages = [
-            message for message in messages
-            if not (isinstance(message, dict) and
-                    message.get('role') == 'system' and
-                    message.get('content', '').startswith("These are theory parameters and their values for reference"))
-        ]
 
         inferred_params = self.prompt6_chain.invoke(
             {
-                "chat_log": filtered_messages,
+                "chat_log": messages,
                 "affective_state": str(self.character_state),
                 "psych_theory": self.prompts["psych_theory"],
                 "subpersonality": self.prompts["subpersonality"],
