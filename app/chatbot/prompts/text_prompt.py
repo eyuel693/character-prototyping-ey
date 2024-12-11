@@ -199,9 +199,7 @@ class TextPrompt(ABC):
             animations = self.prompt3_chain.invoke(
                 {
                     "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "facial_poses": self.prompts["facial_poses"],
-                    "facial_animations": self.prompts["facial_animations"],
-                    "arm_animations": self.prompts["arm_animations"],
+                    "character_state": str(self.character_state),
                 }
             )
             self.logger.debug(f"Generated animations: {animations}")
