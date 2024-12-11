@@ -245,6 +245,7 @@ class TextPrompt(ABC):
                     "chat_log": filtered_messages,
                     "psych_theory": str(slider_params),
                     "affective_state": str(self.character_state),
+                    "personality": self.prompts["personality"],
                 }
             )
         elif theory == "Five Factor Model":
@@ -253,6 +254,7 @@ class TextPrompt(ABC):
                     "chat_log": filtered_messages,
                     "psych_theory": str(slider_params),
                     "affective_state": str(self.character_state),
+                    "personality": self.prompts["personality"],
                 }
             )
         elif theory == "Spiral Dynamics":
@@ -261,6 +263,7 @@ class TextPrompt(ABC):
                     "chat_log": filtered_messages,
                     "psych_theory": str(slider_params),
                     "affective_state": str(self.character_state),
+                    "personality": self.prompts["personality"],
                 }
             )
 
