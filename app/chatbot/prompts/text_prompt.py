@@ -72,8 +72,6 @@ class TextPrompt(ABC):
     def manage_history(self, chain_input, log_size=10):
         """Manage message history: Trim history and summarize"""
         stored_messages = self.get_by_session_id(self.session_id).messages
-        print(f"[INFO] Stored messages: {stored_messages}")
-        print(f"[INFO] log_size: {log_size}")
         if len(stored_messages) <= log_size:
             return None  # Return None if no summarization is needed
         conserved_messages = stored_messages[-log_size:]
@@ -162,6 +160,7 @@ class TextPrompt(ABC):
             self.logger.info("All prompts and chains are properly initialized.")
             return True
 
+    @traceable
     def generate_response(self, user_message, slider_params):
         """Generate various response modes: textual, facial, arm movement"""
         prompt2_answer = None
