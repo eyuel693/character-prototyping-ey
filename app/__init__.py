@@ -319,6 +319,10 @@ def create_app():
             data = request.get_json()
             slider_params = data.get('sliders')
             subpersonality = data.get('subpersonality')
+            
+            # Add debug logging
+            print(f"Received data: {data}")
+            print(f"Subpersonality: {subpersonality}")
 
             # Access the stored TextPrompt instance
             text_prompt = app.config.get('text_prompt')
@@ -335,6 +339,8 @@ def create_app():
             })
         except Exception as e:
             print(f"Failed to update character parameters: {e}")
+            # Add more detailed error logging
+            print(f"Request data: {request.get_json()}")
             return jsonify({
                 "status": "error",
                 "message": "Failed to update character parameters!"
