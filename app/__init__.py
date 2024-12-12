@@ -25,20 +25,6 @@ prompts = drive_manager.load_prompts()
 text_prompt = TextPrompt(prompts=prompts)
 
 
-def update_subpersonality(prompts, subpersonality):
-    """
-    Update the subpersonality in prompts dictionary based on selection.
-    
-    Args:
-        prompts (dict): The prompts dictionary to update
-        subpersonality (str): The selected subpersonality or "custom"
-    """
-    if subpersonality == "custom":
-        prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
-    else:
-        subpersonality_short = ''.join(word[0] for word in subpersonality.split())
-        prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
-
 def create_app():
     app = Flask(__name__)
     app.secret_key = os.urandom(24)
@@ -191,10 +177,14 @@ def create_app():
             elif theory == 'Spiral Dynamics':
                 prompts['psych_theory'] = prompts['spiral_dynamics_theory']
 
+            subpersonality = data.get('subpersonality')
             llm_model = data.get('llm')
             slider_params = data.get('sliders')
-            subpersonality = data.get('subpersonality')
-            update_subpersonality(prompts, subpersonality)
+            if subpersonality == "custom":
+                prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
+            else:
+                subpersonality_short = ''.join(word[0] for word in subpersonality.split())
+                prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
 
             # Instantiate each prompt with the same TextPrompt instance
             prompt1 = Prompt1(prompts=prompts, text_prompt=text_prompt)
@@ -279,7 +269,6 @@ def create_app():
         try:
             data = request.get_json()
             theory = data.get('theory')
-            slider_params = data.get('sliders')
 
             # Access the stored TextPrompt instance
             text_prompt = app.config.get('text_prompt')
@@ -318,18 +307,12 @@ def create_app():
         try:
             data = request.get_json()
             slider_params = data.get('sliders')
-            subpersonality = data.get('subpersonality')
-            
-            # Add debug logging
-            print(f"Received data: {data}")
-            print(f"Subpersonality: {subpersonality}")
 
             # Access the stored TextPrompt instance
             text_prompt = app.config.get('text_prompt')
             if not text_prompt:
                 raise RuntimeError("TextPrompt instance is not initialized.")
             
-            update_subpersonality(prompts, subpersonality)
             text_prompt.update_character_state(slider_params, text_prompt=text_prompt)
 
             return jsonify({
@@ -339,8 +322,6 @@ def create_app():
             })
         except Exception as e:
             print(f"Failed to update character parameters: {e}")
-            # Add more detailed error logging
-            print(f"Request data: {request.get_json()}")
             return jsonify({
                 "status": "error",
                 "message": "Failed to update character parameters!"
@@ -358,19 +339,11 @@ def create_app():
             # Retrieve the selected psychological theory
             selected_theory = data.get('selected_theory')
 
-            # Add a message indicating the theory change
+            # Add a system message indicating the theory change
             theory_change_message = {
-                "role": "user",
+                "role": "system",
                 "content": f"The psychological theory has been changed to {selected_theory}. If you encounter factual questions that may be conflicting between the chat history and the current theory, please prioritize facts or behaviours in the current theory."
             }
-
-            # Update psychological theory
-            if selected_theory == 'Dorners Psi Theory':
-                prompts['psych_theory'] = prompts.get('psi_theory')
-            elif selected_theory == 'Five Factor Model':
-                prompts['psych_theory'] = prompts.get('five_factor_model')
-            elif selected_theory == 'Spiral Dynamics':
-                prompts['psych_theory'] = prompts.get('spiral_dynamics_theory')
 
             # Access the TextPrompt instance stored in the Flask app config
             text_prompt = app.config.get('text_prompt')
