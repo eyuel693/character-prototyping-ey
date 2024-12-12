@@ -25,6 +25,20 @@ prompts = drive_manager.load_prompts()
 text_prompt = TextPrompt(prompts=prompts)
 
 
+def update_subpersonality(prompts, subpersonality):
+    """
+    Update the subpersonality in prompts dictionary based on selection.
+    
+    Args:
+        prompts (dict): The prompts dictionary to update
+        subpersonality (str): The selected subpersonality or "custom"
+    """
+    if subpersonality == "custom":
+        prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
+    else:
+        subpersonality_short = ''.join(word[0] for word in subpersonality.split())
+        prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
+
 def create_app():
     app = Flask(__name__)
     app.secret_key = os.urandom(24)
@@ -177,14 +191,10 @@ def create_app():
             elif theory == 'Spiral Dynamics':
                 prompts['psych_theory'] = prompts['spiral_dynamics_theory']
 
-            subpersonality = data.get('subpersonality')
             llm_model = data.get('llm')
             slider_params = data.get('sliders')
-            if subpersonality == "custom":
-                prompts['subpersonality'] = "No specific subpersonality selected. Just use the psychological parameters"
-            else:
-                subpersonality_short = ''.join(word[0] for word in subpersonality.split())
-                prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
+            subpersonality = data.get('subpersonality')
+            update_subpersonality(prompts, subpersonality)
 
             # Instantiate each prompt with the same TextPrompt instance
             prompt1 = Prompt1(prompts=prompts, text_prompt=text_prompt)
@@ -308,12 +318,14 @@ def create_app():
         try:
             data = request.get_json()
             slider_params = data.get('sliders')
+            subpersonality = data.get('subpersonality')
 
             # Access the stored TextPrompt instance
             text_prompt = app.config.get('text_prompt')
             if not text_prompt:
                 raise RuntimeError("TextPrompt instance is not initialized.")
             
+            update_subpersonality(prompts, subpersonality)
             text_prompt.update_character_state(slider_params, text_prompt=text_prompt)
 
             return jsonify({
