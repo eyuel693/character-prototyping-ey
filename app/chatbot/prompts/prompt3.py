@@ -24,7 +24,6 @@ class Prompt3(TextPrompt):
                     self.prompts["prompt3"],
                     partial_variables={
                         "format_instructions": text_prompt.prompt3_parser.get_format_instructions(),
-                        "character_state": str(text_prompt.character_state),
                         "facial_poses": self.prompts['facial_poses'],
                         "facial_animations": self.prompts['facial_animations'],
                         "arm_animations": self.prompts['arm_animations'],

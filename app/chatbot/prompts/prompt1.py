@@ -25,13 +25,11 @@ class Prompt1(TextPrompt):
                     self.prompts["prompt1"],
                     input_variables=["psi_theory_parameters"],
                     partial_variables={
-                        "sliding_scale": self.prompts["sliding_scale"],
-                        "psych_theory": self.prompts["psych_theory"],
                         "character_description": self.prompts["character_description"],
                         "immediate_goals": self.prompts["immediate_goals"],
                         "long_goals": self.prompts["long_goals"],
+                        "sliding_scale": self.prompts["sliding_scale"],
                         "format_instructions": text_prompt.prompt1_parser.get_format_instructions(),
-                        "subpersonality": self.prompts["subpersonality"],
                     },
                 )
             ]

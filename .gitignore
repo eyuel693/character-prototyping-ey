@@ -1,5 +1,8 @@
 logs/
 .env
+venv/
 .venv/
 __pycache__/
 .idea/
+create/
+Character_prompts/
