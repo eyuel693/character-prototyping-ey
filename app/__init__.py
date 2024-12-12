@@ -340,19 +340,19 @@ def create_app():
             # Retrieve the selected psychological theory
             selected_theory = data.get('selected_theory')
 
-            # Add a system message indicating the theory change
+            # Add a message indicating the theory change
             theory_change_message = {
-                "role": "system",
+                "role": "user",
                 "content": f"The psychological theory has been changed to {selected_theory}. If you encounter factual questions that may be conflicting between the chat history and the current theory, please prioritize facts or behaviours in the current theory."
             }
 
-            # Update prompts and psychological theory
+            # Update psychological theory
             if selected_theory == 'Dorners Psi Theory':
-                prompts['prompt6'] = prompts.get('prompt6')
+                prompts['psych_theory'] = prompts.get('psi_theory')
             elif selected_theory == 'Five Factor Model':
-                prompts['prompt6'] = prompts.get('prompt7_5')
+                prompts['psych_theory'] = prompts.get('five_factor_model')
             elif selected_theory == 'Spiral Dynamics':
-                prompts['prompt6'] = prompts.get('prompt8_5')
+                prompts['psych_theory'] = prompts.get('spiral_dynamics_theory')
 
             # Access the TextPrompt instance stored in the Flask app config
             text_prompt = app.config.get('text_prompt')
