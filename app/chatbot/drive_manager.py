@@ -201,7 +201,6 @@ class DriveManager:
             'facial_animations': os.path.join(base_path, 'prompts6/facial_animations.txt'),
             'facial_poses': os.path.join(base_path, 'prompts6/facial_poses.txt'),
             'five_factor_model': os.path.join(base_path, 'prompts6/five_factor_model.txt'),
-            'psi_theory_parameters': os.path.join(base_path, 'prompts6/psi_theory_parameters.txt'),
             'spiral_dynamics_theory': os.path.join(base_path, 'prompts6/spiral_dynamics_theory.txt'),
         }
 

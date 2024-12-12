@@ -103,7 +103,7 @@ class TextPrompt(ABC):
         try:
             # Update character state
             text_prompt.character_state = self.prompt1_chain.invoke(
-                {"psi_theory_parameters": str(character_params),
+                {"psych_theory_parameters": str(character_params),
                  "psych_theory": self.prompts["psych_theory"],})
             self.logger.debug(f"Updated character state: {self.character_state}")
 
