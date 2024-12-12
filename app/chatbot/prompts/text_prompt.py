@@ -69,9 +69,11 @@ class TextPrompt(ABC):
             self.store[session_id] = ChatMessageHistory()
         return self.store[session_id]
 
-    def manage_history(self, log_size=10):
+    def manage_history(self, chain_input, log_size=10):
         """Manage message history: Trim history and summarize"""
         stored_messages = self.get_by_session_id(self.session_id).messages
+        print(f"[INFO] Stored messages: {stored_messages}")
+        print(f"[INFO] log_size: {log_size}")
         if len(stored_messages) <= log_size:
             return None  # Return None if no summarization is needed
         conserved_messages = stored_messages[-log_size:]
@@ -168,7 +170,7 @@ class TextPrompt(ABC):
         # Generate character response using prompt 2
         try:
             # Manage history and summarize if needed
-            summary_text = self.manage_history()
+            summary_text = self.manage_history(chain_input={"user_message": user_message})
 
             # Proceed with passing it into prompt2_summarization
             prompt2_answer = self.prompt2_summarization.invoke(
