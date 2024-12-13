@@ -653,6 +653,11 @@ document.querySelector(".force-button").addEventListener("click", function () {
   const characterParamsBody = document.getElementById("characterParamsBody");
   const forceSpinner = document.getElementById("forceSpinner");
 
+  // Get the selected subpersonality
+  const selectedSubpersonality = document.querySelector(
+    'input[name="llms"]:checked'
+  )?.value || "custom";  // Add fallback to "custom"
+
   const sliders = document.querySelectorAll(".slider");
   const sliderValues = {};
   sliders.forEach((slider) => {
@@ -661,6 +666,7 @@ document.querySelector(".force-button").addEventListener("click", function () {
 
   const data = {
     sliders: sliderValues,
+    subpersonality: selectedSubpersonality  // Add this line
   };
 
   // Disable all elements
