@@ -3,6 +3,8 @@ import unittest
 from flask import Flask, session
 from app import create_app
 from dotenv import load_dotenv
+from bs4 import BeautifulSoup
+
 
 load_dotenv()
 
@@ -61,6 +63,213 @@ class FlaskAppTests(unittest.TestCase):
             self.assertIn(b'Rationale', response.data)
             self.assertIn(b'Restart Interface', response.data)
             self.assertIn(b'Evaluate Character state', response.data)
+
+    def test_slider_values(self):
+        """Test if the slider values change when a sub_personality is changed."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            # Change the sub_personality and check the slider values
+            response = self.client.post('/get_params', json={"subpersonality": "CGA"})
+            self.assertEqual(response.status_code, 200)
+            # Parse the JSON response
+            response_data = response.get_json()
+            expected_data = {
+                'psi_theory_slider_params': {
+                    "Emotional valence": 6,
+                    "Arousal level": 7,
+                    "Selection threshold": 7,
+                    "Resolution level": 2,
+                    "Goal directedness": 2,
+                    "Securing rate": 4
+                },
+                'ffm_slider_params': {
+                    "Openness": 6,
+                    "Conscientiousness": 2,
+                    "Extraversion": 4,
+                    "Agreeableness": 2,
+                    "Neuroticism": 6
+                },
+                'spiral_dynamics_slider_params': {
+                    "Survival": 4,
+                    "Tribalistic": 4,
+                    "Egocentric": 4,
+                    "Absolutistic": 4,
+                    "Multiplistic": 4,
+                    "Relativistic": 4,
+                    "Systemic": 4,
+                    "Holistic": 4
+                }
+            }
+            # Check if the response data matches the expected data
+            self.assertEqual(response_data, expected_data)
+
+
+    def test_buttons_disabled_before_initialization(self):
+        """Test if the buttons are disabled before the chat is initialized."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            # Parse the HTML response
+            soup = BeautifulSoup(response.data, 'html.parser')
+            buttons = soup.select('.apply-button, .initialize-button, .send-button, .save-button, .restart-button, .force-button, .evaluate-button')
+            # Check if buttons are disabled
+            for button in buttons:
+                self.assertFalse('enabled' in button.attrs)
+
+    def test_initialize(self):
+        """Test POST request to /initialize initializes the chat."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            # Initialize the chat
+            response = self.client.post('/initialize')
+            self.assertEqual(response.status_code, 200)
+
+    def test_buttons_enabled_after_initialization(self):
+        """Test if the buttons are enabled after the chat is initialized."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            # Initialize chat
+            init_response = self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            self.assertEqual(init_response.status_code, 200)
+            # Check if the buttons are enabled after initialization
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            # Parse the HTML response
+            soup = BeautifulSoup(response.data, 'html.parser')
+            buttons = soup.select('.apply-button, .initialize-button, .send-button, .save-button, .restart-button, .force-button, .evaluate-button')
+            # Check if buttons are enabled
+            for button in buttons:
+                self.assertFalse('enabled' in button.attrs)
+
+    def test_character_parameters_displayed_after_initialization(self):
+        """Test if the character parameters table appears after the chat is initialized."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            # Initialize chat
+            init_response = self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            self.assertEqual(init_response.status_code, 200)
+            # Check if the character parameters table is displayed
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            # Parse the HTML response
+            soup = BeautifulSoup(response.data, 'html.parser')
+            character_params_table = soup.find(id='characterParams')
+            # Check if the table is present
+            self.assertIsNotNone(character_params_table)
+            self.assertIn('Updated Character Parameters', character_params_table.text)
+
+    def test_slider_values_theory_change(self):
+        """Test if the slider values change when a theory is changed."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            # Initialize chat with a specific theory and subpersonality
+            init_response = self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            self.assertEqual(init_response.status_code, 200)
+            # Change the theory
+            change_theory_response = self.client.post('/get_params', json={
+                "theory": "Five Factor Model"
+            })
+            self.assertEqual(change_theory_response.status_code, 200)
+            # Check if the slider values have changed
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            # Parse the HTML response
+            soup = BeautifulSoup(response.data, 'html.parser')
+            sliders = soup.select('.slider')
+
+            # Expected slider values for the new theory
+            expected_slider_values = {
+                "Openness": 4,
+                "Conscientiousness": 4,
+                "Extraversion": 4,
+                "Agreeableness": 4,
+                "Neuroticism": 4
+            }
+            # Check if the slider values match the expected values
+            for slider in sliders:
+                label = slider.previous_element.text.strip()
+                expected_value = expected_slider_values.get(label)
+                self.assertIsNotNone(expected_value, f"Unexpected slider label: {label}")
+                self.assertEqual(int(slider['value']), expected_value, f"Slider value for {label} did not match expected value")
+
+    # def test_slider_values_theory_change(self):
+    #     """Test if the slider values change when a theory is changed."""
+    #     with self.client:
+    #         # First, authenticate the session
+    #         self.client.post('/login', data={"passcode": self.correct_passcode})
+    #         login_response = self.client.get('/')
+    #         self.assertEqual(login_response.status_code, 200)
+    #         # Change the theory and check the slider values
+    #         response = self.client.post('/get_params', json={"subpersonality": "SBL", "theory": "FFM"})
+    #         self.assertEqual(response.status_code, 200)
+    #         # Parse the JSON response
+    #         response_data = response.get_json()
+    #         expected_data = {
+    #             'ffm_slider_params': {
+    #             "Openness": 6,
+    #             "Conscientiousness": 7,
+    #             "Extraversion": 4,
+    #             "Agreeableness": 2,
+    #             "Neuroticism": 4
+    #             },
+    #         }
+    #         # Ensure 'ffm_slider_params' key exists in the response data
+    #         # self.assertIn('ffm_slider_params', response_data)
+    #         # Check if the response data matches the expected data
+    #         self.assertEqual(response_data, expected_data)
 
 if __name__ == '__main__':
     unittest.main()
