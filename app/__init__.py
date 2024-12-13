@@ -77,7 +77,7 @@ def create_app():
                 "Emotional valence": 4,
                 "Arousal level": 4,
                 "Selection threshold": 4,
-                "Resolution level": 4,
+                "Resolution level": 3,
                 "Goal directedness": 4,
                 "Securing rate": 4
             },
