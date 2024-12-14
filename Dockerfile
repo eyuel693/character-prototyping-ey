@@ -1,8 +1,7 @@
 FROM python:3
 WORKDIR /app
-COPY requirements.txt /app/
-RUN pip install --no-cache-dir --default-timeout=300 -r requirements.txt
 COPY . /app
+RUN pip install --no-cache-dir --default-timeout=300 -r requirements.txt
 
 EXPOSE 5000
 
