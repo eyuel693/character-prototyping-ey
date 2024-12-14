@@ -1,0 +1,9 @@
+services:
+  desidemona-project:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file: .env
+    volumes:
+      - .:/app
+    command: flask run
