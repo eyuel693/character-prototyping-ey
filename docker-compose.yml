@@ -1,5 +1,5 @@
 services:
-  desidemona-project:
+  character-prototyping:
     build: .
     ports:
       - "5000:5000"
