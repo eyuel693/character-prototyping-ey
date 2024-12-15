@@ -1,0 +1,36 @@
+name: Python Tests Workflow
+
+on:
+  pull_request:
+    branches:
+      - main  # Workflow is triggered only for PRs targeting the main branch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out the code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # Step 2: Set up Python environment
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Step 4: Run Tests with Initial Passcode
+      - name: Run Unit Tests
+        env:  # Pass environment variables
+          INITIAL_PASSCODE: "iCog@2024"  # Set a test passcode
+        run: |
+          # Ensure the environment is loaded
+          echo "Using INITIAL_PASSCODE=$INITIAL_PASSCODE"
+          python -m unittest discover -s tests -p "*.py"
