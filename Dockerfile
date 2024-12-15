@@ -1,4 +1,5 @@
-FROM python:3
+
+FROM python:3.11-slim
 WORKDIR /app
 COPY . /app
 RUN pip install --no-cache-dir --default-timeout=300 -r requirements.txt
