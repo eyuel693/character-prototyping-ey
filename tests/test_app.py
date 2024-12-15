@@ -105,6 +105,40 @@ class FlaskAppTests(unittest.TestCase):
             }
             # Check if the response data matches the expected data
             self.assertEqual(response_data, expected_data)
+            # Check if the slider values are updated in the HTML page
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            # Parse the HTML response
+            soup = BeautifulSoup(response.data, 'html.parser')
+            sliders = soup.select('.slider')
+            # Expected slider values for the subpersonality "CGA"
+            expected_slider_values = {
+                "Emotional valence": 6,
+                "Arousal level": 7,
+                "Selection threshold": 7,
+                "Resolution level": 2,
+                "Goal directedness": 2,
+                "Securing rate": 4,
+                "Openness": 6,
+                "Conscientiousness": 2,
+                "Extraversion": 4,
+                "Agreeableness": 2,
+                "Neuroticism": 6,
+                "Survival": 4,
+                "Tribalistic": 4,
+                "Egocentric": 4,
+                "Absolutistic": 4,
+                "Multiplistic": 4,
+                "Relativistic": 4,
+                "Systemic": 4,
+                "Holistic": 4
+            }
+            # Check if the slider values match the expected values
+            for slider in sliders:
+                label = slider.previous_element.text.strip()
+                expected_value = expected_slider_values.get(label)
+                self.assertIsNotNone(expected_value, f"Unexpected slider label: {label}")
+                self.assertEqual(int(slider['value']), expected_value, f"Slider value for {label} did not match expected value")
 
 
     def test_buttons_disabled_before_initialization(self):
@@ -121,25 +155,16 @@ class FlaskAppTests(unittest.TestCase):
             for button in buttons:
                 self.assertFalse('enabled' in button.attrs)
 
-    def test_initialize(self):
-        """Test POST request to /initialize initializes the chat."""
+    def test_initialize_route(self):
+        """Test if the /initialize route is working and sending a POST request."""
         with self.client:
             # First, authenticate the session
             self.client.post('/login', data={"passcode": self.correct_passcode})
             login_response = self.client.get('/')
             self.assertEqual(login_response.status_code, 200)
-            # Initialize the chat
-            response = self.client.post('/initialize')
-            self.assertEqual(response.status_code, 200)
-
-    def test_buttons_enabled_after_initialization(self):
-        """Test if the buttons are enabled after the chat is initialized."""
-        with self.client:
-            # First, authenticate the session
-            self.client.post('/login', data={"passcode": self.correct_passcode})
-            login_response = self.client.get('/')
-            self.assertEqual(login_response.status_code, 200)
-            # Initialize chat
+            self.client.post('/set_theory', json={
+                "theory": "Dorners Psi Theory"})
+            # Send POST request to /initialize
             init_response = self.client.post('/initialize', json={
                 "theory": "Dorners Psi Theory",
                 "subpersonality": "custom",
@@ -154,6 +179,48 @@ class FlaskAppTests(unittest.TestCase):
                 }
             })
             self.assertEqual(init_response.status_code, 200)
+            init_response_data = init_response.get_json()
+            self.assertEqual(init_response_data["status"], 'success')
+            # Verify the rendered HTML page
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            soup = BeautifulSoup(response.data, 'html.parser')
+            self.assertIsNotNone(soup.find(id='characterParams'))
+            self.assertIn('Updated Character Parameters', soup.text)
+
+    def test_buttons_enabled_after_initialization(self):
+        """Test if the buttons are enabled after the chat is initialized."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            # Initialize chat
+            self.client.post('/set_theory', json={
+                "theory": "Dorners Psi Theory"})
+            # Send POST request to /initialize
+            init_response = self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            self.assertEqual(init_response.status_code, 200)
+            init_response_data = init_response.get_json()
+            self.assertEqual(init_response_data["status"], 'success')
+            # Verify the rendered HTML page
+            page_response = self.client.get('/')
+            self.assertEqual(page_response.status_code, 200)
+            soup = BeautifulSoup(page_response.data, 'html.parser')
+            self.assertIsNotNone(soup.find(id='characterParams'))
+            self.assertIn('Updated Character Parameters', soup.text)
             # Check if the buttons are enabled after initialization
             response = self.client.get('/')
             self.assertEqual(response.status_code, 200)
@@ -172,6 +239,9 @@ class FlaskAppTests(unittest.TestCase):
             login_response = self.client.get('/')
             self.assertEqual(login_response.status_code, 200)
             # Initialize chat
+            self.client.post('/set_theory', json={
+                "theory": "Dorners Psi Theory"})
+            # Send POST request to /initialize
             init_response = self.client.post('/initialize', json={
                 "theory": "Dorners Psi Theory",
                 "subpersonality": "custom",
@@ -186,6 +256,14 @@ class FlaskAppTests(unittest.TestCase):
                 }
             })
             self.assertEqual(init_response.status_code, 200)
+            init_response_data = init_response.get_json()
+            self.assertEqual(init_response_data["status"], 'success')
+            # Verify the rendered HTML page
+            page_response = self.client.get('/')
+            self.assertEqual(page_response.status_code, 200)
+            soup = BeautifulSoup(page_response.data, 'html.parser')
+            self.assertIsNotNone(soup.find(id='characterParams'))
+            self.assertIn('Updated Character Parameters', soup.text)
             # Check if the character parameters table is displayed
             response = self.client.get('/')
             self.assertEqual(response.status_code, 200)
@@ -204,6 +282,9 @@ class FlaskAppTests(unittest.TestCase):
             login_response = self.client.get('/')
             self.assertEqual(login_response.status_code, 200)
             # Initialize chat with a specific theory and subpersonality
+            self.client.post('/set_theory', json={
+                "theory": "Dorners Psi Theory"})
+            # Send POST request to /initialize
             init_response = self.client.post('/initialize', json={
                 "theory": "Dorners Psi Theory",
                 "subpersonality": "custom",
@@ -218,6 +299,14 @@ class FlaskAppTests(unittest.TestCase):
                 }
             })
             self.assertEqual(init_response.status_code, 200)
+            init_response_data = init_response.get_json()
+            self.assertEqual(init_response_data["status"], 'success')
+            # Verify the rendered HTML page
+            page_response = self.client.get('/')
+            self.assertEqual(page_response.status_code, 200)
+            soup = BeautifulSoup(page_response.data, 'html.parser')
+            self.assertIsNotNone(soup.find(id='characterParams'))
+            self.assertIn('Updated Character Parameters', soup.text)
             # Change the theory
             change_theory_response = self.client.post('/get_params', json={
                 "theory": "Five Factor Model"
@@ -229,7 +318,6 @@ class FlaskAppTests(unittest.TestCase):
             # Parse the HTML response
             soup = BeautifulSoup(response.data, 'html.parser')
             sliders = soup.select('.slider')
-
             # Expected slider values for the new theory
             expected_slider_values = {
                 "Openness": 4,
@@ -244,32 +332,6 @@ class FlaskAppTests(unittest.TestCase):
                 expected_value = expected_slider_values.get(label)
                 self.assertIsNotNone(expected_value, f"Unexpected slider label: {label}")
                 self.assertEqual(int(slider['value']), expected_value, f"Slider value for {label} did not match expected value")
-
-    # def test_slider_values_theory_change(self):
-    #     """Test if the slider values change when a theory is changed."""
-    #     with self.client:
-    #         # First, authenticate the session
-    #         self.client.post('/login', data={"passcode": self.correct_passcode})
-    #         login_response = self.client.get('/')
-    #         self.assertEqual(login_response.status_code, 200)
-    #         # Change the theory and check the slider values
-    #         response = self.client.post('/get_params', json={"subpersonality": "SBL", "theory": "FFM"})
-    #         self.assertEqual(response.status_code, 200)
-    #         # Parse the JSON response
-    #         response_data = response.get_json()
-    #         expected_data = {
-    #             'ffm_slider_params': {
-    #             "Openness": 6,
-    #             "Conscientiousness": 7,
-    #             "Extraversion": 4,
-    #             "Agreeableness": 2,
-    #             "Neuroticism": 4
-    #             },
-    #         }
-    #         # Ensure 'ffm_slider_params' key exists in the response data
-    #         # self.assertIn('ffm_slider_params', response_data)
-    #         # Check if the response data matches the expected data
-    #         self.assertEqual(response_data, expected_data)
 
 if __name__ == '__main__':
     unittest.main()
