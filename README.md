@@ -4,15 +4,16 @@ This project aims to provide a streamlined environment for character prototyping
 
 ## Installation
 
-### 1. Clone the repository
+### 1. Clone the repository and navigate to the directory
 
 ```bash
 git clone https://github.com/iCog-Labs-Dev/character-prototyping.git
+cd character-prototyping
 ```
 
-### 2. Install the required dependencies
+### 2. Install the dependencies
 
-Make sure you have `Python 3.x` installed. Navigate to the project directory and run the following command to install all required dependencies:
+Ensure `Python 3.x` is installed, then run:
 
 ```bash
 pip install -r requirements.txt
@@ -20,56 +21,74 @@ pip install -r requirements.txt
 
 ### 3. Setup Environment Variables
 
-1. **Rename the `.env.example` file** to `.env` and modify it to add your own credentials:
-   
+1. Rename the `.env.example` file to `.env`:
+
    ```bash
    cp .env.example .env
    ```
 
-2. **Fill in the `.env` file** with your own values.
+2. Fill in the `.env` file with your credentials. Example:
 
-   You will need API keys and credentials from several services to get the project running.
+   ```
+   OPENAI_API_KEY=<OPENAI-API-KEY-HERE>
+   ANTHROPIC_API_KEY=<ANTHROPHIC-API-KEY-HERE>
+   MISTRALAI_API_KEY=<MISTRALAI-API-KEY-HERE>
+   HUGGINGFACEHUB_API_TOKEN=<HUGGINGFACEHUB-API-KEY-HERE>
+   GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH=<GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH>
+   INITIAL_PASSCODE=<INITIAL-PASSCODE-HERE>
 
-   - To set up Google Drive service accounts, you will need to download credentials as described in [this article](https://ragug.medium.com/how-to-upload-files-using-the-google-drive-api-in-python-ebefdfd63eab). Use the client email found in the credentials file to share the `Character_prompts` folder with the service account.
-
-
-### 4. Environment Variable Details
-
-Here's an example of the environment variables needed. Update your `.env` file accordingly:
-
-```
-OPENAI_API_KEY=<OPENAI-API-KEY-HERE>
-ANTHROPIC_API_KEY=<ANTHROPHIC-API-KEY-HERE>
-MISTRALAI_API_KEY=<MISTRALAI-API-KEY-HERE>
-HUGGINGFACEHUB_API_TOKEN=<HUGGINGFACEHUB-API-KEY-HERE>
-GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH=<GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH>
-INITIAL_PASSCODE=<INITIAL-PASSCODE-HERE>
-
-LANGCHAIN_TRACING_V2=true
-LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
-LANGCHAIN_API_KEY=<your_langchain_api_key>
-LANGCHAIN_PROJECT=<your_langchain_project> optional
-```
+   LANGCHAIN_TRACING_V2=true
+   LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
+   LANGCHAIN_API_KEY=<your_langchain_api_key>
+   LANGCHAIN_PROJECT=<your_langchain_project> optional
+   ```
 
 ### Notes:
-- **Google Drive Service Account Setup**: Read [this article](https://ragug.medium.com/how-to-upload-files-using-the-google-drive-api-in-python-ebefdfd63eab) to set up the Google Drive API with Python. Once set up, download the credentials JSON file and set the `GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH` in your `.env` file to point to it.
 
-- **API Keys**: You will need to obtain API keys from:
+- Set up Google Drive API by downloading credentials and filling `GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH`. Refer to [this article](https://ragug.medium.com/how-to-upload-files-using-the-google-drive-api-in-python-ebefdfd63eab).
+- Share the `Character_prompts` folder with the **service account client email** from the credentials file.
+
+- Obtain API keys from:
   - OpenAI ([OpenAI API](https://platform.openai.com/overview))
   - Anthropic ([Anthropic](https://www.anthropic.com/))
   - Mistral AI
   - Hugging Face ([Hugging Face Hub](https://huggingface.co/))
 
-### 5. Share Google Drive Folder
+### 4. Run the Application (Native Installation)
 
-Make sure to share the `Character_prompts` folder on Google Drive with the **client email** found in your Google service account credentials file.
-
-### 6. Run the Application
-
-After everything is set up, you can start the server by running the following command:
+Run the server:
 
 ```bash
 flask run (--debug)
 ```
 
-This will start the application, and you can access it in your browser.
+Access the application in your browser at `http://localhost:5000`.
+
+## Installation using Docker
+
+### 1. Clone the repository and navigate to the directory
+
+```bash
+git clone https://github.com/iCog-Labs-Dev/character-prototyping.git
+cd character-prototyping
+```
+
+### 2. Setup Environment Variables
+
+Follow the same instructions as the native installation to configure `.env` files.
+
+### 3. Run the Application with Docker
+
+**Ensure Docker is installed and running**. Then, build and run the application:
+
+```bash
+docker compose up --build
+```
+
+Access the application in your browser at `http://localhost:5000`.
+
+To stop the application, press `Ctrl+C` or run:
+
+```bash
+docker compose down
+```
