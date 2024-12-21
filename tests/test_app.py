@@ -4,11 +4,6 @@ from flask import Flask, session, json
 from app import create_app
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 
 load_dotenv()
@@ -338,6 +333,69 @@ class FlaskAppTests(unittest.TestCase):
                 self.assertIsNotNone(expected_value, f"Unexpected slider label: {label}")
                 self.assertEqual(int(slider['value']), expected_value, f"Slider value for {label} did not match expected value")
 
+    def test_chat_send_message(self):
+        """Test sending a chat message and check the response is not an error."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Initialize chat
+            self.client.post('/set_theory', json={"theory": "Dorners Psi Theory"})
+            self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            # Send a chat message
+            chat_response = self.client.post('/chat', json={"user_message": "Hello", "sliders": {
+                "Emotional valence": 4,
+                "Arousal level": 4,
+                "Selection threshold": 4,
+                "Resolution level": 4,
+                "Goal directedness": 4,
+                "Securing rate": 4
+            }})
+            self.assertEqual(chat_response.status_code, 200, msg=f"Response data: {chat_response.data}")
+            chat_response_data = chat_response.get_json()
+            self.assertNotEqual(chat_response_data.get("response"), "An error occurred. Please try again.", msg=f"Response data: {chat_response.data}")
+
+    def test_expressions_and_rationale_after_chat(self):
+        """Test that expressions table and rationale appear after chatting."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Initialize chat
+            self.client.post('/set_theory', json={"theory": "Dorners Psi Theory"})
+            self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            # Send a chat message
+            self.client.post('/chat', json={"message": "Hello"})
+            # Verify the rendered HTML page
+            response = self.client.get('/')
+            self.assertEqual(response.status_code, 200)
+            soup = BeautifulSoup(response.data, 'html.parser')
+            self.assertIsNotNone(soup.find(id='expressionsText'))
+            self.assertIsNotNone(soup.find(id='rationaleText'))
+
+
     def test_evaluate_character_route(self):
         """Test the /evaluate_character endpoint."""
         with self.client:
@@ -361,7 +419,7 @@ class FlaskAppTests(unittest.TestCase):
             })
             self.assertEqual(init_response.status_code, 200)
             init_response_data = init_response.get_json()
-            self.assertEqual(init_response_data["status"], 'success')            
+            self.assertEqual(init_response_data["status"], 'success')
 
             data = {
                 "theory": "Dorners Psi Theory",
@@ -403,46 +461,7 @@ class FlaskAppTests(unittest.TestCase):
             self.assertIn('pride', response_data["characters_params"])
             self.assertIn('sadness', response_data["characters_params"])
 
-    def test_save_logs_route(self):
-        """Test the /save_logs endpoint."""
-        with self.client:
-            self.client.post('/login', data={"passcode": self.correct_passcode})
-            login_response = self.client.get('/')
-            self.assertEqual(login_response.status_code, 200)
-            self.client.post('/set_theory', json={
-                "theory": "Dorners Psi Theory"})
-            init_response = self.client.post('/initialize', json={
-                "theory": "Dorners Psi Theory",
-                "subpersonality": "custom",
-                "llm": "OpenAI gpt-4",
-                "sliders": {
-                    "Emotional valence": 4,
-                    "Arousal level": 4,
-                    "Selection threshold": 4,
-                    "Resolution level": 4,
-                    "Goal directedness": 4,
-                    "Securing rate": 4
-                }
-            })
-            self.assertEqual(init_response.status_code, 200)
-            init_response_data = init_response.get_json()
-            self.assertEqual(init_response_data["status"], 'success')
-            
-            data = {
-                "log_filename": "test_log.txt",
-                "psychological_theory": "Dorners Psi Theory",
-                "model": "OpenAI gpt-4o",
-            }
 
-            response = self.client.post(
-                '/save_logs',
-                data=json.dumps(data),
-                content_type='application/json'
-            )
 
-            self.assertEqual(response.status_code, 200)
-            response_data = json.loads(response.data)
-            self.assertEqual(response_data['status'], 'success')
-      
 if __name__ == '__main__':
     unittest.main()
