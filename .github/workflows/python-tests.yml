@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main  # Trigger workflow on PRs targeting the main branch
+      - flask-dev  # Trigger workflow on PRs targeting the flask-dev branch
 
 jobs:
   test:
