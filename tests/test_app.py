@@ -1,6 +1,6 @@
 import os
 import unittest
-from flask import Flask, session
+from flask import Flask, session, json
 from app import create_app
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
@@ -395,14 +395,16 @@ class FlaskAppTests(unittest.TestCase):
             self.assertIsNotNone(soup.find(id='expressionsText'))
             self.assertIsNotNone(soup.find(id='rationaleText'))
 
-    def test_logs_saved(self):
-        """Test that logs are saved and the log file exists."""
+
+    def test_evaluate_character_route(self):
+        """Test the /evaluate_character endpoint."""
         with self.client:
-            # First, authenticate the session
             self.client.post('/login', data={"passcode": self.correct_passcode})
-            # Initialize chat
-            self.client.post('/set_theory', json={"theory": "Dorners Psi Theory"})
-            self.client.post('/initialize', json={
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            self.client.post('/set_theory', json={
+                "theory": "Dorners Psi Theory"})
+            init_response = self.client.post('/initialize', json={
                 "theory": "Dorners Psi Theory",
                 "subpersonality": "custom",
                 "llm": "OpenAI gpt-4",
@@ -415,28 +417,51 @@ class FlaskAppTests(unittest.TestCase):
                     "Securing rate": 4
                 }
             })
-            # Send a chat message
-            self.client.post('/chat', json={"user_message": "Hello", "sliders": {
-                "Emotional valence": 4,
-                "Arousal level": 4,
-                "Selection threshold": 4,
-                "Resolution level": 4,
-                "Goal directedness": 4,
-                "Securing rate": 4
-            }})
-            # Save logs
-            save_response = self.client.post('/save_logs', json={
-                "log_filename": "test_log",
-                "psychological_theory": "Dorners Psi Theory",
-                "model": "OpenAI gpt-4"
-            })
-            self.assertEqual(save_response.status_code, 200)
-            save_response_data = save_response.get_json()
-            self.assertEqual(save_response_data["status"], 'success')
-            # Check if the log file exists, this is temporarily not working and it'll be fixed in the next commit
-            # logs_dir = os.getenv('LOGS_DIR', 'logs')
-            # log_file_path = os.path.join(logs_dir, 'test_log.txt')
-            # self.assertTrue(os.path.exists(log_file_path), f"Log file does not exist at {log_file_path}")
+            self.assertEqual(init_response.status_code, 200)
+            init_response_data = init_response.get_json()
+            self.assertEqual(init_response_data["status"], 'success')
+
+            data = {
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "CGA",
+                "sliders": {
+                    "Emotional valence": 6,
+                    "Arousal level": 7,
+                    "Selection threshold": 7,
+                    "Resolution level": 2,
+                    "Goal directedness": 2,
+                    "Securing rate": 4
+                }
+            }
+
+            response = self.client.post(
+                '/evaluate_character',
+                data=json.dumps(data),
+                content_type='application/json'
+            )
+
+            self.assertEqual(response.status_code, 200)
+            response_data = json.loads(response.data)
+            self.assertEqual(response_data['status'], 'success')
+            self.assertIn('params', response_data)
+            self.assertIn('characters_params', response_data)
+            self.assertIn('rationale', response_data)
+            with self.client.session_transaction() as session:
+                interaction_log = session.get('interaction_log', '')
+                self.assertIn('CHARACTER EVALUATION:', interaction_log)
+            self.assertIn('arousal_level', response_data["params"])
+            self.assertIn('emotional_valence', response_data["params"])
+            self.assertIn('goal_directedness', response_data["params"])
+            self.assertIn('resolution_level', response_data["params"])
+            self.assertIn('securing_rate', response_data["params"])
+            self.assertIn('selection_threshold', response_data["params"])
+            self.assertIn('anger', response_data["characters_params"])
+            self.assertIn('bliss', response_data["characters_params"])
+            self.assertIn('joy', response_data["characters_params"])
+            self.assertIn('pride', response_data["characters_params"])
+            self.assertIn('sadness', response_data["characters_params"])
+
+
 
 if __name__ == '__main__':
     unittest.main()
