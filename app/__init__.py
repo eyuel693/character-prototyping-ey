@@ -43,6 +43,9 @@ def create_app():
     app.secret_key = os.urandom(24)
     executor = Executor(app)
 
+    # Store the drive_manager instance in the Flask app configuration
+    app.config['drive_manager'] = drive_manager
+
     # Dictionary to store initial slider values for each subpersonality
     subpersonality_params = {
         'CGA': {
@@ -399,6 +402,23 @@ def create_app():
             return jsonify({'status': 'success'})
         except Exception as e:
             app.logger.error(f"Failed to save logs: {e}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+        
+    @app.route('/check_saved_logs', methods=['POST'])
+    def check_logs():
+        try:
+            data = request.get_json()
+            folder_name = data.get('folder_name')
+            log_filename = data.get('log_filename')
+
+            log_exists = drive_manager.file_exists(
+                folder_name,
+                log_filename
+            )
+
+            return jsonify({'status': 'success', 'log_exists': log_exists})
+        except Exception as e:
+            app.logger.error(f"Failed to check saved logs: {e}")
             return jsonify({'status': 'error', 'message': str(e)}), 500
         
     @app.route('/set_theory', methods=['POST'])

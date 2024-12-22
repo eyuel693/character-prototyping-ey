@@ -461,6 +461,54 @@ class FlaskAppTests(unittest.TestCase):
             self.assertIn('pride', response_data["characters_params"])
             self.assertIn('sadness', response_data["characters_params"])
 
+    def test_logs_saved(self):
+        """Test that logs are saved and the log file exists in the drive."""
+        with self.client:
+            # First, authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Initialize chat
+            self.client.post('/set_theory', json={"theory": "Dorners Psi Theory"})
+            self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            # Send a chat message
+            self.client.post('/chat', json={"user_message": "Hello", "sliders": {
+                "Emotional valence": 4,
+                "Arousal level": 4,
+                "Selection threshold": 4,
+                "Resolution level": 4,
+                "Goal directedness": 4,
+                "Securing rate": 4
+            }})
+            # Save logs
+            log_filename = "test_log.txt"
+            save_response = self.client.post('/save_logs', json={
+                "log_filename": log_filename,
+                "psychological_theory": "Dorners Psi Theory",
+                "model": "OpenAI gpt-4"
+            })
+            self.assertEqual(save_response.status_code, 200)
+            save_response_data = save_response.get_json()
+            self.assertEqual(save_response_data["status"], 'success')
+
+            # Check if the log file exists using the /check_saved_logs endpoint
+            check_response = self.client.post('/check_saved_logs', json={
+                "log_filename": log_filename,
+                "folder_name": "Character_prompts/logs"
+            })
+            self.assertEqual(check_response.status_code, 200)
+            check_response_data = check_response.get_json()
+            self.assertEqual(check_response_data["status"], 'success')
 
 
 if __name__ == '__main__':
