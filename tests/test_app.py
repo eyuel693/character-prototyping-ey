@@ -461,6 +461,60 @@ class FlaskAppTests(unittest.TestCase):
             self.assertIn('pride', response_data["characters_params"])
             self.assertIn('sadness', response_data["characters_params"])
 
+    def test_apply_theory_route(self):
+        """Test the /apply theory route endpoint."""
+        with self.client:
+            # authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+            self.client.post('/set_theory', json={
+                "theory": "Dorners Psi Theory"})
+            #intialize the chat
+            init_response = self.client.post('/initialize', json={
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            })
+            self.assertEqual(init_response.status_code, 200)
+            init_response_data = init_response.get_json()
+            self.assertEqual(init_response_data["status"], 'success')
+
+            #send request to apply theory
+            response = self.client.post(
+                '/apply_theory',
+                json={"selected_theory": "Five Factor Model"}
+            )
+            self.assertEqual(response.status_code, 200)
+            response_data = json.loads(response.data)
+            self.assertEqual(response_data['status'], 'success')
+            self.assertEqual(response_data['message'], 'Psychological theory changed successfully!')
+
+            #reintialize the chat
+            reinit_response = self.client.post('/initialize', json={
+                "theory": "Five Factor Model",
+                "subpersonality": "custom",
+                "llm": "OpenAI gpt-4",
+                "sliders": {
+                    "Openness": 4,
+                    "Conscientiousness": 4,
+                    "Extraversion": 4,
+                    "Agreeableness": 4,
+                    "Neuroticism": 4
+                }
+            })
+            self.assertEqual(reinit_response.status_code, 200)
+            reinit_response_data = reinit_response.get_json()
+            self.assertEqual(reinit_response_data["status"], 'success')
+
     def test_logs_saved(self):
         """Test that logs are saved and the log file exists in the drive."""
         with self.client:
@@ -509,7 +563,6 @@ class FlaskAppTests(unittest.TestCase):
             self.assertEqual(check_response.status_code, 200)
             check_response_data = check_response.get_json()
             self.assertEqual(check_response_data["status"], 'success')
-
 
 if __name__ == '__main__':
     unittest.main()
