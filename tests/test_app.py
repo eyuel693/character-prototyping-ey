@@ -461,7 +461,88 @@ class FlaskAppTests(unittest.TestCase):
             self.assertIn('pride', response_data["characters_params"])
             self.assertIn('sadness', response_data["characters_params"])
 
+    def test_apply_theory_route(self):
+        """Test the /apply theory route endpoint for multiple theories."""
+        theories = {
+            "Five Factor Model": {
+                "sliders": {
+                    "Openness": 4,
+                    "Conscientiousness": 4,
+                    "Extraversion": 4,
+                    "Agreeableness": 4,
+                    "Neuroticism": 4
+                }
+            },
+            "Dorners Psi Theory": {
+                "sliders": {
+                    "Emotional valence": 4,
+                    "Arousal level": 4,
+                    "Selection threshold": 4,
+                    "Resolution level": 4,
+                    "Goal directedness": 4,
+                    "Securing rate": 4
+                }
+            },
+            "Spiral Dynamics": {
+                "sliders": {
+                    "Survival": 4,
+                    "Tribalistic": 4,
+                    "Egocentric": 4,
+                    "Absolutistic": 4,
+                    "Multiplistic": 4,
+                    "Relativistic": 4,
+                    "Systemic": 4,
+                    "Holistic": 4
+                }
+            }
+        }
 
+        with self.client:
+            # Authenticate the session
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            login_response = self.client.get('/')
+            self.assertEqual(login_response.status_code, 200)
+
+            # Iterate over each theory as the base theory
+            for base_theory, base_data in theories.items():
+                # Initialize with the base theory
+                self.client.post('/set_theory', json={"theory": base_theory})
+                init_response = self.client.post('/initialize', json={
+                    "theory": base_theory,
+                    "subpersonality": "custom",
+                    "llm": "OpenAI gpt-4",
+                    "sliders": base_data["sliders"]
+                })
+                self.assertEqual(init_response.status_code, 200)
+                init_response_data = init_response.get_json()
+                self.assertEqual(init_response_data["status"], 'success')
+
+                # Loop through each theory to apply, excluding the base theory
+                for theory, data in theories.items():
+                    if theory == base_theory:
+                        continue
+
+                    # Send request to apply a different theory
+                    response = self.client.post(
+                        '/apply_theory',
+                        json={"selected_theory": theory}
+                    )
+
+                    self.assertEqual(response.status_code, 200)
+                    response_data = json.loads(response.data)
+                    self.assertEqual(response_data['status'], 'success')
+                    self.assertEqual(response_data['message'], 'Psychological theory changed successfully!')
+
+                    # Reinitialize the chat with the new theory
+                    reinit_response = self.client.post('/initialize', json={
+                        "theory": theory,
+                        "subpersonality": "custom",
+                        "llm": "OpenAI gpt-4",
+                        "sliders": data["sliders"]
+                    })
+                    self.assertEqual(reinit_response.status_code, 200)
+                    reinit_response_data = reinit_response.get_json()
+                    self.assertEqual(reinit_response_data["status"], 'success')
 
 if __name__ == '__main__':
     unittest.main()
