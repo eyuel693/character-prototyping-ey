@@ -39,6 +39,12 @@ def update_subpersonality(prompts, subpersonality):
         prompts['subpersonality'] = prompts[f"{subpersonality_short.lower()}_subpersonality"]
 
 def create_app():
+    """
+    Configure and return a new Flask application instance.
+
+    Returns:
+        A configured Flask application ready to run.
+    """
     app = Flask(__name__)
     app.secret_key = os.urandom(24)
     executor = Executor(app)
@@ -133,6 +139,12 @@ def create_app():
 
     @app.route('/')
     def index():
+        """
+        Displays the index.html if the user is authenticated.
+        
+        Returns:
+            Redirects to the login if unauthenticated. Otherwise, renders the 'index.html' template with options.
+        """
         if not session.get('authenticated'):
             return redirect(url_for('login'))
 
@@ -153,6 +165,12 @@ def create_app():
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():
+        """
+        Handle user authentication using a passcode.
+        
+        Returns:
+            Redirects to 'download_prompts' on success. Renders 'login.html' with an error message on failure.      
+        """
         if request.method == 'POST':
             passcode = request.form.get('passcode')
             if passcode == os.getenv('INITIAL_PASSCODE'):
@@ -164,6 +182,12 @@ def create_app():
 
     @app.route('/download_prompts')
     def download_prompts():
+        """
+        Start downloading prompts in the background.
+
+        Returns:
+            Redirects to login if unauthenticated. Otherwise, renders 'download_prompts.html'.
+        """
         if not session.get('authenticated'):
             return redirect(url_for('login'))
 
@@ -172,6 +196,9 @@ def create_app():
         return render_template('download_prompts.html')
 
     def download_prompts_task():
+        """
+        Download the 'Character_prompts' folder and set the complete in download_status dictionary to true.
+        """
         drive_manager.download_folder_by_name('Character_prompts', 'Character_prompts')
 
         # Set the global variable to indicate the download is complete
@@ -179,12 +206,24 @@ def create_app():
 
     @app.route('/check_download_status')
     def check_download_status():
+        """
+        Report the current status of the download process.
+
+        Returns:
+            JSON with status indicating 'complete' or 'in_progress'.
+        """
         if download_status['complete']:
             return jsonify({'status': 'complete'})
         return jsonify({'status': 'in_progress'})
 
     @app.route('/initialize', methods=['POST'])
     def initialize():
+        """
+        Intializes chat based on the selected llm,subpersonality and slider parameter values.
+        
+        Returns:
+           JSON with 'success' and character state on success. JSON with 'error' status on failure.
+        """
         try:
             data = request.get_json()
             theory = data.get('theory')
@@ -227,12 +266,24 @@ def create_app():
 
     @app.route('/get_params', methods=['POST'])
     def get_params():
+        """
+        Get slider parameters from subpersonality_params dictionary based on the subpersonailty selected.
+
+        Returns:
+            JSON with slider parameter values.
+        """
         subpersonality = request.json.get('subpersonality')
         params = subpersonality_params.get(subpersonality, {})
         return jsonify(params)
 
     @app.route('/chat', methods=['POST'])
     def chat():
+        """
+        Generate a response from the LLM based on the user message and slider parameters.
+
+        Returns:
+           JSON with response, rationale, and expressions on success. JSON with error message on failure.
+        """
         try:
             data = request.get_json()
             user_message = data['user_message']
@@ -278,6 +329,12 @@ def create_app():
 
     @app.route('/evaluate_character', methods=['POST'])
     def handle_evaluate_character_button():
+        """
+        Evualuate the character based on the theory selected and update character state.
+        
+        Returns:
+            JSON with status, parameters, character parameters and rationale on success. JSON with error status on failure.
+        """
         try:
             data = request.get_json()
             theory = data.get('theory')
@@ -315,7 +372,12 @@ def create_app():
 
     @app.route('/force_parameters', methods = ['POST'])
     def force_parameters():
-        """Handle the Force Parameters button click event."""
+        """
+        Update character parameters with specified values.
+
+        Returns:
+            JSON with status, message and updated character state on success. JSON with error status and message on failure.
+        """
         try:
             data = request.get_json()
             slider_params = data.get('sliders')
@@ -341,11 +403,13 @@ def create_app():
                 "message": "Failed to update character parameters!"
             }), 500
 
-
     @app.route('/apply_theory', methods=['POST'])
     def apply_theory():
         """
-        Handle the Apply button functionality to change the psychological theory.
+        Change the psychological theory being used.
+
+        Returns:
+            JSON with status and a message.
         """
         try:
             data = request.get_json()
@@ -384,6 +448,12 @@ def create_app():
 
     @app.route('/save_logs', methods=['POST'])
     def save_logs():
+        """
+        Save the current interaction log to the Google Drive.
+
+        Returns:
+            JSON with the status value.
+        """
         try:
             data = request.get_json()
             model = data.get('model')
@@ -423,10 +493,14 @@ def create_app():
         
     @app.route('/set_theory', methods=['POST'])
     def set_theory():
+        """
+        Store the selected psychological theory in the session 'selected_theory'.
+
+        Returns:
+            JSON with the status value.
+        """
         data = request.get_json()
         session['selected_theory'] = data.get('theory')
         return jsonify({'status': 'success'})
     
-    
-
     return app
