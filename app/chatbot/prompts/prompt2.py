@@ -5,15 +5,34 @@ from app.chatbot.prompts.text_prompt import TextPrompt
 
 class Prompt2(TextPrompt):
     class Prompt2Answer(BaseModel):
+        """
+        A Pydantic model representing the answer structure for Prompt2.
+
+        Attributes:
+            response (str): The response generated from the LLM.
+            rationale (str): The rationale for the response.
+        """
         response: str = Field(description="Response from the LLM")
         rationale: str = Field(description="Rationale of the response, given the current Theory Parameters of the character, the conversation history, and the user prompt.")
 
     def __init__(self, prompts=None, text_prompt=None):
+        """
+        Initialize the Prompt2 class, inheriting from TextPrompt.
+
+        Args:
+            prompts (dict, optional): A dictionary of prompts used for various operations.
+            text_prompt (TextPrompt, optional): An instance of TextPrompt to register this prompt with.
+        """
         super().__init__(prompts)
         text_prompt.prompt_instances.append(self)  # Register this instance with the parent class
 
     def initialize_prompt(self, text_prompt=None):
-        """Initialize prompt2_template and parser."""
+        """
+        Initialize prompt2_template and parser.
+
+        Args:
+            text_prompt (TextPrompt, optional): An instance of TextPrompt to initialize the prompt for.
+        """
         text_prompt.prompt2_parser = JsonOutputParser(pydantic_object=Prompt2.Prompt2Answer)
 
         # Create the prompt2_template using ChatPromptTemplate
