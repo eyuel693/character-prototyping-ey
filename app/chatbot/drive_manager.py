@@ -239,6 +239,25 @@ class DriveManager:
                 print(f"Downloading file: {file_path}")
                 self.download_file(file_id, file_path)
 
+    def file_exists(self, folder_name, file_name):
+        """
+        Check if a file exists in the specified folder in Google Drive.
+
+        Args:
+            folder_name (str): The name of the folder to check.
+            file_name (str): The name of the file to check.
+
+        Returns:
+            bool: True if the file exists, False otherwise.
+        """
+        folder_id = self.get_folder_id_by_name(folder_name)
+        if not folder_id:
+            return False
+
+        query = f"'{folder_id}' in parents and name='{file_name}' and trashed=false"
+        results = self.drive_service.files().list(q=query, spaces='drive', fields='files(id, name)').execute()
+        files = results.get('files', [])
+        return len(files) > 0
 
     def load_prompts(self, base_path="Character_prompts"):
         """
