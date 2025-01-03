@@ -10,13 +10,27 @@ from app.chatbot.utils import graceful_shutdown
 
 
 def folder_exists_locally(folder_path):
-    """Check if a folder exists locally."""
+    """
+    Check if a folder exists locally.
+
+    Args:
+        folder_path (str): The folder path to be checked if it exists locally
+
+    Returns:
+        a boolean value of true if folder exists locally and false if folder does not exist
+    """
     return os.path.exists(folder_path) and os.path.isdir(folder_path)
 
 
 class DriveManager:
     def __init__(self, service_account_file, scopes):
-        """Initialize the Google Drive API service using the service account credentials."""
+        """
+        Initialize the Google Drive API service using the service account credentials.
+
+        Args:
+            service_account_file (str): Path to the service account file.
+            scopes (list[str]): List of scopes required for the Google Drive API.
+        """
         self.service_account_file = service_account_file
         self.scopes = scopes
         self.credentials = service_account.Credentials.from_service_account_file(self.service_account_file, scopes=self.scopes)
@@ -28,7 +42,16 @@ class DriveManager:
         self.download_folder_by_name("Character_prompts", os.path.join(current_directory, "Character_prompts"))
 
     def get_folder_id_by_name(self, folder_name, parent_folder_id=None):
-        """Retrieve the folder ID by its name."""
+        """
+        Retrieve the folder ID by its name.
+
+        Args:
+            folder_name (str): The name of the folder to retrieve.
+            parent_folder_id (str, optional): The ID of the parent folder to search within.
+
+        Returns:
+            str: The folder ID if found, otherwise None.
+        """
         query = f"name='{folder_name}' and mimeType='application/vnd.google-apps.folder' and trashed=false"
 
         if parent_folder_id:
@@ -44,7 +67,16 @@ class DriveManager:
         return items[0]['id']
 
     def create_folder(self, folder_name, parent_folder_name=None):
-        """Create a folder in Google Drive using a parent folder name."""
+        """
+        Create a folder in Google Drive using a parent folder name.
+
+        Args:
+            folder_name (str): The name of the folder to be created.
+            parent_folder_name (str, optional): The name of the parent folder.
+
+        Returns:
+            str: The ID of the created folder.
+        """
         parent_folder_id = None
         if parent_folder_name:
             parent_folder_id = self.get_folder_id_by_name(parent_folder_name)
@@ -68,7 +100,16 @@ class DriveManager:
                       parent_folder_name,
                       model,
                       psychological_theory):
-        """Save a log file in the 'Character_prompts/logs' folder."""
+        """
+        Save a log file in the 'Character_prompts/logs' folder.
+
+        Args:
+            log_content (str): The content of the log file.
+            log_filename (str): The name of the log file.
+            parent_folder_name (str): The name of the parent folder.
+            model (str): The model information to include in the log.
+            psychological_theory (str): The psychological theory information to include in the log.
+        """
         try:
             # Get or create the 'Character_prompts' folder
             parent_folder_id = self.get_folder_id_by_name('Character_prompts')
@@ -112,7 +153,13 @@ class DriveManager:
             self.logger.error(f"Failed to save logs: {e}")
 
     def download_file(self, file_id, destination_path):
-        """Download a file from Google Drive by its ID."""
+        """
+        Download a file from Google Drive by its ID.
+
+        Args:
+            file_id (str): The ID of the file to download.
+            destination_path (str): The local path where the file will be saved.
+        """
         request = self.drive_service.files().get_media(fileId=file_id)
         fh = io.FileIO(destination_path, mode='wb')
 
@@ -124,7 +171,13 @@ class DriveManager:
             print(f"Download {int(status.progress() * 100)}%.")
 
     def download_folder_by_name(self, folder_name, destination_path):
-        """Download a folder and its subfolders and files by folder name if it doesn't exist locally."""
+        """
+        Download a folder and its subfolders and files by folder name if it doesn't exist locally.
+
+        Args:
+            folder_name (str): The name of the folder to download.
+            destination_path (str): The local path where the folder will be saved.
+        """
         if folder_exists_locally(destination_path):
             return
 
@@ -138,7 +191,13 @@ class DriveManager:
         self.download_folder_recursive(folder_id, destination_path)
 
     def download_folder_recursive(self, folder_id, destination_path):
-        """Recursively download a folder and its subfolders and files."""
+        """
+        Recursively download a folder and its subfolders and files.
+
+        Args:
+            folder_id (str): The ID of the folder to download.
+            destination_path (str): The local path where the folder and its contents will be saved.
+        """
         # Ensure the destination path exists
         if not os.path.exists(destination_path):
             os.makedirs(destination_path)
@@ -182,7 +241,15 @@ class DriveManager:
 
 
     def load_prompts(self, base_path="Character_prompts"):
-        """Load all prompts used in the pipeline from local storage"""
+        """
+        Load all prompts used in the pipeline from local storage.
+
+        Args:
+            base_path (str): The base path where the prompts are stored.
+
+        Returns:
+            dict[str, str]: A dictionary mapping prompt identifiers (keys) to the file contents (values).
+        """
         prompts = {}
         prompts_paths = {
             "prompt1": os.path.join(base_path, 'prompts6/prompt1_6.txt'),
