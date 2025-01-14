@@ -127,8 +127,8 @@ class DriveManager:
     def download_folder_by_name(self, folder_name, destination_path):
         """Download a folder and its subfolders and files by folder name if it doesn't exist locally."""
         if folder_exists_locally(destination_path):
-            # remove folder if it exists locally
-            os.rmdir(destination_path)
+            # Remove the folder and its contents if it exists locally
+            shutil.rmtree(destination_path)
 
         # Step 1: Get the folder ID
         folder_id = self.get_folder_id_by_name(folder_name)
