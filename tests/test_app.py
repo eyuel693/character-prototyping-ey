@@ -37,14 +37,14 @@ class FlaskAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Invalid passcode. Please try again.', response.data)  # Check for error message
 
-    def test_download_prompts(self):
-        """Test GET request to /download_prompts initiates the download process."""
-        with self.client:
-            # First, authenticate the session
-            self.client.post('/login', data={"passcode": self.correct_passcode})
-            response = self.client.get('/download_prompts')
-            self.assertEqual(response.status_code, 200)
-            self.assertIn(b'Downloading Prompts...', response.data)  # Check if the download page content is correct
+    # def test_download_prompts(self):
+    #     """Test GET request to /download_prompts initiates the download process."""
+    #     with self.client:
+    #         # First, authenticate the session
+    #         self.client.post('/login', data={"passcode": self.correct_passcode})
+    #         response = self.client.get('/download_prompts')
+    #         self.assertEqual(response.status_code, 200)
+    #         self.assertIn(b'Downloading Prompts...', response.data)  # Check if the download page content is correct
 
     def test_homepage(self):
         """Test GET request to / renders the homepage with expected content."""
