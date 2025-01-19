@@ -165,56 +165,14 @@ def create_app():
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():
-        """
-        Handle user authentication using a passcode.
-        
-        Returns:
-            Redirects to 'download_prompts' on success. Renders 'login.html' with an error message on failure.      
-        """
         if request.method == 'POST':
             passcode = request.form.get('passcode')
             if passcode == os.getenv('INITIAL_PASSCODE'):
                 session['authenticated'] = True
-                return redirect(url_for('download_prompts'))
+                return redirect(url_for('index'))
             else:
                 flash('Invalid passcode. Please try again.')
         return render_template('login.html')
-
-    @app.route('/download_prompts')
-    def download_prompts():
-        """
-        Start downloading prompts in the background.
-
-        Returns:
-            Redirects to login if unauthenticated. Otherwise, renders 'download_prompts.html'.
-        """
-        if not session.get('authenticated'):
-            return redirect(url_for('login'))
-
-        # Start the download in a background task
-        executor.submit(download_prompts_task)
-        return render_template('download_prompts.html')
-
-    def download_prompts_task():
-        """
-        Download the 'Character_prompts' folder and set the complete in download_status dictionary to true.
-        """
-        drive_manager.download_folder_by_name('Character_prompts', 'Character_prompts')
-
-        # Set the global variable to indicate the download is complete
-        download_status['complete'] = True
-
-    @app.route('/check_download_status')
-    def check_download_status():
-        """
-        Report the current status of the download process.
-
-        Returns:
-            JSON with status indicating 'complete' or 'in_progress'.
-        """
-        if download_status['complete']:
-            return jsonify({'status': 'complete'})
-        return jsonify({'status': 'in_progress'})
 
     @app.route('/initialize', methods=['POST'])
     def initialize():
