@@ -103,6 +103,7 @@
             style="width: 100%; padding: 8px"
             oninput="if(this.scrollHeight > this.offsetHeight) this.rows += 1;"
             onkeydown="if(event.keyCode === 13 && !event.shiftKey) { event.preventDefault(); sendMessage(); this.rows=1; }"
+            onpaste="setTimeout(() => { if(this.scrollHeight > this.offsetHeight) this.rows += 1; }, 0)"
             disabled
           ></textarea>
           <button

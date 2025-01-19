@@ -48,3 +48,4 @@ google-api-python-client
 langsmith
 flask_executor
 gunicorn
+selenium
