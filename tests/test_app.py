@@ -28,7 +28,7 @@ class FlaskAppTests(unittest.TestCase):
         with self.client:
             response = self.client.post('/login', data={"passcode": self.correct_passcode})
             self.assertEqual(response.status_code, 302)  # Redirect status code
-            self.assertEqual(response.location, '/download_prompts')  # Check redirection target
+            self.assertEqual(response.location, '/index')  # Check redirection target
             self.assertTrue(session.get('authenticated'))  # Verify session is authenticated
 
     def test_login_post_incorrect_passcode(self):
