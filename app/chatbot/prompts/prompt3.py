@@ -1,4 +1,4 @@
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field  # Updated import for Pydantic v2
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import JsonOutputParser
 from app.chatbot.prompts.text_prompt import TextPrompt
@@ -16,7 +16,6 @@ class Prompt3(TextPrompt):
         facial_pose: str = Field(description="Selected facial pose")
         facial_animation: str = Field(description="Selected facial expression")
         arm_animation: str = Field(description="Selected arm animation")
-
 
     def __init__(self, prompts=None, text_prompt=None):
         """

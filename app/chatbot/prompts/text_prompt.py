@@ -12,9 +12,11 @@ from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from langchain_mistralai import ChatMistralAI
 from langchain_openai import ChatOpenAI
 from langsmith import traceable
+from pydantic import BaseModel  # Updated import for Pydantic v2
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key'
+
 
 class TextPrompt(ABC):
     def __init__(self, prompts=None):
@@ -52,7 +54,7 @@ class TextPrompt(ABC):
     def initialize_llm(self, model_fam, model_name):
         """
         Create LLM object according to family and model name
-        
+
         Args:
             model_fam (str): The family of the model (e.g., "OpenAI", "Anthropic").
             model_name (str): The name of the model to initialize.
@@ -81,7 +83,7 @@ class TextPrompt(ABC):
     def get_by_session_id(self, session_id: str) -> BaseChatMessageHistory:
         """
         Get message history by session id.
-        
+
         Args:
             session_id (str): The session ID for which to retrieve the message history.
 
@@ -133,7 +135,7 @@ class TextPrompt(ABC):
     def update_character_state(self, character_params, text_prompt=None):
         """
         Update character personality with params.
-        
+
         Args:
             character_params (dict): Parameters to update the character's state.
             text_prompt (TextPrompt, optional): The text prompt object to update.
@@ -142,7 +144,7 @@ class TextPrompt(ABC):
             # Update character state
             text_prompt.character_state = self.prompt1_chain.invoke(
                 {"psych_theory_parameters": str(character_params),
-                 "psych_theory": self.prompts["psych_theory"],})
+                 "psych_theory": self.prompts["psych_theory"], })
             self.logger.debug(f"Updated character state: {self.character_state}")
 
             text_prompt.prompt1_rationale = text_prompt.character_state.pop("rationale")
@@ -183,17 +185,18 @@ class TextPrompt(ABC):
     def initialize_llm_templates(self, text_prompt=None):
         """
         Call initialize_prompt for each individual child class.
-        
+
         Args:
             text_prompt (TextPrompt, optional): The text prompt object to initialize templates for.
         """
         for prompt in self.prompt_instances:
-            prompt.initialize_prompt(text_prompt=text_prompt)  # Calls each prompt's individual initialize_prompt method.
+            prompt.initialize_prompt(
+                text_prompt=text_prompt)  # Calls each prompt's individual initialize_prompt method.
 
     def check_initialization(self):
         """
         Check if all prompts and chains are initialized.
-        
+
         Returns:
             bool: True if all attributes are initialized, False otherwise.
         """
@@ -217,7 +220,7 @@ class TextPrompt(ABC):
     def generate_response(self, user_message, slider_params):
         """
         Generate various response modes: textual, facial, arm movement
-        
+
         Args:
             user_message (str): The message input from the user.
             slider_params (dict): Parameters for adjusting the response generation.
@@ -289,7 +292,7 @@ class TextPrompt(ABC):
     def evaluate_character(self, theory):
         """
         Evaluate the current character parameters based on the conversation.
-        
+
         Args:
             theory (str): The psychological theory to use for evaluation.
 

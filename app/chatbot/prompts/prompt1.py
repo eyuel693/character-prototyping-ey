@@ -1,4 +1,4 @@
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field  # Updated import for Pydantic v2
 from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 from app.chatbot.prompts.text_prompt import TextPrompt
@@ -44,8 +44,10 @@ class Prompt1(TextPrompt):
         Raises:
             ValueError: If the prompt template or parser is not initialized properly.
         """
+        # Initialize the JSON output parser with the Pydantic model
         text_prompt.prompt1_parser = JsonOutputParser(pydantic_object=Prompt1.Prompt1Answer)
 
+        # Define the prompt template
         text_prompt.prompt1_template = ChatPromptTemplate.from_messages(
             [
                 SystemMessagePromptTemplate.from_template(

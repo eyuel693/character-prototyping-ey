@@ -1,7 +1,9 @@
-from langchain_core.pydantic_v1 import BaseModel, Field
-from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate, MessagesPlaceholder
+from pydantic import BaseModel, Field  # Updated import for Pydantic v2
+from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate, \
+    MessagesPlaceholder
 from langchain_core.output_parsers import JsonOutputParser
 from app.chatbot.prompts.text_prompt import TextPrompt
+
 
 class Prompt2(TextPrompt):
     class Prompt2Answer(BaseModel):
@@ -13,7 +15,8 @@ class Prompt2(TextPrompt):
             rationale (str): The rationale for the response.
         """
         response: str = Field(description="Response from the LLM")
-        rationale: str = Field(description="Rationale of the response, given the current Theory Parameters of the character, the conversation history, and the user prompt.")
+        rationale: str = Field(
+            description="Rationale of the response, given the current Theory Parameters of the character, the conversation history, and the user prompt.")
 
     def __init__(self, prompts=None, text_prompt=None):
         """
@@ -41,14 +44,14 @@ class Prompt2(TextPrompt):
                 SystemMessagePromptTemplate.from_template("""
 Psychological Theory Parameters:
 {psi_theory_parameters}
-                                                          
+
 Character State:
 {character_state}
 
 Refer to the above when asked about particular psychological parameters and values.
 If you are asked about theory parameters not given here, reply that you don't have a reference for that.
 """
-                ),
+                                                          ),
                 MessagesPlaceholder(variable_name="chat_log"),
                 HumanMessagePromptTemplate.from_template(
                     self.prompts["prompt2"],
