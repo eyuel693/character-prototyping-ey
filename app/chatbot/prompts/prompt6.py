@@ -1,8 +1,7 @@
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field  # Updated import for Pydantic v2
 from flask import request, session
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import JsonOutputParser
-
 from app.chatbot.prompts.text_prompt import TextPrompt
 
 class Prompt6(TextPrompt):
@@ -77,7 +76,6 @@ class Prompt6(TextPrompt):
         super().__init__(prompts)
         text_prompt.prompt_instances.append(self)  # Register this instance with the parent class
 
-
     def initialize_prompt(self, text_prompt=None):
         """
         Initialize the prompt template and parser for Prompt6 based on the selected theory.
@@ -94,7 +92,6 @@ class Prompt6(TextPrompt):
         elif selected_theory == 'Spiral Dynamics':
             text_prompt.prompt6_parser = JsonOutputParser(pydantic_object=Prompt6.SpiralDynamicsAnswer)
 
-        
         text_prompt.prompt6_template = ChatPromptTemplate.from_messages(
             [
                 MessagesPlaceholder(variable_name="chat_log"),
