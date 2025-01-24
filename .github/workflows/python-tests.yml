@@ -1,0 +1,47 @@
+name: Python Tests Workflow
+
+on:
+  pull_request:
+    branches:
+      - main  # Trigger workflow on PRs targeting the main branch
+      - flask-dev  # Trigger workflow on PRs targeting the flask-dev branch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the repository code
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Set up Python environment
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.11  # Use Python 3.11
+
+      # Step 3: Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Step 4: Create .env file dynamically from GitHub Secrets
+      - name: Create .env file
+        run: |
+          echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> .env
+          echo "ANTHROPIC_API_KEY=${{ secrets.ANTHROPIC_API_KEY }}" >> .env
+          echo "MISTRALAI_API_KEY=${{ secrets.MISTRALAI_API_KEY }}" >> .env
+          echo "HUGGINGFACEHUB_API_TOKEN=${{ secrets.HUGGINGFACEHUB_API_TOKEN }}" >> .env
+          echo "GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH=${{ secrets.GDRIVE_SERVICE_ACCOUNT_CREDENTIALS_FILE_PATH }}" >> .env
+          echo "INITIAL_PASSCODE=${{ secrets.INITIAL_PASSCODE }}" >> .env
+          echo "LANGCHAIN_TRACING_V2=${{ secrets.LANGCHAIN_TRACING_V2 }}" >> .env
+          echo "LANGCHAIN_ENDPOINT=${{ secrets.LANGCHAIN_ENDPOINT }}" >> .env
+          echo "LANGCHAIN_API_KEY=${{ secrets.LANGCHAIN_API_KEY }}" >> .env
+          echo "LANGCHAIN_PROJECT=${{ secrets.LANGCHAIN_PROJECT }}" >> .env
+          echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> .env
+
+      # Step 5: Run tests
+      - name: Run tests
+        run: python -m unittest discover -s tests -p "*.py"

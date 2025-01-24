@@ -1,3 +1,4 @@
+from flask import Flask, session, request, jsonify
 import logging
 import os
 from abc import ABC
@@ -11,11 +12,20 @@ from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from langchain_mistralai import ChatMistralAI
 from langchain_openai import ChatOpenAI
 from langsmith import traceable
-import streamlit as st
+from pydantic import BaseModel  # Updated import for Pydantic v2
+
+app = Flask(__name__)
+app.secret_key = 'your_secret_key'
 
 
 class TextPrompt(ABC):
     def __init__(self, prompts=None):
+        """
+        Initialize the TextPrompt class.
+
+        Args:
+            prompts (dict, optional): A dictionary of prompts used for various operations.
+        """
         self.session_id = "somerandomnum666"
         self.logger = logging.getLogger(__name__)
         self.llm = None
@@ -42,7 +52,16 @@ class TextPrompt(ABC):
         self.prompt_instances = []
 
     def initialize_llm(self, model_fam, model_name):
-        """Create LLM object according to family and model name"""
+        """
+        Create LLM object according to family and model name
+
+        Args:
+            model_fam (str): The family of the model (e.g., "OpenAI", "Anthropic").
+            model_name (str): The name of the model to initialize.
+
+        Raises:
+            ValueError: If Not a valid LLM model.
+        """
         try:
             self.logger.debug(f"Initializing LLM with model {model_fam} {model_name}")
             if model_fam == "OpenAI":
@@ -62,13 +81,30 @@ class TextPrompt(ABC):
             self.logger.error(f"Failed to initialize LLM: {str(e)}", exc_info=True)
 
     def get_by_session_id(self, session_id: str) -> BaseChatMessageHistory:
-        """Get message history by session id"""
+        """
+        Get message history by session id.
+
+        Args:
+            session_id (str): The session ID for which to retrieve the message history.
+
+        Returns:
+            BaseChatMessageHistory: The message history object for the specified session ID.
+        """
         if session_id not in self.store:
             self.store[session_id] = ChatMessageHistory()
         return self.store[session_id]
 
     def manage_history(self, chain_input, log_size=10):
-        """Manage message history: Trim history and summarize"""
+        """
+        Manage message history: Trim history and summarize.
+
+        Args:
+            chain_input (dict): Input data for the chain.
+            log_size (int, optional): The maximum number of messages to retain without summarization.
+
+        Returns:
+            str or None: The summary message content if summarization occurs, otherwise None.
+        """
         stored_messages = self.get_by_session_id(self.session_id).messages
         if len(stored_messages) <= log_size:
             return None  # Return None if no summarization is needed
@@ -80,7 +116,7 @@ class TextPrompt(ABC):
                 MessagesPlaceholder(variable_name="chat_history"),
                 (
                     "user",
-                    "Distill the above chat messages into a single summary message. "
+                    "Distill the above chat messages into a single summary message."
                     "Include as many specific details as you can. Start your response with 'Previous conversation summary'.",
                 ),
             ]
@@ -89,27 +125,40 @@ class TextPrompt(ABC):
 
         summary_message = summarization_chain.invoke({"chat_history": summarized_messages})
 
-        # Clear old history and replace with summary and last `log_size` messages
+        # Clear old history and replace with summary and conserved messages
         self.store[self.session_id].clear()
         self.store[self.session_id].add_message(summary_message)
         self.store[self.session_id].add_messages(conserved_messages)
 
-        return summary_message.content  # Access the content attribute
+        return summary_message.content  # Return only the summary content
 
     def update_character_state(self, character_params, text_prompt=None):
-        """Update character personality with params"""
+        """
+        Update character personality with params.
+
+        Args:
+            character_params (dict): Parameters to update the character's state.
+            text_prompt (TextPrompt, optional): The text prompt object to update.
+        """
         try:
             # Update character state
-            self.character_state = self.prompt1_chain.invoke({"psi_theory_parameters": str(character_params)})
+            text_prompt.character_state = self.prompt1_chain.invoke(
+                {"psych_theory_parameters": str(character_params),
+                 "psych_theory": self.prompts["psych_theory"], })
             self.logger.debug(f"Updated character state: {self.character_state}")
 
-            self.prompt1_rationale = self.character_state.pop("rationale")
-            self.initialize_llm_chains(text_prompt=text_prompt)  # Re-initialize chains based on updated state
+            text_prompt.prompt1_rationale = text_prompt.character_state.pop("rationale")
+            text_prompt.initialize_llm_chains(text_prompt=text_prompt)  # Re-initialize chains based on updated state
         except Exception as e:
             self.logger.error(f"Error updating character: {e}", exc_info=True)
 
     def initialize_llm_chains(self, text_prompt=None):
-        """Initialize LLM chains"""
+        """
+        Initialize LLM chains.
+
+        Args:
+            text_prompt (TextPrompt, optional): The text prompt object to initialize chains for.
+        """
         self.initialize_llm_templates(text_prompt=text_prompt)
 
         # Define chains
@@ -130,15 +179,27 @@ class TextPrompt(ABC):
         # Define summarization pipeline
         self.prompt2_summarization = RunnablePassthrough.assign(
             messages_summarized=self.manage_history) | prompt2_memory
+        self.logger.info(f"LLM chains initialized.")
         print(f"[INFO] LLM chains Initialized.")
 
     def initialize_llm_templates(self, text_prompt=None):
-        """Call initialize_prompt for each individual child class."""
+        """
+        Call initialize_prompt for each individual child class.
+
+        Args:
+            text_prompt (TextPrompt, optional): The text prompt object to initialize templates for.
+        """
         for prompt in self.prompt_instances:
-            prompt.initialize_prompt(text_prompt=text_prompt)  # Calls each prompt's individual initialize_prompt method.
+            prompt.initialize_prompt(
+                text_prompt=text_prompt)  # Calls each prompt's individual initialize_prompt method.
 
     def check_initialization(self):
-        """Check if all prompts and chains are initialized."""
+        """
+        Check if all prompts and chains are initialized.
+
+        Returns:
+            bool: True if all attributes are initialized, False otherwise.
+        """
         attributes = [
             'prompt1_template', 'prompt2_template', 'prompt3_template', 'prompt6_template',
             'prompt1_parser', 'prompt2_parser', 'prompt3_parser', 'prompt6_parser',
@@ -156,18 +217,27 @@ class TextPrompt(ABC):
             return True
 
     @traceable
-    def generate_response(self, user_message):
-        """Generate various response modes: textual, facial, arm movement"""
+    def generate_response(self, user_message, slider_params):
+        """
+        Generate various response modes: textual, facial, arm movement
+
+        Args:
+            user_message (str): The message input from the user.
+            slider_params (dict): Parameters for adjusting the response generation.
+
+        Returns:
+            tuple: A tuple containing the response, rationale, and animations.
+
+        Raises:
+            ValueError: If the generated JSON response is invalid.
+            ValueError: If the response or animations could not be generated.
+        """
         prompt2_answer = None
         animations = None
 
-        # Add user message to history
-        self.get_by_session_id(self.session_id).add_message({"role": "user", "content": user_message})
-        st.session_state["stored_chat_history"] = self.get_by_session_id(self.session_id).messages
-
         # Generate character response using prompt 2
         try:
-            # Manage the history and get the summary
+            # Manage history and summarize if needed
             summary_text = self.manage_history(chain_input={"user_message": user_message})
 
             # Proceed with passing it into prompt2_summarization
@@ -176,8 +246,10 @@ class TextPrompt(ABC):
                     "user_message": user_message,
                     "messages_summarized": summary_text if summary_text else "",  # Use the actual summary text
                     "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "psi_theory_parameters": str(self.character_state),
-                    "formatting_instructions": "Please format your response using correct Markdown. Include headers, lists, and bold text where necessary"
+                    "psych_theory": self.prompts["psych_theory"],
+                    "character_state": str(self.character_state),
+                    "subpersonality": self.prompts["subpersonality"],
+                    "psi_theory_parameters": str(slider_params),
                 },
                 {
                     "configurable": {
@@ -194,19 +266,12 @@ class TextPrompt(ABC):
             animations = self.prompt3_chain.invoke(
                 {
                     "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "facial_poses": self.prompts["facial_poses"],
-                    "facial_animations": self.prompts["facial_animations"],
-                    "arm_animations": self.prompts["arm_animations"],
+                    "character_state": str(self.character_state),
                 }
             )
             self.logger.debug(f"Generated animations: {animations}")
         except Exception as e:
             self.logger.error(f"Failed to generate animations: {str(e)}", exc_info=True)
-
-        # Add generated response to history
-        if prompt2_answer:
-            self.get_by_session_id(self.session_id).add_message(
-                {"role": "assistant", "content": prompt2_answer["response"]})
 
         # Check if prompt2_answer and animations were generated successfully
         if prompt2_answer and animations:
@@ -225,34 +290,27 @@ class TextPrompt(ABC):
             raise ValueError("Failed to generate response or animations.")
 
     def evaluate_character(self, theory):
-        """Evaluate the current character parameters based on the conversation"""
+        """
+        Evaluate the current character parameters based on the conversation.
+
+        Args:
+            theory (str): The psychological theory to use for evaluation.
+
+        Returns:
+            dict: A dictionary of evaluated parameters based on the specified theory.
+        """
         inferred_params = None
-        if theory == "Dorners Psi Theory":
-            inferred_params = self.prompt6_chain.invoke(
-                {
-                    "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "sliding_scale": self.prompts["sliding_scale"],
-                    "psi_theory_parameters": str(self.character_state),
-                }
-            )
-        elif theory == "Five Factor Model":
-            inferred_params = self.prompt6_chain.invoke(
-                {
-                    "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "sliding_scale": self.prompts["sliding_scale"],
-                    "ffm_theory_parameters": str(self.character_state),
-                    "psi_theory_parameters": str(self.character_state),
-                }
-            )
-        elif theory == "Spiral Dynamics":
-            inferred_params = self.prompt6_chain.invoke(
-                {
-                    "chat_log": self.get_by_session_id(self.session_id).messages,
-                    "sliding_scale": self.prompts["sliding_scale"],
-                    "spiral_dynamics_theory": str(self.character_state),
-                    "psi_theory_parameters": str(self.character_state),
-                }
-            )
+
+        messages = self.get_by_session_id(self.session_id).messages
+
+        inferred_params = self.prompt6_chain.invoke(
+            {
+                "chat_log": messages,
+                "affective_state": str(self.character_state),
+                "psych_theory": self.prompts["psych_theory"],
+                "subpersonality": self.prompts["subpersonality"],
+            }
+        )
 
         # Ensure the keys match the expected keys in the update_sliders method
         psi_keys = ["emotional_valence", "arousal_level", "selection_threshold", "resolution_level",
