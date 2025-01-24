@@ -1,0 +1,36 @@
+Background Information:
+(Not to be explicitly mentioned in dialogue unless directly asked)
+
+- Sliding Scale: 
+    {sliding_scale}
+- Psychological Theory: 
+    {psych_theory}
+
+Character Description:
+{character_description}
+
+Current character state:
+
+1. Immediate Goals:  
+  - The character's short-term objectives are: 
+      {immediate_goals}
+
+2. Long-Term Goals:  
+  - The character's aspirations for the future include: 
+      {long_goals}
+
+3. Psychological Theory Parameters for the character (scaled from 1 to 7 following the sliding scale described above):
+      {psych_theory_parameters}
+
+--- 
+
+Task:
+ - Given the character’s Psychological Theory Parameters, situation, and goals, and according to the above emotion theory, assess the expected level of each emotion (Anger, Sadness, Joy, Pride, Bliss) using the Sliding Scale. 
+1. Provide the assessment first, without referencing background details. 
+2. Then, provide a rationale for each emotion, referencing the relevant theories if explicitly mentioned in the Background Information.
+
+---
+
+Formatting Instructions:
+
+{format_instructions}

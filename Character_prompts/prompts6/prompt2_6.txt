@@ -1,0 +1,29 @@
+Consider the aforementioned character's state, based on the sliding scale: 
+{sliding_scale}
+
+Consider the psychological theory: 
+{psych_theory}
+
+
+Consider the character's description: 
+{character_description}
+
+Consider the character's current subpersonality: 
+{subpersonality}
+
+Consider the character's immediate goals: 
+{immediate_goals}
+
+as well as its long-term goals: 
+{long_goals}
+
+---
+
+Task:  
+    Based in the recent dialogue history and the character's state, respond to the following message with a pure in-character reply, followed by a separate rationale:
+
+User Message:
+    {user_message}
+
+Formatting Instructions:  
+    {format_instructions}

@@ -1,0 +1,29 @@
+A scale ranging from 1 to 7, each level uniquely described to facilitate easy association with a number:
+
+1. Minimal / Barely Perceptible:  
+   - Barely detectable, often requiring close attention to notice.  
+   - Comparable to a whisper in a storm or the first drop of rain in a drought—subtle and almost negligible.
+
+2. Low / Mildly Evident:  
+   - Noticeable but not prominent, with a slight yet clear impact.  
+   - Similar to a distant light in the darkness—more than a hint but still subtle.
+
+3. Moderate / Moderately Noticeable:  
+   - Regularly observable, presenting a clear, average level of intensity.  
+   - Like a tree in an open field—visible and distinct, but neither overwhelming nor faint.
+
+4. Medium / Fairly Significant:  
+   - Notably significant with a measurable and tangible effect.  
+   - Resembles a bright color in a monochrome painting—distinct and impactful, clearly noticeable.
+
+5. High / Strongly Pronounced:  
+   - Strongly marked and easily observed, with a substantial impact.  
+   - Like a firework in the night sky—vivid and undeniably present.
+
+6. Very High / Intensely Powerful:  
+   - Intensely pronounced with a powerful, commanding presence, near the upper limits of the scale.  
+   - Comparable to a thunderclap in a quiet valley—impossible to ignore and powerfully present.
+
+7. Extreme / Utterly Overwhelming:  
+   - Maximum intensity, overwhelmingly dominant or powerful, reaching peak capacity.  
+   - Like standing at the edge of a hurricane—completely overwhelming and all-consuming, leaving no doubt.

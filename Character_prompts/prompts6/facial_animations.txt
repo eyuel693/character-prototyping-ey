@@ -1,0 +1,24 @@
+List of possible facial animations:
+bored_LookAround
+bored_Yawn
+brows_DoubtShort
+brows_DownShort
+brows_Upshort
+curious_Short
+disgust_Unconfortable
+doubt_Small
+eyes_Close
+eyes_OpenLong
+fear_Observe
+happy_Amused
+head_Down
+head_Up1
+Listen01
+listen_Quiet
+negation
+nod_1
+sad_Sobbing
+shake_Firmly
+surprise_MouthOpen
+think_LookUp
+wink_1

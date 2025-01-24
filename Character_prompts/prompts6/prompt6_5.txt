@@ -1,0 +1,29 @@
+Consider the psychological theory:
+{psych_theory}
+
+Consider the sliding scale:
+{sliding_scale}
+
+Consider the character's personality:
+{personality}
+
+Consider the character's subpersonality:
+{subpersonality}
+
+Consider the character's current affective state:
+{affective_state}
+
+---
+
+Task:
+
+Based on the provided character, the above dialogue history, and the descriptions of the psychological theory state-parameters:
+
+- Determine the likely values for the character's state-parameters using the sliding scale (1-7).
+- Only output the values for each state-parameter (e.g., Valence Level: 4).
+- No context or explanation is needed.
+- Critically review your chosen values against the instructions before responding.
+
+Formatting Instructions:
+
+{format_instructions}

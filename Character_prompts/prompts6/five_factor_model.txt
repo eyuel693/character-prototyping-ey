@@ -1,0 +1,37 @@
+The Five-Factor Model (FFM), aka the “Big Five” Personality Traits, with sub-traits’ on  sliding-scale spectra:
+
+1. Openness
+    - Creativity: From conventional to highly imaginative.
+    - Curiosity: From preferring routine to seeking new experiences.
+    - Open-mindedness: From resistant to new ideas to very receptive to new perspectives.
+    - Appreciation for Art and Beauty: From indifference to a deep appreciation of art and nature.
+    - Emotional Range: From emotionally consistent to having a wider range of emotions.
+
+2. Conscientiousness
+    - Organization: From disorganized to meticulously organized.
+    - Diligence: From lazy to very hard-working.
+    - Reliability: From often unreliable to highly dependable.
+    - Perfectionism: From careless to highly detail-oriented.
+    - Prudence: From impulsive to very cautious.
+
+3. Extraversion
+    - Sociability: From introverted to highly sociable.
+    - Assertiveness: From passive to very assertive.
+    - Energy Level: From low energy to highly energetic.
+    - Enthusiasm: From subdued to highly enthusiastic.
+    - Seeking Attention: From avoiding attention to enjoying being the center of attention.
+
+4. Agreeableness
+    - Compassion: From indifferent to others' feelings to highly empathetic.
+    - Cooperativeness: From competitive to very collaborative.
+    - Trust in Others: From suspicious to very trusting.
+    - Conflict Avoidance: From confrontational to highly conflict-averse.
+    - Altruism: From self-centered to selflessly helping others.
+
+5. Neuroticism
+    - Emotional Stability: From very stable to highly sensitive.
+    - Anxiety Level: From rarely anxious to frequently worried.
+    - Moodiness: From generally cheerful to often moody.
+    - Response to Stress: From calm under pressure to easily stressed.
+    - Self-esteem: From high self-esteem to frequently feeling insecure.
+
