@@ -543,6 +543,122 @@ class FlaskAppTests(unittest.TestCase):
                     self.assertEqual(reinit_response.status_code, 200)
                     reinit_response_data = reinit_response.get_json()
                     self.assertEqual(reinit_response_data["status"], 'success')
+    def test_initialize_with_different_llms(self):
+            """Test initialization with different LLM options."""
+            llms = [
+                'OpenAI gpt-4o', 'OpenAI gpt-4-turbo', 'OpenAI gpt-3.5-turbo',
+                'Anthropic claude-3-haiku-20240307', 'Anthropic claude-3-5-sonnet-20240620',
+                'Anthropic claude-3-opus-20240229', 'MistralAI open-mistral-7b',
+                'MistralAI mistral-large-latest', 'Llama3.1 Meta-Llama-3.1-8B-Instruct',
+                'Llama3.1 Meta-Llama-3.1-70B-Instruct', 'Llama3.1 Meta-Llama-3.1-405B-Instruct'
+            ]
+            for llm in llms:
+                with self.client:
+                    # Authenticate
+                    self.client.post('/login', data={"passcode": self.correct_passcode})
+                    self.client.post('/set_theory', json={"theory": "Dorners Psi Theory"})
+                    init_response = self.client.post('/initialize', json={
+                        "theory": "Dorners Psi Theory",
+                        "subpersonality": "custom",
+                        "llm": llm,
+                        "sliders": {
+                            "Emotional valence": 4,
+                            "Arousal level": 4,
+                            "Selection threshold": 4,
+                            "Resolution level": 4,
+                            "Goal directedness": 4,
+                            "Securing rate": 4
+                        }
+                    })
+                    self.assertEqual(init_response.status_code, 200)
+                    init_response_data = init_response.get_json()
+                    self.assertEqual(init_response_data["status"], 'success')
+
+    def test_chat_error_handling(self):
+        """Test chat route error handling."""
+        with self.client:
+            # Authenticate
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Without initialization, should error
+            chat_response = self.client.post('/chat', json={"user_message": "Should fail", "sliders": {}})
+            self.assertEqual(chat_response.status_code, 500)
+            chat_response_data = chat_response.get_json()
+            self.assertEqual(chat_response_data.get("response"), "An error occurred. Please try again.")
+
+    def test_evaluate_character_error_handling(self):
+        """Test evaluate_character route error handling."""
+        with self.client:
+            # Authenticate
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Without initialization, should error
+            eval_data = {
+                "theory": "Dorners Psi Theory",
+                "subpersonality": "custom",
+                "sliders": {}
+            }
+            response = self.client.post('/evaluate_character', json=eval_data)
+            self.assertEqual(response.status_code, 200)
+            response_data = response.get_json()
+            self.assertEqual(response_data['status'], 'error')
+
+    def test_force_parameters_error_handling(self):
+        """Test force_parameters route error handling."""
+        with self.client:
+            # Authenticate
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Without initialization, should error
+            force_data = {
+                "subpersonality": "custom",
+                "sliders": {}
+            }
+            response = self.client.post('/force_parameters', json=force_data)
+            self.assertEqual(response.status_code, 500)
+            response_data = response.get_json()
+            self.assertEqual(response_data['status'], 'error')
+            self.assertEqual(response_data['message'], 'Failed to update character parameters!')
+
+    def test_apply_theory_error_handling(self):
+        """Test apply_theory route error handling."""
+        with self.client:
+            # Authenticate
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Without initialization, should error
+            response = self.client.post('/apply_theory', json={"selected_theory": "Invalid Theory"})
+            self.assertEqual(response.status_code, 500)
+            response_data = response.get_json()
+            self.assertEqual(response_data['status'], 'error')
+            self.assertEqual(response_data['message'], 'Failed to change psychological theory.')
+
+    def test_save_logs_error_handling(self):
+        """Test save_logs route error handling."""
+        with self.client:
+            # Authenticate
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Invalid data
+            save_data = {
+                "model": "",
+                "psychological_theory": "",
+                "log_filename": ""
+            }
+            response = self.client.post('/save_logs', json=save_data)
+            self.assertEqual(response.status_code, 500)
+            response_data = response.get_json()
+            self.assertEqual(response_data['status'], 'error')
+
+    def test_check_saved_logs_error_handling(self):
+        """Test check_saved_logs route error handling."""
+        with self.client:
+            # Authenticate
+            self.client.post('/login', data={"passcode": self.correct_passcode})
+            # Invalid data
+            check_data = {
+                "folder_name": "",
+                "log_filename": ""
+            }
+            response = self.client.post('/check_saved_logs', json=check_data)
+            self.assertEqual(response.status_code, 500)
+            response_data = response.get_json()
+            self.assertEqual(response_data['status'], 'error')  
 
 if __name__ == '__main__':
     unittest.main()
